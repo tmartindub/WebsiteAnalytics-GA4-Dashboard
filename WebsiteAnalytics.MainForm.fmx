@@ -1347,11 +1347,11 @@ object frmMainDashboard: TfrmMainDashboard
           IsChecked = True
           Position.X = 324.000000000000000000
           Position.Y = 20.000000000000000000
-          Size.Width = 94.000000000000000000
+          Size.Width = 136.000000000000000000
           Size.Height = 26.000000000000000000
           Size.PlatformDefault = False
           TabOrder = 3
-          Text = 'Auto-update: 60 sec'
+          Text = 'Auto-update: 60s'
           TextSettings.FontColor = claWhite
           OnChange = chkAutoUpdateChange
         end

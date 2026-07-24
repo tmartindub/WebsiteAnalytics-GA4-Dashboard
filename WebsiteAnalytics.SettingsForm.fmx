@@ -144,6 +144,32 @@ object frmSettings: TfrmSettings
         TabOrder = 3
         Text = 'Compare with the previous period'
       end
+      object lblAutoUpdateSeconds: TLabel
+        StyledSettings = []
+        Position.X = 680.000000000000000000
+        Position.Y = 24.000000000000000000
+        Size.Width = 180.000000000000000000
+        Size.Height = 22.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Auto-update interval'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        TextSettings.FontColor = xFF365674
+      end
+      object cmbAutoUpdateSeconds: TComboBox
+        Items.Strings = (
+          '30 seconds'
+          '60 seconds'
+          '120 seconds'
+          '300 seconds')
+        Position.X = 680.000000000000000000
+        Position.Y = 51.000000000000000000
+        Size.Width = 150.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        ItemIndex = 1
+        TabOrder = 4
+      end
       object lblThemeNotice: TLabel
         StyledSettings = []
         Position.X = 30.000000000000000000
@@ -186,7 +212,7 @@ object frmSettings: TfrmSettings
         Size.Width = 620.000000000000000000
         Size.Height = 36.000000000000000000
         Size.PlatformDefault = False
-        TabOrder = 4
+        TabOrder = 5
         TextPrompt = 'Google Cloud desktop OAuth client ID'
       end
       object lblOAuthClientSecret: TLabel
@@ -209,7 +235,7 @@ object frmSettings: TfrmSettings
         Size.Height = 36.000000000000000000
         Size.PlatformDefault = False
         Password = True
-        TabOrder = 5
+        TabOrder = 6
         TextPrompt = 'Paste the desktop client secret if Google shows one'
       end
       object btnToggleOAuthSecret: TButton
@@ -218,7 +244,7 @@ object frmSettings: TfrmSettings
         Size.Width = 90.000000000000000000
         Size.Height = 36.000000000000000000
         Size.PlatformDefault = False
-        TabOrder = 6
+        TabOrder = 7
         Text = 'Show'
         OnClick = btnToggleOAuthSecretClick
       end
@@ -240,7 +266,7 @@ object frmSettings: TfrmSettings
         Size.Width = 120.000000000000000000
         Size.Height = 36.000000000000000000
         Size.PlatformDefault = False
-        TabOrder = 7
+        TabOrder = 8
         Text = '53682'
         TextPrompt = '53682'
         OnChange = edtOAuthRedirectPortChange
@@ -288,7 +314,7 @@ object frmSettings: TfrmSettings
         Size.Width = 150.000000000000000000
         Size.Height = 42.000000000000000000
         Size.PlatformDefault = False
-        TabOrder = 10
+        TabOrder = 11
         Text = 'Save and Close'
         OnClick = btnCloseClick
       end
@@ -298,7 +324,7 @@ object frmSettings: TfrmSettings
         Size.Width = 150.000000000000000000
         Size.Height = 38.000000000000000000
         Size.PlatformDefault = False
-        TabOrder = 8
+        TabOrder = 9
         Text = 'Connect Google'
         OnClick = btnConnectGoogleClick
       end
@@ -308,7 +334,7 @@ object frmSettings: TfrmSettings
         Size.Width = 150.000000000000000000
         Size.Height = 38.000000000000000000
         Size.PlatformDefault = False
-        TabOrder = 9
+        TabOrder = 10
         Text = 'Disconnect'
         OnClick = btnDisconnectGoogleClick
       end

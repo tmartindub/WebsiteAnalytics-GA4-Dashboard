@@ -312,6 +312,7 @@ type
     procedure SelectedDateRange(out StartDate, EndDate: string);
     procedure UpdateChartTitle;
     procedure UpdateComparisonLabels(const Snapshot: TGA4ReportSnapshot);
+    procedure UpdateAutoUpdateInterval;
     procedure UpdateDashboardFromSnapshot(const Snapshot: TGA4ReportSnapshot);
     procedure UpdatePreviewForSection(const SectionIndex: Integer);
     procedure UpdateSummaryTiles(const Snapshot: TGA4ReportSnapshot);
@@ -650,7 +651,7 @@ begin
   chkComparePrevious.Visible := False;
   chkAutoUpdate.IsChecked :=
     dmSettings.ReadSetting('auto_update_enabled', '1') = '1';
-  AutoUpdateTimer.Enabled := chkAutoUpdate.IsChecked;
+  UpdateAutoUpdateInterval;
   if cmbChartMetric.ItemIndex < 0 then
     cmbChartMetric.ItemIndex := 0;
   if cmbContentFilter.ItemIndex < 0 then
@@ -2678,19 +2679,32 @@ end;
 
 procedure TfrmMainDashboard.chkAutoUpdateChange(Sender: TObject);
 begin
-  AutoUpdateTimer.Enabled := chkAutoUpdate.IsChecked;
+  UpdateAutoUpdateInterval;
   if chkAutoUpdate.IsChecked then
   begin
     dmSettings.WriteSetting('auto_update_enabled', '1', 'dashboard',
-      'Refresh the dashboard automatically every 60 seconds while authenticated');
-    lblStatusBar.Text := 'Automatic updates are on; the dashboard refreshes every 60 seconds while connected.';
+      'Refresh the dashboard automatically while authenticated');
+    lblStatusBar.Text := 'Automatic updates are on; the dashboard refreshes every ' +
+      dmSettings.ReadSetting('auto_update_seconds', '60') + ' seconds while connected.';
   end
   else
   begin
     dmSettings.WriteSetting('auto_update_enabled', '0', 'dashboard',
-      'Refresh the dashboard automatically every 60 seconds while authenticated');
+      'Refresh the dashboard automatically while authenticated');
     lblStatusBar.Text := 'Automatic updates are off.';
   end;
+end;
+
+procedure TfrmMainDashboard.UpdateAutoUpdateInterval;
+var
+  AutoUpdateSeconds: Integer;
+begin
+  AutoUpdateSeconds := StrToIntDef(
+    dmSettings.ReadSetting('auto_update_seconds', '60'), 60);
+  AutoUpdateSeconds := EnsureRange(AutoUpdateSeconds, 30, 3600);
+  AutoUpdateTimer.Interval := AutoUpdateSeconds * 1000;
+  AutoUpdateTimer.Enabled := chkAutoUpdate.IsChecked;
+  chkAutoUpdate.Text := 'Auto-update: ' + IntToStr(AutoUpdateSeconds) + 's';
 end;
 
 procedure TfrmMainDashboard.chkComparePreviousChange(Sender: TObject);
@@ -3037,7 +3051,7 @@ begin
         dmSettings.ReadSetting('compare_previous_period', '1') = '1';
       chkAutoUpdate.IsChecked :=
         dmSettings.ReadSetting('auto_update_enabled', '1') = '1';
-      AutoUpdateTimer.Enabled := chkAutoUpdate.IsChecked;
+      UpdateAutoUpdateInterval;
       UpdateChartTitle;
     finally
       FSelectorChangeEnabled := True;

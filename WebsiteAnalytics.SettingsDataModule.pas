@@ -1,4 +1,4 @@
-﻿unit WebsiteAnalytics.SettingsDataModule;
+unit WebsiteAnalytics.SettingsDataModule;
 
 interface
 
@@ -139,6 +139,8 @@ begin
     'Compare the selected period with the previous period');
   EnsureSettingDefault('auto_update_enabled', '1', 'dashboard',
     'Refresh the dashboard automatically every 60 seconds while authenticated');
+  EnsureSettingDefault('auto_update_seconds', '60', 'dashboard',
+    'Automatic dashboard refresh interval in seconds');
   EnsureSettingDefault('theme_name', 'VCL2FMX Blue', 'appearance',
     'Current dashboard color theme');
   EnsureSettingDefault('ga4_auth_method', 'desktop_oauth', 'ga4',
@@ -155,13 +157,37 @@ begin
   EnsureSettingDefault('ga4_oauth_refresh_token_dpapi', '', 'ga4',
     'Encrypted Google OAuth refresh token for silent startup reconnect');
 
+  FDConnection.ExecSQL('UPDATE website_properties SET ga4_property_id = :new_id, ' +
+    'updated_utc = CURRENT_TIMESTAMP WHERE website_address = :website_address ' +
+    'AND ga4_property_id = :old_id',
+    ['545535056', 'https://carillon-bells.github.io', '401120619']);
+  FDConnection.ExecSQL('UPDATE website_properties SET ga4_property_id = :new_id, ' +
+    'updated_utc = CURRENT_TIMESTAMP WHERE website_address = :website_address ' +
+    'AND ga4_property_id = :old_id',
+    ['545605082', 'https://vcl2fmx.github.io', '401187120']);
+  FDConnection.ExecSQL('UPDATE website_properties SET ga4_property_id = :new_id, ' +
+    'updated_utc = CURRENT_TIMESTAMP WHERE website_address = :website_address ' +
+    'AND ga4_property_id = :old_id',
+    ['545990914', 'https://gpssync.github.io', '401471336']);
+
   if QueryScalarString('SELECT COUNT(*) FROM website_properties', '0') <> '0' then
     Exit;
 
   FDConnection.ExecSQL('INSERT INTO website_properties ' +
     '(display_name, website_address, ga4_property_id, display_color, enabled, display_order) ' +
     'VALUES (:display_name, :website_address, :ga4_property_id, :display_color, :enabled, :display_order)',
-    ['Example Site', 'https://example.com', '', Integer($FF1974DF), 1, 0]);
+    ['Carillon Bells', 'https://carillon-bells.github.io', '545535056',
+     Integer($FFB7791F), 1, 0]);
+  FDConnection.ExecSQL('INSERT INTO website_properties ' +
+    '(display_name, website_address, ga4_property_id, display_color, enabled, display_order) ' +
+    'VALUES (:display_name, :website_address, :ga4_property_id, :display_color, :enabled, :display_order)',
+    ['VCL2FMX', 'https://vcl2fmx.github.io', '545605082',
+     Integer($FF1974DF), 1, 1]);
+  FDConnection.ExecSQL('INSERT INTO website_properties ' +
+    '(display_name, website_address, ga4_property_id, display_color, enabled, display_order) ' +
+    'VALUES (:display_name, :website_address, :ga4_property_id, :display_color, :enabled, :display_order)',
+    ['GPS Sync', 'https://gpssync.github.io', '545990914',
+     Integer($FF168C8C), 1, 2]);
 end;
 
 function TdmSettings.QueryScalarString(const Sql, DefaultValue: string): string;
@@ -265,5 +291,3 @@ begin
 end;
 
 end.
-
-

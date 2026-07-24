@@ -33,6 +33,8 @@ type
     cmbDefaultRange: TComboBox;
     chkRefreshAtStartup: TCheckBox;
     chkPreviousPeriod: TCheckBox;
+    lblAutoUpdateSeconds: TLabel;
+    cmbAutoUpdateSeconds: TComboBox;
     lblGA4Setup: TLabel;
     lblOAuthClientId: TLabel;
     edtOAuthClientId: TEdit;
@@ -113,6 +115,10 @@ begin
     dmSettings.ReadSetting('refresh_at_startup', '1') = '1';
   chkPreviousPeriod.IsChecked :=
     dmSettings.ReadSetting('compare_previous_period', '1') = '1';
+  cmbAutoUpdateSeconds.ItemIndex := cmbAutoUpdateSeconds.Items.IndexOf(
+    dmSettings.ReadSetting('auto_update_seconds', '60') + ' seconds');
+  if cmbAutoUpdateSeconds.ItemIndex < 0 then
+    cmbAutoUpdateSeconds.ItemIndex := 1;
   edtOAuthClientId.Text := dmSettings.ReadSetting('ga4_oauth_client_id', '');
   edtOAuthClientSecret.Text := dmSettings.ReadSetting('ga4_oauth_client_secret',
     '');
@@ -141,6 +147,10 @@ begin
   else
     dmSettings.WriteSetting('compare_previous_period', '0', 'dashboard',
       'Compare the selected period with the previous period');
+  dmSettings.WriteSetting('auto_update_seconds',
+    Copy(cmbAutoUpdateSeconds.Items[cmbAutoUpdateSeconds.ItemIndex], 1,
+    Pos(' ', cmbAutoUpdateSeconds.Items[cmbAutoUpdateSeconds.ItemIndex]) - 1),
+    'dashboard', 'Automatic dashboard refresh interval in seconds');
   dmSettings.WriteSetting('ga4_oauth_client_id', Trim(edtOAuthClientId.Text),
     'ga4', 'Google Cloud desktop OAuth client ID');
   dmSettings.WriteSetting('ga4_oauth_client_secret',
