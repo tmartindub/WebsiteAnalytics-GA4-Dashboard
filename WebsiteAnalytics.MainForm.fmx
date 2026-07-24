@@ -1351,7 +1351,7 @@ object frmMainDashboard: TfrmMainDashboard
           Size.Height = 26.000000000000000000
           Size.PlatformDefault = False
           TabOrder = 3
-          Text = 'Auto 60 sec'
+          Text = 'Auto-update: 60 sec'
           TextSettings.FontColor = claWhite
           OnChange = chkAutoUpdateChange
         end
