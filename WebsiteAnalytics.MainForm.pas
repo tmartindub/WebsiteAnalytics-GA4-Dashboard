@@ -2007,7 +2007,11 @@ procedure TfrmMainDashboard.UpdateSummaryTiles(
   const Snapshot: TGA4ReportSnapshot);
 var
   ContentIndex: Integer;
+  GeographyIndex: Integer;
+  BestGeographyIndex: Integer;
   TrendIndex: Integer;
+  BestGeographyScore: Double;
+  CandidateGeographyScore: Double;
   DownloadTotal: Double;
   RangeSessions: Double;
   TodayUsers: Double;
@@ -2018,6 +2022,9 @@ var
   DownloadRangeText: string;
   EventText: string;
   ContentRow: TGA4ContentRow;
+  GeographyRow: TGA4GeographyRow;
+  GeographyCityText: string;
+  GeographyCountryText: string;
 begin
   if not Assigned(Snapshot) then
     Exit;
@@ -2060,7 +2067,7 @@ begin
     TodayViews := Snapshot.KpiSummary.ScreenPageViews;
   end;
 
-  LastLocationText := FLastLocationTileText;
+  LastLocationText := 'None';
   if Snapshot.RealtimeSummary.HasLastActivity then
   begin
     LastLocationText := CleanLocationText(Snapshot.RealtimeSummary.LastCity, '');
@@ -2068,8 +2075,48 @@ begin
       LastLocationText := LastLocationText + ', ';
     LastLocationText := LastLocationText +
       CleanLocationText(Snapshot.RealtimeSummary.LastCountry, 'Unknown');
-    FLastLocationTileText := LastLocationText;
+  end
+  else
+  begin
+    BestGeographyIndex := -1;
+    BestGeographyScore := -1;
+    for GeographyIndex := 0 to Snapshot.GeographyRows.Count - 1 do
+    begin
+      GeographyRow := Snapshot.GeographyRows[GeographyIndex];
+      GeographyCityText := CleanLocationText(GeographyRow.City, '');
+      GeographyCountryText := CleanLocationText(GeographyRow.Country, '');
+      if SameText(GeographyCityText, '(not set)') then
+        GeographyCityText := '';
+      if SameText(GeographyCountryText, '(not set)') then
+        GeographyCountryText := '';
+      if (GeographyCityText = '') and (GeographyCountryText = '') then
+        Continue;
+
+      CandidateGeographyScore := (GeographyRow.ActiveUsers * 1000000) +
+        (GeographyRow.Sessions * 1000);
+      if CandidateGeographyScore > BestGeographyScore then
+      begin
+        BestGeographyScore := CandidateGeographyScore;
+        BestGeographyIndex := GeographyIndex;
+      end;
+    end;
+
+    if BestGeographyIndex >= 0 then
+    begin
+      GeographyRow := Snapshot.GeographyRows[BestGeographyIndex];
+      GeographyCityText := CleanLocationText(GeographyRow.City, '');
+      GeographyCountryText := CleanLocationText(GeographyRow.Country, '');
+      if SameText(GeographyCityText, '(not set)') then
+        GeographyCityText := '';
+      if SameText(GeographyCountryText, '(not set)') then
+        GeographyCountryText := '';
+      LastLocationText := GeographyCityText;
+      if (LastLocationText <> '') and (GeographyCountryText <> '') then
+        LastLocationText := LastLocationText + ', ';
+      LastLocationText := LastLocationText + GeographyCountryText;
+    end;
   end;
+  FLastLocationTileText := LastLocationText;
 
   case cmbDateRange.ItemIndex of
     0:
