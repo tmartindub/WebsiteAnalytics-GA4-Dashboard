@@ -719,7 +719,13 @@ end;
 procedure TfrmMainDashboard.RefreshPropertySelector;
 var
   PropertyIndex: Integer;
+  PreviousSelection: string;
+  RestoredIndex: Integer;
 begin
+  PreviousSelection := '';
+  if cmbWebsite.ItemIndex >= 0 then
+    PreviousSelection := cmbWebsite.Items[cmbWebsite.ItemIndex];
+
   cmbWebsite.BeginUpdate;
   try
     cmbWebsite.Clear;
@@ -727,7 +733,12 @@ begin
     for PropertyIndex := 0 to dmAnalyticsMemory.PropertyCount - 1 do
       if dmAnalyticsMemory[PropertyIndex].Enabled then
         cmbWebsite.Items.Add(dmAnalyticsMemory[PropertyIndex].DisplayName);
-    cmbWebsite.ItemIndex := 0;
+
+    RestoredIndex := cmbWebsite.Items.IndexOf(PreviousSelection);
+    if RestoredIndex >= 0 then
+      cmbWebsite.ItemIndex := RestoredIndex
+    else
+      cmbWebsite.ItemIndex := 0;
   finally
     cmbWebsite.EndUpdate;
   end;
