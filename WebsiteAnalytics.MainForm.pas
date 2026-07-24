@@ -1341,7 +1341,7 @@ begin
     ScaleMax := 1
   else
   begin
-    ScaleMax := Ceil(RawMaxValue);
+    ScaleMax := Max(5, Ceil(RawMaxValue));
     TickStep := Max(1, Ceil(ScaleMax / 5));
     ScaleMax := TickStep * Ceil(ScaleMax / TickStep);
   end;
@@ -1409,7 +1409,7 @@ begin
         ScaleMax := Values[BarIndex];
     end;
 
-    ScaleMax := Max(1, Ceil(ScaleMax));
+    ScaleMax := Max(5, Ceil(ScaleMax));
   finally
     ContentRows.Free;
   end;
@@ -1997,7 +1997,7 @@ var
   ContentIndex: Integer;
   TrendIndex: Integer;
   DownloadTotal: Double;
-  RangeUsers: Double;
+  RangeSessions: Double;
   TodayUsers: Double;
   TodayViews: Double;
   TopPageValue: Double;
@@ -2031,7 +2031,7 @@ begin
     end;
   end;
 
-  RangeUsers := Snapshot.KpiSummary.ActiveUsers;
+  RangeSessions := Snapshot.KpiSummary.Sessions;
   TodayUsers := 0;
   TodayViews := 0;
   for TrendIndex := 0 to Snapshot.TrendPoints.Count - 1 do
@@ -2075,8 +2075,8 @@ begin
   end;
 
   lblTileUsersTodayValue.Text := FormatFloat('#,##0', TodayUsers);
-  lblTileUsersRangeTitle.Text := 'Users for' + sLineBreak + DownloadRangeText;
-  lblTileUsersRangeValue.Text := FormatFloat('#,##0', RangeUsers);
+  lblTileUsersRangeTitle.Text := 'Sessions' + sLineBreak + DownloadRangeText;
+  lblTileUsersRangeValue.Text := FormatFloat('#,##0', RangeSessions);
   lblTileViewsTodayValue.Text := FormatFloat('#,##0', TodayViews);
   lblTileDownloadsTodayTitle.Text := 'Downloads' + sLineBreak + DownloadRangeText;
   lblTileDownloadsTodayValue.Text := FormatFloat('#,##0', DownloadTotal);
