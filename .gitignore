@@ -1,0 +1,12 @@
+bin/
+obj/
+dcu/
+databases/*.sqlite3*
+databases/*.db*
+export/*
+!export/.gitkeep
+*.user
+.vs/
+*.log
+tools/validation-output/
+*.zip

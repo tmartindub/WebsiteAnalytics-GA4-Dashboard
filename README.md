@@ -1,0 +1,37 @@
+# Website Analytics 2.0
+
+Experimental C# / WPF desktop dashboard for Google Analytics 4. Uses the established orange and blue palette and preserves the v1.0 settings and application/property definitions.
+
+## Run
+
+Double-click `Launch Website Analytics.cmd`, or run `bin/Release/net9.0-windows/WebsiteAnalytics.exe`. Requires the .NET 9 Windows Desktop runtime (already installed on the development computer).
+
+On first launch, v2.0 imports the neighboring `Website Analytics v 1.0/databases/WebsiteAnalytics.sqlite3` using SQLite's backup API with a read-only source connection. All tables, settings, property keys, names, addresses, IDs, colors, enabled states, and order are retained. The destination is `databases/WebsiteAnalytics.sqlite3` in this project. Subsequent changes affect v2.0 only. Keep this database private; it contains OAuth setup values and a Windows-DPAPI-protected refresh token.
+
+## Dashboard
+
+- Six summary cards: active users today, active users for the period, sessions, views, file download clicks, and active users in the last 30 minutes.
+- Application identity is retained in geography, activity, source, device, language, and realtime rows. Identical paths on different websites remain distinct.
+- Daily users graph remains; the top pages/downloads graph is removed.
+- Activity has exact page-view, file-download and outbound-click reports plus other collected events, filename, originating page, and destination. Search, filters, sortable/resizable columns, a separate Row details window and a maximized expanded table support long values. Drag the dividers to adjust the reporting areas.
+- Existing date ranges, previous-period comparison, automatic update setting and interval are preserved. Realtime follows the interval; historical reports refresh every five minutes or longer, or immediately using Update.
+- Live report data is memory-only. Settings are persisted in SQLite. Credentials and databases are excluded from Git.
+- Properties and Settings provide editing, Google connection and disconnect controls. Help opens the local HTML reference; translation requires an internet connection.
+
+## Interpretation
+
+Users are GA4 `activeUsers`, consistent with v1.0. Combined users are a sum across properties and can count the same person more than once. Users in daily or detail rows are not additive. Download clicks are not confirmed transfers or installations; archives are not assumed to be application installers. The Application column identifies the configured application/site associated with a property. A cross-product link remains attributed to its originating property, with the destination shown explicitly; no guessed product attribution is performed.
+
+Realtime uses the rolling 30-minute API window. Historical data can be delayed. Property timezones come from GA4 response metadata. A zero is distinct from an unavailable total (shown as an em dash). Data status lists failures, incomplete data notices and property timezones. No exact last-visitor timestamp or inferred historical “last location” is displayed.
+
+## Build and validate
+
+Use `tools/build.ps1` with the installed .NET 9 SDK. The project uses `Microsoft.Data.Sqlite` 9.0.8. Example:
+
+```powershell
+dotnet build WebsiteAnalytics.csproj -c Release -p:MSBuildEnableWorkloadResolver=false
+```
+
+The built executable accepts `--no-startup-auth` for offline visual inspection and `--self-test` for migration, token-format, date and request validation. Add `--live-test` to verify all enabled v1.0 properties using existing authorization; this does not initiate browser sign-in. Output defaults to ignored `tools/validation-output/results.json`. Scratch databases are deleted after testing. Validation never writes the v1.0 database. See `docs/guides/Validation.md` for the review record.
+
+Source is backed up on the `v2.0-csharp-wpf` branch of the existing private and public repositories. Main branches and the Delphi checkout are not replaced. Never commit local settings, credentials, private screenshots or analytics results.

@@ -1,0 +1,137 @@
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using WebsiteAnalytics.Models;
+
+namespace WebsiteAnalytics.Services;
+
+public static class Validation
+{
+    public static async Task RunAsync(string[] arguments)
+    {
+        var resultIndex=Array.IndexOf(arguments,"--result");
+        var output=resultIndex>=0 && arguments.Length>resultIndex+1?arguments[resultIndex+1]:Path.Combine(SettingsStore.FindRoot(),"tools","validation-output","results.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+        var scratch=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(output))!,"scratch-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(scratch);
+        var results=new List<object>(); var passed=true;
+        void Check(bool condition,string name)
+        { results.Add(new { test=name,passed=condition }); if(!condition) passed=false; }
+        try
+        {
+            var today=new DateOnly(2026,11,30);
+            var week=DateRange.Selected(1,today);
+            Check(DateRange.Resolve(week.Start,today)==new DateOnly(2026,11,24),"Seven-day range includes exactly seven dates");
+            Check(week.Previous(today).Start=="2026-11-17" && week.Previous(today).End=="2026-11-23","Previous range has equal length and no overlap");
+            Check(DateRange.Selected(4,today).Start=="2026-01-01","Year-to-date starts January 1");
+            Check(DateRange.Selected(0,today).Previous(today).Start=="2026-11-29","Today compares to yesterday");
+            var request=GA4Client.BuildRequest(week,["fileName","linkUrl"],["activeUsers","eventCount"],"file_download",10000);
+            var json=JsonSerializer.Serialize(request);
+            Check(json.Contains("\"offset\":10000") && json.Contains("file_download") && json.Contains("EXACT"),"Download request uses exact event filter and pagination");
+            var realtime=GA4Client.BuildRequest(week,["minutesAgo"],["activeUsers"],realtime:true);
+            Check(!realtime.ContainsKey("dateRanges") && !realtime.ContainsKey("offset"),"Realtime request does not contain unsupported historical fields");
+            var sample="test-token-"+Guid.NewGuid().ToString("N");
+            Check(GoogleAuthentication.Unprotect(GoogleAuthentication.Protect(sample))==sample,"DPAPI round-trip retains UTF-8 token bytes");
+            var root=SettingsStore.FindRoot();
+            var legacy=Path.Combine(Directory.GetParent(root)!.FullName,"Website Analytics v 1.0","databases","WebsiteAnalytics.sqlite3");
+            var sourceHash=System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(legacy));
+            var migrated=new SettingsStore(scratch,legacy);
+            using var source=new SqliteConnection(new SqliteConnectionStringBuilder { DataSource=legacy,Mode=SqliteOpenMode.ReadOnly,Pooling=false }.ToString());
+            using var destination=new SqliteConnection(new SqliteConnectionStringBuilder { DataSource=migrated.DatabasePath,Mode=SqliteOpenMode.ReadOnly,Pooling=false }.ToString());
+            source.Open(); destination.Open();
+            Dictionary<string,string> ReadSettings(SqliteConnection connection)
+            {
+                using var command=connection.CreateCommand(); command.CommandText="SELECT setting_name,setting_value FROM app_settings";
+                using var reader=command.ExecuteReader(); var values=new Dictionary<string,string>();
+                while(reader.Read()) values[reader.GetString(0)]=reader.GetString(1); return values;
+            }
+            var originalSettings=ReadSettings(source); var importedSettings=ReadSettings(destination);
+            Check(originalSettings.All(pair=>importedSettings.GetValueOrDefault(pair.Key)==pair.Value),"Every v1.0 setting value is preserved, including opaque credential values");
+            string ReadProperties(SqliteConnection connection)
+            {
+                using var command=connection.CreateCommand(); command.CommandText="SELECT property_key,display_name,website_address,ga4_property_id,display_color,enabled,display_order FROM website_properties ORDER BY property_key";
+                using var reader=command.ExecuteReader(); var values=new List<object[]>();
+                while(reader.Read()) { var row=new object[7]; reader.GetValues(row); values.Add(row); } return JsonSerializer.Serialize(values);
+            }
+            Check(ReadProperties(source)==ReadProperties(destination),"Every website property field, key, color and ordering is preserved");
+            var properties=migrated.LoadProperties();
+            var originalProperties=properties.Select(property=>property.Clone()).ToList();
+            migrated.SaveProperties(properties);
+            Check(ReadProperties(source)==ReadProperties(destination),"Property save round-trip retains stable keys and original definitions");
+            Check(new ActivityRow("A","site","Download click","page","/","installer.exe","url",1,2,"file_download").Category=="Software","Installer downloads are distinguished from archives and documents");
+            Check(new ActivityRow("A","site","Download click","page","/","source.zip","url",1,2,"file_download").Category=="Archive","Archives are not labeled as installed software");
+            var a=new ActivityRow("Application A","a","Page view","Home","/","","",1,1,"page_view");
+            var b=a with { Application="Application B", Website="b" };
+            Check(a!=b,"Identical paths retain distinct application identities");
+            var emptySource=new SettingsStore(Path.Combine(scratch,"empty-source"));
+            emptySource.SaveProperties([]);
+            var emptyImport=new SettingsStore(Path.Combine(scratch,"empty-import"),emptySource.DatabasePath);
+            Check(emptyImport.LoadProperties().Count==0 && new SettingsStore(emptyImport.Root).LoadProperties().Count==0,"An intentionally empty property list stays empty across migration and restart");
+            var fakeSettings=new SettingsStore(Path.Combine(scratch,"http-tests"));
+            fakeSettings.Write("ga4_oauth_client_id","validation-client");
+            fakeSettings.Write("ga4_oauth_refresh_token_dpapi",GoogleAuthentication.Protect("validation-refresh-token"));
+            var tokenRequests=0; var reportRequests=0; var offsets=new List<int>();
+            using var handler=new ValidationHttpHandler(async (request,cancellationToken)=>
+            {
+                if(request.RequestUri!.Host=="oauth2.googleapis.com")
+                {
+                    tokenRequests++;
+                    return JsonResponse(HttpStatusCode.OK,"{\"access_token\":\"validation-access\",\"expires_in\":3600}");
+                }
+                reportRequests++;
+                using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+                var offset=body.RootElement.GetProperty("offset").GetInt32(); offsets.Add(offset);
+                if(reportRequests==1) return JsonResponse(HttpStatusCode.Unauthorized,"{\"error\":{\"message\":\"expired\"}}");
+                if(reportRequests==2)
+                {
+                    var response=JsonResponse(HttpStatusCode.TooManyRequests,"{\"error\":{\"message\":\"retry\"}}");
+                    response.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.Zero); return response;
+                }
+                var rows=offset==0?"{\"dimensionValues\":[{\"value\":\"A\"}],\"metricValues\":[{\"value\":\"2\"}]},{\"dimensionValues\":[{\"value\":\"B\"}],\"metricValues\":[{\"value\":\"3\"}]}":"{\"dimensionValues\":[{\"value\":\"C\"}],\"metricValues\":[{\"value\":\"4\"}]}";
+                return JsonResponse(HttpStatusCode.OK,"{\"rowCount\":3,\"metadata\":{\"timeZone\":\"America/New_York\"},\"rows\":["+rows+"]}");
+            });
+            using var fakeHttp=new HttpClient(handler);
+            using var fakeAuthentication=new GoogleAuthentication(fakeSettings,fakeHttp);
+            using var fakeClient=new GA4Client(fakeAuthentication,fakeHttp);
+            var paginated=await fakeClient.QueryAsync(new WebsiteProperty { Application="Validation",PropertyId="123" },week,["pageTitle"],["eventCount"],[],CancellationToken.None,"file_download");
+            Check(paginated.Rows.Count==3 && paginated.Rows.Sum(row=>row.Metrics[0])==9 && offsets.SequenceEqual(new[]{0,0,0,2}),"Pagination retrieves all rows after authorization and quota retries without duplicating rows");
+            Check(tokenRequests==2,"Expired access token is refreshed once and reused for remaining pages");
+            using var cancelled=new CancellationTokenSource(); cancelled.Cancel();
+            var cancelledAsExpected=false;
+            try { await fakeClient.QueryAsync(new WebsiteProperty { Application="Validation",PropertyId="123" },week,[],["eventCount"],[],cancelled.Token); }
+            catch(OperationCanceledException) { cancelledAsExpected=true; }
+            Check(cancelledAsExpected,"Cancellation stops report requests");
+            if(migrated.Read("ga4_oauth_refresh_token_dpapi").Length>0)
+                Check(GoogleAuthentication.Unprotect(migrated.Read("ga4_oauth_refresh_token_dpapi")).Length>0,"Existing Delphi DPAPI authorization decrypts under this Windows profile");
+            if(arguments.Contains("--live-test"))
+            {
+                using var authentication=new GoogleAuthentication(migrated);
+                using var client=new GA4Client(authentication);
+                using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(8));
+                foreach(var property in originalProperties.Where(property=>property.Enabled))
+                {
+                    var report=await client.FetchAsync(property,DateRange.Selected(migrated.ReadInt("default_date_range_index",2),today),true,timeout.Token);
+                    results.Add(new { test="Live GA4 reports",application=property.Application,passed=report.HasSummary && report.HasDownloads && report.HasRealtime && report.Notices.Count==0,locations=report.Geography.Count,activity=report.Activity.Count,sources=report.Sources.Count,devices=report.Devices.Count,languages=report.Languages.Count,timezone=report.TimeZone,notices=report.Notices });
+                    if(!report.HasSummary || !report.HasDownloads || !report.HasRealtime || report.Notices.Count>0) passed=false;
+                }
+            }
+            Check(sourceHash.SequenceEqual(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(legacy))),"Original v1.0 database bytes remain unchanged");
+        }
+        catch(Exception error) { passed=false; results.Add(new { test="Validation exception",passed=false,error=error.GetType().Name,message=error.Message }); }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if(Directory.Exists(scratch)) Directory.Delete(scratch,true);
+            await File.WriteAllTextAsync(output,JsonSerializer.Serialize(new { passed,results },new JsonSerializerOptions { WriteIndented=true }));
+        }
+        if(!passed) Environment.ExitCode=1;
+    }
+    private static HttpResponseMessage JsonResponse(HttpStatusCode status,string json) => new(status) { Content=new StringContent(json,Encoding.UTF8,"application/json") };
+    private sealed class ValidationHttpHandler(Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken cancellationToken) => send(request,cancellationToken);
+    }
+}

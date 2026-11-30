@@ -1,0 +1,37 @@
+# Website Analytics 2.0 validation
+
+Last changed: November 30, 2026
+
+## Build
+
+Release solution build completed with zero warnings and zero errors using .NET SDK 9.0.321 and the installed Windows Desktop 9.0.23 runtime. The application is framework-dependent and targets Windows x64/AnyCPU on this computer. The launch script opens the Release executable.
+
+## Settings compatibility
+
+Automated validation passed for every original v1.0 setting value and every website property field, including stable keys, names, addresses, GA4 IDs, signed ARGB colors, enabled flags and display order. Six existing enabled application definitions were imported. Unknown settings are retained because migration uses SQLite's complete database backup API rather than a selected-field export.
+
+The source connection is read-only. A SHA-256 comparison confirmed the original v1.0 database remained byte-for-byte unchanged. Import is completed to a temporary database before the v2.0 database is installed. Existing v2.0 settings are never reimported or overwritten at startup. Intentionally empty property lists remain empty after migration and restart.
+
+The existing Delphi refresh-token format decrypted successfully with .NET DPAPI under the current Windows profile. Saved authorization refreshed successfully against Google without browser sign-in. Credential values were not written to validation output or committed to Git.
+
+## Report handling
+
+Nineteen offline checks passed: date boundaries, equal-length previous periods, exact event filters, historical pagination, realtime request fields, DPAPI compatibility, complete settings/property preservation, empty-list preservation, application identity, file categorization, cancellation, and simulated 401/429 recovery followed by multiple report pages without duplicate rows.
+
+Live checks passed for all six enabled applications. Summary, trend, previous-period, geography, page views, downloads, outbound clicks, other events, sources, devices, languages, and realtime requests returned successfully without GA4 reporting notices. Both America/New_York and America/Los_Angeles property timezones were returned and handled.
+
+The running dashboard was also checked against Today and Last 7 days, including real installer and document download rows with filenames and destination URLs. Totals are queried separately from detail lists. Cross-property results preserve their originating application instead of merging matching paths.
+
+## Desktop review
+
+The actual WPF dashboard was inspected on the current Windows display. Cards fit in one row, location and activity fields have separate spacing, long titles and filenames wrap, and the top pages/downloads graph is absent. The users-over-time chart remains. Traffic-source navigation, activity filters, download row details and expanded report windows were exercised. The final layout uses separate row-detail windows and maximized table expansion so details do not consume the dashboard's grid height. Divider controls allow the reporting areas to be resized.
+
+The original Today reporting default was restored after seven-day testing. Validation scratch databases were deleted automatically. Local validation output is ignored by Git and is disposable; this document retains the validation record without publishing analytics rows or credentials.
+
+## Review limits
+
+New browser-consent sign-in was not exercised because the existing saved authorization worked. The GTranslate help widget requires an internet connection. Multiple monitor/DPI combinations and long-duration operation have not been exhaustively tested. Filename and download detail depend on events collected by the websites; a link click is not confirmation of a completed transfer or installation. Product identity is the configured application/site for a property; cross-product destinations are shown rather than guessed.
+
+## Backup
+
+A full pre-change ZIP of the v1.0 project, including its existing local files and Git history, was created on the requested H: drive before implementation. No post-change ZIP was created. Source changes use a separate v2.0-csharp-wpf branch in the existing private and public repositories; the Delphi checkout and existing remote branches are preserved.

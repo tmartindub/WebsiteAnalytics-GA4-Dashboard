@@ -1,0 +1,327 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using WebsiteAnalytics.Models;
+using WebsiteAnalytics.Services;
+using WebsiteAnalytics.Views;
+
+namespace WebsiteAnalytics;
+
+public partial class MainWindow : Window
+{
+    private readonly bool skipStartup;
+    private readonly GA4Client ga4;
+    private readonly DispatcherTimer timer=new();
+    private readonly SemaphoreSlim refreshGate=new(1,1);
+    private CancellationTokenSource? refreshCancellation;
+    private List<WebsiteProperty> properties=[];
+    private List<PropertyReport> reports=[];
+    private readonly List<string> refreshNotices=[];
+    private bool initialized;
+    private bool closing;
+    private int selectionVersion;
+    private DateTimeOffset lastHistorical=DateTimeOffset.MinValue;
+    private DateTimeOffset lastRealtime=DateTimeOffset.MinValue;
+
+    public MainWindow(bool skipStartupAuthentication=false)
+    {
+        skipStartup=skipStartupAuthentication;
+        ga4=new GA4Client(App.Authentication);
+        InitializeComponent();
+    }
+
+    private async void WindowLoaded(object sender,RoutedEventArgs e)
+    {
+        RangeSelector.ItemsSource=DateRange.Names;
+        RangeSelector.SelectedIndex=Math.Clamp(App.Settings.ReadInt("default_date_range_index",2),0,4);
+        ReloadProperties();
+        LocationFilter.SelectedIndex=0; ActivityFilter.SelectedIndex=0; ReportTabs.SelectedIndex=0;
+        AutoUpdate.IsChecked=App.Settings.ReadBool("auto_update_enabled");
+        RestoreGridWidths();
+        initialized=true;
+        ConfigureTimer();
+        StatusText.Text=App.Settings.ImportDescription+". No analytics are stored on disk.";
+        ConnectionText.Text=App.Authentication.HasSavedAuthorization?"Saved Google authorization":"Google setup needed";
+        TrendTitle.Text=TrendCaption();
+        if(!skipStartup && App.Settings.ReadBool("refresh_at_startup"))
+            await RefreshAsync();
+    }
+
+    private void ReloadProperties()
+    {
+        properties=App.Settings.LoadProperties();
+        var choices=new List<WebsiteChoice> { new(0,"All applications") };
+        choices.AddRange(properties.Where(property=>property.Enabled).Select(property=>new WebsiteChoice(property.Key,property.Application)));
+        WebsiteSelector.ItemsSource=choices;
+        var savedKey=App.Settings.Read("v2_selected_property_key");
+        if(long.TryParse(savedKey,out var key)) WebsiteSelector.SelectedItem=choices.FirstOrDefault(choice=>choice.Key==key)??choices[0];
+        else WebsiteSelector.SelectedIndex=Math.Clamp(App.Settings.ReadInt("default_website_index",0),0,choices.Count-1);
+    }
+
+    private List<WebsiteProperty> SelectedProperties() => properties.Where(property=>property.Enabled && ((WebsiteSelector.SelectedItem as WebsiteChoice)?.Key is null or 0 || property.Key==((WebsiteChoice)WebsiteSelector.SelectedItem).Key)).ToList();
+
+    private async void SelectorChanged(object sender,SelectionChangedEventArgs e)
+    {
+        if(!initialized || closing) return;
+        selectionVersion++;
+        refreshCancellation?.Cancel();
+        SaveSelections(); reports=[]; lastHistorical=DateTimeOffset.MinValue; lastRealtime=DateTimeOffset.MinValue;
+        PresentReports();
+        await RefreshAsync();
+    }
+
+    private void SaveSelections()
+    {
+        App.Settings.Write("default_website_index",Math.Max(0,WebsiteSelector.SelectedIndex).ToString(CultureInfo.InvariantCulture));
+        App.Settings.Write("v2_selected_property_key",((WebsiteSelector.SelectedItem as WebsiteChoice)?.Key??0).ToString(CultureInfo.InvariantCulture));
+        App.Settings.Write("default_date_range_index",Math.Max(0,RangeSelector.SelectedIndex).ToString(CultureInfo.InvariantCulture));
+    }
+
+    private async void UpdateClick(object sender,RoutedEventArgs e) => await RefreshAsync();
+    private void CancelClick(object sender,RoutedEventArgs e) => refreshCancellation?.Cancel();
+
+    private async Task RefreshAsync(bool realtimeOnly=false)
+    {
+        var version=selectionVersion;
+        await refreshGate.WaitAsync();
+        try
+        {
+            if(closing || version!=selectionVersion) return;
+            var selected=SelectedProperties();
+            if(selected.Count==0) { StatusText.Text="Enable an application in Properties before updating."; return; }
+            if(selected.Any(property=>property.PropertyId.Length==0 || !property.PropertyId.All(char.IsAsciiDigit)))
+            { StatusText.Text="Enter a numeric GA4 property ID for each selected application in Properties."; return; }
+            refreshCancellation=new CancellationTokenSource();
+            var cancellationToken=refreshCancellation.Token;
+            UpdateButton.IsEnabled=false; CancelButton.IsEnabled=true;
+            ConnectionText.Text="Updating…";
+            StatusText.Text=realtimeOnly?"Refreshing the last 30 minutes…":"Retrieving your GA4 reports…";
+            refreshNotices.Clear();
+            await App.Authentication.GetAccessTokenAsync(cancellationToken);
+            if(realtimeOnly && reports.Count>0)
+            {
+                foreach(var report in reports)
+                {
+                    try { await ga4.RefreshRealtimeAsync(report,cancellationToken); }
+                    catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) { throw; }
+                    catch(Exception error) { report.HasRealtime=false; refreshNotices.Add($"{report.Property.Application} / realtime: {error.Message}"); }
+                }
+            }
+            else
+            {
+                var range=DateRange.Selected(RangeSelector.SelectedIndex,DateOnly.FromDateTime(DateTime.Now));
+                using var propertyGate=new SemaphoreSlim(2,2);
+                var tasks=selected.Select(async property=>
+                {
+                    await propertyGate.WaitAsync(cancellationToken);
+                    try { return await ga4.FetchAsync(property,range,App.Settings.ReadBool("compare_previous_period"),cancellationToken); }
+                    finally { propertyGate.Release(); }
+                });
+                var retrieved=await Task.WhenAll(tasks);
+                cancellationToken.ThrowIfCancellationRequested();
+                if(version!=selectionVersion || closing) return;
+                reports=retrieved.Select(report=>
+                {
+                    var previous=reports.FirstOrDefault(old=>old.Property.Key==report.Property.Key);
+                    if(!report.HasSummary && previous!=null)
+                    { refreshNotices.AddRange(report.Notices); refreshNotices.Add($"{report.Property.Application}: retained the last successful report."); return previous; }
+                    return report;
+                }).ToList();
+                lastHistorical=reports.Where(report=>report.Refreshed!=null).Select(report=>report.Refreshed!.Value).DefaultIfEmpty(DateTimeOffset.MinValue).Min();
+            }
+            if(version!=selectionVersion || closing) return;
+            lastRealtime=DateTimeOffset.Now;
+            PresentReports();
+            var notices=AllNotices();
+            ConnectionText.Text=notices.Count>0?"Connected · check data status":"Connected to Google";
+            StatusText.Text=notices.Count>0?$"Reports loaded with {notices.Count} data notice(s). Open Data status for details.":$"Updated {selected.Count} application(s). GA4 data can be delayed; analytics remain in memory.";
+        }
+        catch(OperationCanceledException)
+        {
+            if(!closing && version==selectionVersion) { ConnectionText.Text="Update cancelled"; StatusText.Text="Update cancelled. Previously loaded reports have been retained."; }
+        }
+        catch(GoogleAuthorizationRequiredException error)
+        {
+            if(!closing && version==selectionVersion) { ConnectionText.Text="Google connection needed"; StatusText.Text=error.Message; }
+        }
+        catch(Exception error)
+        {
+            if(!closing && version==selectionVersion) { ConnectionText.Text="Unable to update"; StatusText.Text=error.Message; refreshNotices.Add(error.Message); }
+        }
+        finally
+        {
+            refreshCancellation?.Dispose(); refreshCancellation=null;
+            if(!closing) { UpdateButton.IsEnabled=true; CancelButton.IsEnabled=false; }
+            refreshGate.Release();
+        }
+    }
+
+    private void PresentReports()
+    {
+        var allSummary=reports.Count>0 && reports.All(report=>report.HasSummary);
+        var allDownloads=reports.Count>0 && reports.All(report=>report.HasDownloads);
+        var allRealtime=reports.Count>0 && reports.All(report=>report.HasRealtime);
+        TodayValue.Text=allSummary && reports.All(report=>report.HasTrend)?reports.Sum(report=>report.TodayUsers).ToString("N0"):"—";
+        UsersValue.Text=allSummary?reports.Sum(report=>report.Summary.Users).ToString("N0"):"—";
+        SessionsValue.Text=allSummary?reports.Sum(report=>report.Summary.Sessions).ToString("N0"):"—";
+        ViewsValue.Text=allSummary?reports.Sum(report=>report.Summary.Views).ToString("N0"):"—";
+        DownloadsValue.Text=allDownloads?reports.Sum(report=>report.DownloadClicks).ToString("N0"):"—";
+        RealtimeValue.Text=allRealtime?reports.Sum(report=>report.RealtimeUsers).ToString("N0"):"—";
+        TodayNote.Text=reports.Count>1?"Sum across applications":"Property local date";
+        UsersNote.Text=Comparison(report=>report.Summary.Users,report=>report.Previous!.Users,reports.Count>1?"Sum across applications":"Active users");
+        SessionsNote.Text=Comparison(report=>report.Summary.Sessions,report=>report.Previous!.Sessions,"Selected period");
+        ViewsNote.Text=Comparison(report=>report.Summary.Views,report=>report.Previous!.Views,"Selected period");
+        RealtimeNote.Text=allRealtime?$"{reports.Sum(report=>report.RealtimeViews):N0} views in this window":"GA4 realtime window";
+        RefreshText.Text=lastHistorical==DateTimeOffset.MinValue?"No historical report loaded":$"Reports {lastHistorical:t}"+(lastRealtime!=DateTimeOffset.MinValue?$" · Live {lastRealtime:t}":"");
+        TrendTitle.Text=TrendCaption();
+        UsersChart.SetPoints(reports.SelectMany(report=>report.Trend).GroupBy(point=>point.Date).Select(group=>new TrendPoint(group.Key,group.Sum(point=>point.Users),group.Sum(point=>point.Views))));
+        PopulateLocations(); PopulateActivity();
+    }
+    private string TrendCaption() => RangeSelector.SelectedIndex==0?"Users today":"Users over the "+DateRange.Names[Math.Clamp(RangeSelector.SelectedIndex,0,4)].ToLowerInvariant();
+    private string Comparison(Func<PropertyReport,double> current,Func<PropertyReport,double> previous,string fallback)
+    {
+        if(reports.Count==0 || reports.Any(report=>report.Previous==null)) return fallback;
+        var value=reports.Sum(current); var baseline=reports.Sum(previous);
+        return baseline==0?(value>0?"New vs previous period":"No change vs previous"):$"{(value-baseline)/baseline:+0.0%;-0.0%;0.0%} vs previous period";
+    }
+    private void PopulateLocations()
+    {
+        if(GeographyGrid==null) return;
+        var rows=reports.SelectMany(report=>report.Geography).Where(row=>LocationFilter.SelectedIndex switch { 1=>row.Country=="United States",2=>row.Country!="United States",_=>true }).OrderByDescending(row=>row.Users).ThenBy(row=>row.Application).ToList();
+        GeographyGrid.ItemsSource=rows;
+        LocationCaption.Text=$"{rows.Count:N0} locations · users and sessions by application";
+    }
+    private void PopulateActivity()
+    {
+        if(ActivityGrid==null || InsightsGrid==null || RealtimeGrid==null || ReportTabs==null) return;
+        var tab=ReportTabs.SelectedIndex;
+        ActivityGrid.Visibility=tab==0?Visibility.Visible:Visibility.Collapsed;
+        InsightsGrid.Visibility=tab is >=1 and <=3?Visibility.Visible:Visibility.Collapsed;
+        RealtimeGrid.Visibility=tab==4?Visibility.Visible:Visibility.Collapsed;
+        ActivityFilter.Visibility=tab==0?Visibility.Visible:Visibility.Collapsed;
+        var search=SearchBox?.Text.Trim()??"";
+        bool Match(string value) => search.Length==0 || value.Contains(search,StringComparison.CurrentCultureIgnoreCase);
+        int count;
+        if(tab==0)
+        {
+            var rows=reports.SelectMany(report=>report.Activity).Where(row=>(ActivityFilter.SelectedIndex switch
+            { 1=>row.EventName=="page_view",2=>row.IsDownload,3=>row.EventName=="click",4=>row.IsDownload && row.Category=="Software",5=>row.IsDownload && row.Category=="Archive",6=>row.IsDownload && row.Category=="Document / other",7=>row.EventName is not ("page_view" or "file_download" or "click"),_=>true }) && Match(row.Details)).OrderByDescending(row=>row.Count).ThenBy(row=>row.Application).ToList();
+            ActivityGrid.ItemsSource=rows; count=rows.Count;
+            ActivityCaption.Text=$"{count:N0} rows · downloads count link clicks, not completed transfers or installations. User counts overlap between rows.";
+        }
+        else if(tab==4)
+        {
+            var rows=reports.SelectMany(report=>report.Realtime).Where(row=>Match($"{row.Application} {row.Country} {row.City}")).OrderBy(row=>row.MinutesAgo).ThenByDescending(row=>row.Users).ToList();
+            RealtimeGrid.ItemsSource=rows; count=rows.Count;
+            ActivityCaption.Text=$"{count:N0} rows · rolling 30-minute window. Minutes ago is approximate; users overlap between rows.";
+        }
+        else
+        {
+            var rows=reports.SelectMany(report=>tab switch { 1=>report.Sources,2=>report.Devices,_=>report.Languages }).Where(row=>Match($"{row.Application} {row.Dimension} {row.Detail}")).OrderByDescending(row=>row.Sessions).ToList();
+            InsightDimension.Header=tab switch { 1=>"Source / medium",2=>"Device / browser",_=>"Language" };
+            InsightDetail.Header=tab switch { 1=>"Campaign",2=>"Operating system",_=>"Description" };
+            InsightsGrid.ItemsSource=rows; count=rows.Count;
+            ActivityCaption.Text=$"{count:N0} rows · sorted by sessions. Language reflects the browser setting; it does not identify a selected website translation.";
+        }
+        EmptyText.Visibility=count==0?Visibility.Visible:Visibility.Collapsed;
+        EmptyText.Text=reports.Count==0?"Connect Google in Settings, then update to see your analytics.":"No rows match this report or filter. Open Data status to check collection or request limitations.";
+        DetailsButton.IsEnabled=false;
+    }
+    private void LocationFilterChanged(object sender,SelectionChangedEventArgs e) { if(initialized) PopulateLocations(); }
+    private void ActivityFilterChanged(object sender,SelectionChangedEventArgs e) { if(initialized) PopulateActivity(); }
+    private void ReportTabChanged(object sender,SelectionChangedEventArgs e) { if(initialized && e.Source==ReportTabs) PopulateActivity(); }
+    private void SearchChanged(object sender,TextChangedEventArgs e) { if(initialized) PopulateActivity(); }
+    private void ActivitySelected(object sender,SelectionChangedEventArgs e)
+    {
+        DetailsButton.IsEnabled=ActivityGrid.SelectedItem is ActivityRow && ReportTabs.SelectedIndex==0;
+    }
+    private void DetailsClick(object sender,RoutedEventArgs e)
+    { if(ActivityGrid.SelectedItem is ActivityRow row) new ReportWindow("Activity details",row.Details) { Owner=this }.ShowDialog(); }
+    private void ActivityDoubleClick(object sender,System.Windows.Input.MouseButtonEventArgs e)
+    { if(e.OriginalSource is FrameworkElement element && element.DataContext is ActivityRow) DetailsClick(sender,e); }
+    private void GeographySelected(object sender,SelectionChangedEventArgs e)
+    {
+        LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1}":"Select a row for its full location and engagement rate.";
+    }
+    private void AutoUpdateChanged(object sender,RoutedEventArgs e)
+    {
+        if(!initialized) return;
+        App.Settings.Write("auto_update_enabled",AutoUpdate.IsChecked==true?"1":"0"); ConfigureTimer();
+    }
+    private void ConfigureTimer()
+    {
+        timer.Stop(); timer.Tick-=TimerTick;
+        timer.Interval=TimeSpan.FromSeconds(Math.Clamp(App.Settings.ReadInt("auto_update_seconds",60),30,3600));
+        timer.Tick+=TimerTick; timer.IsEnabled=AutoUpdate.IsChecked==true && !skipStartup;
+        AutoUpdate.Content=$"Auto-update · {timer.Interval.TotalSeconds:N0}s";
+        AutoUpdate.ToolTip="Realtime follows this interval. Historical reports refresh at least every five minutes, or when you click Update.";
+    }
+    private async void TimerTick(object? sender,EventArgs e)
+    {
+        if(!initialized || closing || refreshGate.CurrentCount==0 || !App.Authentication.IsConnected || OwnedWindows.Count>0) return;
+        await RefreshAsync(reports.Count>0 && DateTimeOffset.Now-lastHistorical<TimeSpan.FromSeconds(Math.Max(300,timer.Interval.TotalSeconds)));
+    }
+    private async void SettingsClick(object sender,RoutedEventArgs e)
+    {
+        if(refreshGate.CurrentCount==0) { StatusText.Text="Cancel or finish the current update before opening Settings."; return; }
+        var dialog=new SettingsWindow { Owner=this };
+        if(dialog.ShowDialog()==true)
+        {
+            initialized=false; ReloadProperties(); RangeSelector.SelectedIndex=Math.Clamp(App.Settings.ReadInt("default_date_range_index",2),0,4);
+            AutoUpdate.IsChecked=App.Settings.ReadBool("auto_update_enabled"); initialized=true; ConfigureTimer();
+            reports=[]; PresentReports(); await RefreshAsync();
+        }
+    }
+    private async void PropertiesClick(object sender,RoutedEventArgs e)
+    {
+        if(refreshGate.CurrentCount==0) { StatusText.Text="Cancel or finish the current update before editing properties."; return; }
+        if(new PropertiesWindow { Owner=this }.ShowDialog()==true)
+        {
+            initialized=false; ReloadProperties(); initialized=true; reports=[]; lastHistorical=DateTimeOffset.MinValue; PresentReports();
+            if(App.Authentication.IsConnected) await RefreshAsync();
+        }
+    }
+    private void HelpClick(object sender,RoutedEventArgs e)
+    {
+        var path=Path.Combine(AppContext.BaseDirectory,"help","index.html");
+        if(!File.Exists(path)) path=Path.Combine(App.Settings.Root,"help","index.html");
+        Process.Start(new ProcessStartInfo(path) { UseShellExecute=true });
+    }
+    private List<string> AllNotices() => reports.SelectMany(report=>report.Notices).Concat(refreshNotices).Distinct().ToList();
+    private void DataStatusClick(object sender,RoutedEventArgs e)
+    {
+        var lines=new List<string> { App.Settings.ImportDescription,"Settings: "+App.Settings.DatabasePath,"Analytics results are held in memory only.","" };
+        lines.AddRange(reports.Select(report=>$"{report.Property.Application} · timezone: {report.TimeZone}\nHistorical report: {(report.Refreshed?.ToString("g")??"Unavailable")}"));
+        lines.Add("\n"+(AllNotices().Count==0?"No request limitations reported.":string.Join("\n\n",AllNotices())));
+        new ReportWindow("Data status",string.Join("\n\n",lines)) { Owner=this }.ShowDialog();
+    }
+    private void ExpandClick(object sender,RoutedEventArgs e)
+    {
+        var grid=ReportTabs.SelectedIndex==0?ActivityGrid:ReportTabs.SelectedIndex==4?RealtimeGrid:InsightsGrid;
+        new ReportWindow(((TabItem)ReportTabs.SelectedItem).Header.ToString()!,grid) { Owner=this }.ShowDialog();
+    }
+    private void RestoreGridWidths()
+    {
+        var legacyGeography=new[]{"","colGeographyCountry","colGeographyRegion","colGeographyCity","colGeographyUsers","colGeographySessions"};
+        var legacyActivity=new[]{"","colContentAction","colContentTitle","","colContentViews","colContentUsers","colContentPath",""};
+        foreach(var entry in new[]{(GeographyGrid,legacyGeography),(ActivityGrid,legacyActivity)})
+            for(var index=0;index<entry.Item1.Columns.Count;index++)
+            {
+                var width=App.Settings.ReadInt($"v2_grid_{entry.Item1.Name}_{index}",-1);
+                if(width<36 && entry.Item2[index].Length>0) width=App.Settings.ReadInt("grid_column_width_"+entry.Item2[index],-1);
+                if(width>=36) entry.Item1.Columns[index].Width=Math.Clamp(width,Math.Max(60,entry.Item1.Columns[index].MinWidth),700);
+            }
+    }
+    private void WindowClosing(object? sender,CancelEventArgs e)
+    {
+        closing=true; timer.Stop(); refreshCancellation?.Cancel();
+        if(!initialized) return;
+        SaveSelections();
+        foreach(var grid in new[]{GeographyGrid,ActivityGrid})
+            for(var index=0;index<grid.Columns.Count;index++) App.Settings.Write($"v2_grid_{grid.Name}_{index}",Math.Round(grid.Columns[index].ActualWidth).ToString(CultureInfo.InvariantCulture));
+    }
+}

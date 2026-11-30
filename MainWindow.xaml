@@ -1,0 +1,79 @@
+<Window x:Class="WebsiteAnalytics.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:WebsiteAnalytics.Views" Title="Website Analytics 2.0" Style="{StaticResource {x:Type Window}}" Width="1500" Height="960" MinWidth="1150" MinHeight="780" WindowState="Maximized" Loaded="WindowLoaded" Closing="WindowClosing">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="{StaticResource Navy}" BorderBrush="{StaticResource Orange}" BorderThickness="0,0,0,3">
+      <Grid Margin="24,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border Background="{StaticResource Blue}" CornerRadius="10" Width="42" Height="42" Margin="0,0,14,0"><TextBlock Text="WA" FontWeight="Bold" Foreground="White" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="Website Analytics" FontSize="24" FontWeight="SemiBold" Foreground="White"/><TextBlock Text="Your applications. Your audience. Clearer insights." FontSize="12" Foreground="#BCD0E4"/></StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Border Background="#214969" CornerRadius="12" Padding="10,4" Margin="0,0,18,0"><TextBlock Text="VERSION 2.0" FontSize="10" FontWeight="Bold" Foreground="#B7D9FF"/></Border><Button Content="Properties" Click="PropertiesClick"/><Button Content="Settings" Click="SettingsClick"/><Button Content="Help" Click="HelpClick"/></StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" Margin="22,12,22,12">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="88"/><RowDefinition Height="10"/><RowDefinition Height="0.85*" MinHeight="220"/><RowDefinition Height="9"/><RowDefinition Height="1.15*" MinHeight="260"/></Grid.RowDefinitions>
+      <Grid Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,12,0"><TextBlock Text="APPLICATION / WEBSITE" Style="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,4"/><ComboBox x:Name="WebsiteSelector" DisplayMemberPath="Name" SelectionChanged="SelectorChanged" AutomationProperties.Name="Application or website"/></StackPanel>
+        <StackPanel Grid.Column="1" Margin="0,0,12,0"><TextBlock Text="REPORTING PERIOD" Style="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,4"/><ComboBox x:Name="RangeSelector" SelectionChanged="SelectorChanged" AutomationProperties.Name="Reporting period"/></StackPanel>
+        <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Orientation="Horizontal"><Button x:Name="UpdateButton" Content="↻  Update" Style="{StaticResource PrimaryButton}" Click="UpdateClick"/><Button x:Name="CancelButton" Content="Cancel" Click="CancelClick" IsEnabled="False"/><CheckBox x:Name="AutoUpdate" Content="Auto-update" Checked="AutoUpdateChanged" Unchecked="AutoUpdateChanged"/></StackPanel>
+        <StackPanel Grid.Column="3" VerticalAlignment="Center" MaxWidth="240"><TextBlock x:Name="ConnectionText" Text="Ready to connect" FontWeight="SemiBold" Foreground="{StaticResource Blue}" TextAlignment="Right"/><TextBlock x:Name="RefreshText" Text="Analytics stay in memory" Style="{StaticResource MutedText}" TextAlignment="Right"/></StackPanel>
+      </Grid>
+      <UniformGrid Grid.Row="1" Columns="6">
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="14,11"><StackPanel><TextBlock Text="Users today" Style="{StaticResource MutedText}"/><TextBlock x:Name="TodayValue" Text="—" Style="{StaticResource KpiValue}"/><TextBlock x:Name="TodayNote" Text="Property local date" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="14,11"><StackPanel><TextBlock Text="Users · selected period" Style="{StaticResource MutedText}"/><TextBlock x:Name="UsersValue" Text="—" Style="{StaticResource KpiValue}"/><TextBlock x:Name="UsersNote" Text="Active users" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="14,11"><StackPanel><TextBlock Text="Sessions" Style="{StaticResource MutedText}"/><TextBlock x:Name="SessionsValue" Text="—" Style="{StaticResource KpiValue}"/><TextBlock x:Name="SessionsNote" Text="Selected period" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="14,11"><StackPanel><TextBlock Text="Page views" Style="{StaticResource MutedText}"/><TextBlock x:Name="ViewsValue" Text="—" Style="{StaticResource KpiValue}"/><TextBlock x:Name="ViewsNote" Text="Selected period" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="14,11" BorderBrush="#F2D2AB"><StackPanel><TextBlock Text="Download clicks" Style="{StaticResource MutedText}"/><TextBlock x:Name="DownloadsValue" Text="—" Style="{StaticResource KpiValue}" Foreground="#B86310"/><TextBlock Text="Link clicks · not installations" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel></Border>
+        <Border Style="{StaticResource Card}" Padding="14,11"><StackPanel><TextBlock Text="Active users · last 30 min" Style="{StaticResource MutedText}"/><TextBlock x:Name="RealtimeValue" Text="—" Style="{StaticResource KpiValue}" Foreground="{StaticResource Blue}"/><TextBlock x:Name="RealtimeNote" Text="GA4 realtime window" Style="{StaticResource MutedText}" FontSize="11"/></StackPanel></Border>
+      </UniformGrid>
+      <Grid Grid.Row="3"><Grid.ColumnDefinitions><ColumnDefinition Width="1.65*" MinWidth="600"/><ColumnDefinition Width="9"/><ColumnDefinition Width="*" MinWidth="330"/></Grid.ColumnDefinitions>
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ShowsPreview="True" ToolTip="Drag to resize the location grid and users chart"/>
+        <Border Style="{StaticResource Card}" Padding="14,12"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,10"><ComboBox x:Name="LocationFilter" DockPanel.Dock="Right" Width="140" MinHeight="28" SelectionChanged="LocationFilterChanged" AutomationProperties.Name="Location filter"><ComboBoxItem Content="All countries"/><ComboBoxItem Content="United States"/><ComboBoxItem Content="Outside USA"/></ComboBox><StackPanel><TextBlock Text="Where your visitors are" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="LocationCaption" Text="Application, country, region and city" Style="{StaticResource MutedText}"/></StackPanel></DockPanel>
+          <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" SelectionChanged="GeographySelected" AutomationProperties.Name="Visitor locations"><DataGrid.Columns>
+            <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="170" MinWidth="150" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="*" MinWidth="100" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Region / state" Binding="{Binding Region}" Width="*" MinWidth="105" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="City" Binding="{Binding City}" Width="*" MinWidth="95" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Users" Binding="{Binding Users, StringFormat=N0}" Width="65" ElementStyle="{StaticResource GridNumber}"/>
+            <DataGridTextColumn Header="Sessions" Binding="{Binding Sessions, StringFormat=N0}" Width="85" MinWidth="85" ElementStyle="{StaticResource GridNumber}"/>
+          </DataGrid.Columns></DataGrid>
+          <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="Select a row for its full location and engagement rate." Style="{StaticResource MutedText}" FontSize="11" Margin="0,7,0,0"/>
+        </Grid></Border>
+        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,12"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel><TextBlock x:Name="TrendTitle" Text="Users over the last 28 days" Style="{StaticResource SectionTitle}"/><TextBlock Text="Daily active users" Style="{StaticResource MutedText}"/></StackPanel><views:TrendChart x:Name="UsersChart" Grid.Row="1" Margin="0,8,0,0" AutomationProperties.Name="Users over time chart"/><TextBlock Text="Daily users are not additive across days." Grid.Row="2" Style="{StaticResource MutedText}" FontSize="11"/></Grid></Border>
+      </Grid>
+      <GridSplitter Grid.Row="4" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" ResizeDirection="Rows" ShowsPreview="True" ToolTip="Drag to resize the report areas"/>
+      <Border Grid.Row="5" Style="{StaticResource Card}" Padding="14,12"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,8"><Button Content="Expand table" DockPanel.Dock="Right" Click="ExpandClick" MinHeight="28" Padding="10,4"/><Button x:Name="DetailsButton" Content="Row details" DockPanel.Dock="Right" Click="DetailsClick" IsEnabled="False" MinHeight="28" Padding="10,4"/><TextBox x:Name="SearchBox" DockPanel.Dock="Right" Width="210" Margin="10,0" MinHeight="28" TextChanged="SearchChanged" ToolTip="Search the selected report" AutomationProperties.Name="Search report"/><TextBlock Text="Application activity &amp; insights" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/></DockPanel>
+        <DockPanel Grid.Row="1" Margin="0,0,0,8"><ComboBox x:Name="ActivityFilter" DockPanel.Dock="Right" Width="185" MinHeight="28" SelectionChanged="ActivityFilterChanged" AutomationProperties.Name="Activity filter"><ComboBoxItem Content="All activity"/><ComboBoxItem Content="Page views"/><ComboBoxItem Content="Download clicks"/><ComboBoxItem Content="Outbound clicks"/><ComboBoxItem Content="Software files"/><ComboBoxItem Content="Archives"/><ComboBoxItem Content="Documents / other"/><ComboBoxItem Content="Other events"/></ComboBox><TabControl x:Name="ReportTabs" SelectionChanged="ReportTabChanged" BorderThickness="0" Background="Transparent"><TabItem Header="Activity"/><TabItem Header="Traffic sources"/><TabItem Header="Devices"/><TabItem Header="Languages"/><TabItem Header="Realtime"/></TabControl></DockPanel>
+        <Grid Grid.Row="2">
+          <DataGrid x:Name="ActivityGrid" FrozenColumnCount="2" SelectionChanged="ActivitySelected" MouseDoubleClick="ActivityDoubleClick" AutomationProperties.Name="Application activity"><DataGrid.Columns>
+            <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="170" MinWidth="150" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="125" MinWidth="110" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Page title" Binding="{Binding Page}" Width="1.2*" MinWidth="190" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="File / link text" Binding="{Binding File}" Width="*" MinWidth="190" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Users" Binding="{Binding Users, StringFormat=N0}" Width="70" ElementStyle="{StaticResource GridNumber}"/>
+            <DataGridTextColumn Header="Count" Binding="{Binding Count, StringFormat=N0}" Width="70" ElementStyle="{StaticResource GridNumber}"/>
+            <DataGridTextColumn Header="Path / originating page" Binding="{Binding Path}" Width="*" MinWidth="180" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Destination" Binding="{Binding Destination}" Width="1.2*" MinWidth="220" ElementStyle="{StaticResource GridText}"/>
+          </DataGrid.Columns></DataGrid>
+          <DataGrid x:Name="InsightsGrid" Visibility="Collapsed" AutomationProperties.Name="Audience insights"><DataGrid.Columns>
+            <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="170" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn x:Name="InsightDimension" Header="Source / medium" Binding="{Binding Dimension}" Width="*" MinWidth="240" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn x:Name="InsightDetail" Header="Campaign" Binding="{Binding Detail}" Width="*" MinWidth="220" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Users" Binding="{Binding Users, StringFormat=N0}" Width="100" ElementStyle="{StaticResource GridNumber}"/>
+            <DataGridTextColumn Header="Sessions" Binding="{Binding Sessions, StringFormat=N0}" Width="100" ElementStyle="{StaticResource GridNumber}"/>
+            <DataGridTextColumn Header="Engagement" Binding="{Binding Engagement, StringFormat=P1}" Width="120" ElementStyle="{StaticResource GridNumber}"/>
+          </DataGrid.Columns></DataGrid>
+          <DataGrid x:Name="RealtimeGrid" Visibility="Collapsed" AutomationProperties.Name="Realtime locations"><DataGrid.Columns>
+            <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="180" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="*" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="City" Binding="{Binding City}" Width="*" ElementStyle="{StaticResource GridText}"/>
+            <DataGridTextColumn Header="Minutes ago" Binding="{Binding MinutesAgo}" Width="140" ElementStyle="{StaticResource GridNumber}"/>
+            <DataGridTextColumn Header="Active users" Binding="{Binding Users, StringFormat=N0}" Width="140" ElementStyle="{StaticResource GridNumber}"/>
+          </DataGrid.Columns></DataGrid>
+          <TextBlock x:Name="EmptyText" Text="Your analytics will appear here after connecting Google and updating." Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" MaxWidth="650" TextAlignment="Center" Margin="20"/>
+        </Grid>
+        <TextBlock x:Name="ActivityCaption" Grid.Row="3" Margin="0,8,0,0" Text="Counts represent grouped GA4 activity. Select a row, then choose Row details to read every field." Style="{StaticResource MutedText}" FontSize="11"/>
+      </Grid></Border></Grid>
+    <Border Grid.Row="2" Background="#E6EDF6" Padding="22,8"><DockPanel><Button Content="Data status" DockPanel.Dock="Right" Click="DataStatusClick" Padding="10,2" MinHeight="24"/><TextBlock x:Name="StatusText" Text="Preparing your settings…" VerticalAlignment="Center" FontSize="12"/></DockPanel></Border>
+  </Grid>
+</Window>
