@@ -1,0 +1,100 @@
+using System.IO;
+using System.Net;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using WebsiteAnalytics.Services;
+
+namespace WebsiteAnalytics.Views;
+
+public class HtmlDialog : Window
+{
+    private readonly WebView2 browser=new();
+    private readonly string body;
+    private readonly string script;
+    private readonly bool fitContent;
+    private static Task<CoreWebView2Environment>? environment;
+    private bool closed;
+    protected virtual string Footer => "<button data-action='close'>Close</button>";
+    public static string Encode(string? value) => WebUtility.HtmlEncode(value??"");
+
+    public HtmlDialog(string title,string body,string script="",double width=720,double height=440,bool fitContent=true)
+    {
+        Title=title+" — Website Analytics"; this.body=body; this.script=script; this.fitContent=fitContent;
+        Width=Math.Min(width,SystemParameters.WorkArea.Width-40); Height=Math.Min(height,SystemParameters.WorkArea.Height-40);
+        MinWidth=400; MinHeight=180; MaxHeight=SystemParameters.WorkArea.Height-24;
+        WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        Content=browser;
+        Loaded+=Initialize;
+        Closed+=(_,_)=>{ closed=true; browser.Dispose(); };
+        PreviewKeyDown+=(_,args)=>{ if(args.Key==System.Windows.Input.Key.Escape){Close();args.Handled=true;} };
+    }
+    private async void Initialize(object sender,RoutedEventArgs args)
+    {
+        try
+        {
+            environment??=CoreWebView2Environment.CreateAsync(userDataFolder:Path.Combine(SettingsStore.FindRoot(),"databases","WebView2"));
+            var env=await environment;
+            if(closed) return;
+            var options=env.CreateCoreWebView2ControllerOptions(); options.IsInPrivateModeEnabled=true;
+            await browser.EnsureCoreWebView2Async(env,options);
+            if(closed) return;
+            var core=browser.CoreWebView2;
+            core.Settings.AreDevToolsEnabled=false; core.Settings.AreDefaultContextMenusEnabled=false;
+            core.Settings.AreDefaultScriptDialogsEnabled=false; core.Settings.AreHostObjectsAllowed=false;
+            core.Settings.IsPasswordAutosaveEnabled=false; core.Settings.IsGeneralAutofillEnabled=false;
+            var initialNavigation=true;
+            core.NavigationStarting+=(_,eventArgs)=>
+            {
+                eventArgs.Cancel=!initialNavigation;
+                initialNavigation=false;
+            };
+            core.FrameNavigationStarting+=(_,eventArgs)=>eventArgs.Cancel=true;
+            core.NewWindowRequested+=(_,eventArgs)=>eventArgs.Handled=true;
+            core.PermissionRequested+=(_,eventArgs)=>eventArgs.State=CoreWebView2PermissionState.Deny;
+            core.WebMessageReceived+=async (_,eventArgs)=>
+            {
+                if(closed || eventArgs.Source!="about:blank") return;
+                try
+                {
+                    using var message=JsonDocument.Parse(eventArgs.WebMessageAsJson);
+                    var action=message.RootElement.GetProperty("action").GetString()??"";
+                    if(action=="close") {Close();return;}
+                    if(action=="resize")
+                    {
+                        if(this.fitContent)
+                        {
+                            Height=Math.Clamp(message.RootElement.GetProperty("height").GetDouble()+Math.Max(32,ActualHeight-browser.ActualHeight)+48,MinHeight,MaxHeight);
+                            var area=SystemParameters.WorkArea;
+                            Top=Math.Clamp((Owner?.Top??area.Top)+((Owner?.ActualHeight??area.Height)-Height)/2,area.Top+8,Math.Max(area.Top+8,area.Bottom-Height-8));
+                        }
+                        return;
+                    }
+                    await HandleMessageAsync(action,message.RootElement);
+                }
+                catch(Exception error) { await ShowErrorAsync(error.Message); }
+            };
+            core.NavigateToString(Document());
+        }
+        catch(Exception error)
+        {
+            // Keep even a browser initialization failure readable without a cascading dialog.
+            Content=new TextBlock { Text="The HTML window could not start: "+error.Message+"\nClose this window and retry.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(24) };
+        }
+    }
+    protected virtual Task HandleMessageAsync(string action,JsonElement message) => Task.CompletedTask;
+    protected Task ShowErrorAsync(string message) => ExecuteAsync("showError("+JsonSerializer.Serialize(message)+")");
+    protected Task ExecuteAsync(string script) => closed || browser.CoreWebView2==null?Task.CompletedTask:browser.ExecuteScriptAsync(script);
+    private string Document()
+    {
+        var palette=Appearance.Current;
+        var nonce=Guid.NewGuid().ToString("N");
+        var css=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Views","Html","dialog.css"));
+        var common=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Views","Html","dialog.js"));
+        return $"<!doctype html><html><head><meta charset='utf-8'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; img-src data:; base-uri 'none'; form-action 'none'\"><style>:root{{--canvas:{palette.Canvas};--ink:{palette.Ink};--surface:{palette.Surface};--soft:{palette.CardSurface};--accent:{palette.Accent};--accent-ink:{palette.AccentInk};}}{css}</style></head><body class='{(fitContent?"fit":"fixed")}'><header><h1>{Encode(Title.Replace(" — Website Analytics",""))}</h1><button class='icon-close' aria-label='Close window' data-action='close'>&#x2715;</button></header><main>{body}<p id='error' role='alert' hidden></p></main><footer>{Footer}</footer><script nonce='{nonce}'>{common}\n{script}</script></body></html>";
+    }
+    public static void Notify(Window? owner,string title,string text)
+    { new HtmlDialog(title,"<p class='message'>"+Encode(text).Replace("\n","<br>")+"</p>") { Owner=owner }.ShowDialog(); }
+}

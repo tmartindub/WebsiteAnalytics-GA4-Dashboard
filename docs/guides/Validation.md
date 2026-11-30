@@ -2,6 +2,18 @@
 
 Last changed: November 30, 2026
 
+## Dashboard refinement review
+
+The revised layout places compact cards and the smaller users chart in a right-hand rail beside the location grid, leaving both grids more vertical space. Country, region/state and city have wider flexible columns; previously saved narrow location widths are retained in settings but are not reapplied to the new layout. At the current maximized display, eight location rows and seven activity rows were visible during live review, compared with approximately three and five previously; wrapping and window size affect the exact count.
+
+The Update button rotates and displays Getting data throughout asynchronous retrieval. Its state resets in the existing finally path after success, failure or cancellation. Chart tick tests cover small and large counts and require whole-number user ticks.
+
+Application dialogs now use local HTML through WebView2: details, expanded tables, status, Settings, Properties and errors. Activity rows have a single-click action, hand cursor, tooltip and visible footer instruction. The HTML close message was exercised successfully. Dynamic report values are HTML-encoded; embedded scripts use a per-document nonce, external navigation is blocked, and WebView2 runs InPrivate with password saving disabled. No report HTML is written to disk.
+
+The HTML Settings palette picker includes the default orange/blue choice and all thirteen named Carillon v9 palettes. Midnight Copper preview and saving were exercised, and the dashboard adopted the saved colors. Palette-specific text contrast is selected for accent buttons; native checkbox and search text follow the palette. The default appearance is restored after testing.
+
+Twenty-two offline checks passed after the update, including the previous migration checks plus integer chart ticks, HTML escaping and palette catalog compatibility. The original v1.0 database remained byte-for-byte unchanged. A pre-change ZIP was saved to the requested H: backup folder before edits.
+
 ## Build
 
 Release solution build completed with zero warnings and zero errors using .NET SDK 9.0.321 and the installed Windows Desktop 9.0.23 runtime. The application is framework-dependent and targets Windows x64/AnyCPU on this computer. The launch script opens the Release executable.

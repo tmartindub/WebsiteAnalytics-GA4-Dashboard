@@ -3,6 +3,7 @@ obj/
 dcu/
 databases/*.sqlite3*
 databases/*.db*
+databases/WebView2/
 export/*
 !export/.gitkeep
 *.user

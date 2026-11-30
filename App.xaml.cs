@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using WebsiteAnalytics.Services;
+using WebsiteAnalytics.Views;
 
 namespace WebsiteAnalytics;
 
@@ -13,7 +14,7 @@ public partial class App : Application
     {
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show(args.Exception.Message, "Website Analytics", MessageBoxButton.OK, MessageBoxImage.Warning);
+            HtmlDialog.Notify(MainWindow, "Website Analytics", args.Exception.Message);
             args.Handled = true;
         };
         try
@@ -26,6 +27,7 @@ public partial class App : Application
                 return;
             }
             Settings = new SettingsStore();
+            Appearance.Apply(Settings.Read("theme_name"));
             Authentication = new GoogleAuthentication(Settings);
             var dashboard = new MainWindow(e.Args.Contains("--no-startup-auth"));
             MainWindow = dashboard;
@@ -33,7 +35,7 @@ public partial class App : Application
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "Website Analytics — startup", MessageBoxButton.OK, MessageBoxImage.Error);
+            HtmlDialog.Notify(null, "Website Analytics — startup", error.Message);
             Shutdown(1);
         }
     }

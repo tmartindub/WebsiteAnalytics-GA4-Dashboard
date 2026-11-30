@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using WebsiteAnalytics.Models;
+using WebsiteAnalytics.Views;
 
 namespace WebsiteAnalytics.Services;
 
@@ -22,6 +23,10 @@ public static class Validation
         { results.Add(new { test=name,passed=condition }); if(!condition) passed=false; }
         try
         {
+            Check(new[]{0d,1,5,7,10,31,1000}.All(maximum=>TrendChart.TickStep(maximum)>=1 && TrendChart.TickStep(maximum)==Math.Truncate(TrendChart.TickStep(maximum))),"Users chart tick marks are whole numbers for small and large counts");
+            var encoded=ReportWindow.DetailsMarkup("Page: <script>alert('test')</script>\nURL: https://example.test/?a=1&b=2");
+            Check(!encoded.Contains("<script>") && encoded.Contains("&lt;script&gt;") && encoded.Contains("&amp;"),"HTML details encode report data instead of executing markup");
+            Check(Appearance.Palettes.Length==14 && Appearance.Palettes.Any(palette=>palette.Name=="Midnight Copper") && Appearance.Resolve("VCL2FMX Blue")==Appearance.Palettes[0],"Carillon palettes and the legacy default theme are available");
             var today=new DateOnly(2026,11,30);
             var week=DateRange.Selected(1,today);
             Check(DateRange.Resolve(week.Start,today)==new DateOnly(2026,11,24),"Seven-day range includes exactly seven dates");

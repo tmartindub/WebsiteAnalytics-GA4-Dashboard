@@ -4,19 +4,21 @@ Experimental C# / WPF desktop dashboard for Google Analytics 4. Uses the establi
 
 ## Run
 
-Double-click `Launch Website Analytics.cmd`, or run `bin/Release/net9.0-windows/WebsiteAnalytics.exe`. Requires the .NET 9 Windows Desktop runtime (already installed on the development computer).
+Double-click `Launch Website Analytics.cmd`, or run `bin/Release/net9.0-windows/WebsiteAnalytics.exe`. Requires the .NET 9 Windows Desktop runtime and Microsoft Edge WebView2 Runtime (both installed on the development computer).
 
 On first launch, v2.0 imports the neighboring `Website Analytics v 1.0/databases/WebsiteAnalytics.sqlite3` using SQLite's backup API with a read-only source connection. All tables, settings, property keys, names, addresses, IDs, colors, enabled states, and order are retained. The destination is `databases/WebsiteAnalytics.sqlite3` in this project. Subsequent changes affect v2.0 only. Keep this database private; it contains OAuth setup values and a Windows-DPAPI-protected refresh token.
 
 ## Dashboard
 
-- Six summary cards: active users today, active users for the period, sessions, views, file download clicks, and active users in the last 30 minutes.
+- Six compact summary cards and a small users chart sit beside the larger location grid, leaving more vertical space for both grids. Country, region/state and city receive the majority of the location grid width.
 - Application identity is retained in geography, activity, source, device, language, and realtime rows. Identical paths on different websites remain distinct.
-- Daily users graph remains; the top pages/downloads graph is removed.
+- Daily users graph remains with whole-number user-axis ticks; the top pages/downloads graph is removed. The update button rotates and reads “Getting data…” throughout retrieval, stopping on success, error or cancellation.
 - Activity has exact page-view, file-download and outbound-click reports plus other collected events, filename, originating page, and destination. Search, filters, sortable/resizable columns, a separate Row details window and a maximized expanded table support long values. Drag the dividers to adjust the reporting areas.
 - Existing date ranges, previous-period comparison, automatic update setting and interval are preserved. Realtime follows the interval; historical reports refresh every five minutes or longer, or immediately using Update.
 - Live report data is memory-only. Settings are persisted in SQLite. Credentials and databases are excluded from Git.
-- Properties and Settings provide editing, Google connection and disconnect controls. Help opens the local HTML reference; translation requires an internet connection.
+- All application dialogs use local HTML in WebView2, including activity details, expanded reports, Data status, Properties, Settings and error messages. Click an activity row to open its compact details; the footer hint, hand cursor, tooltip and Row details button make this discoverable. Details fit their content and include HTML Close buttons. Expanded tables support search and heading-based sorting.
+- Settings provides the original orange/blue theme plus thirteen palettes from Carillon Bells v9, with a live HTML preview and persisted selection. Cancel leaves the stored selection unchanged. Properties retains application colors and includes a color picker.
+- HTML dialogs run in an InPrivate WebView2 profile with local encoded content, blocked external navigation, disabled password saving and no external scripts. The generated WebView2 profile folder is ignored by Git. Help opens the local HTML reference; its GTranslate widget requires an internet connection.
 
 ## Interpretation
 
@@ -26,7 +28,7 @@ Realtime uses the rolling 30-minute API window. Historical data can be delayed. 
 
 ## Build and validate
 
-Use `tools/build.ps1` with the installed .NET 9 SDK. The project uses `Microsoft.Data.Sqlite` 9.0.8. Example:
+Use `tools/build.ps1` with the installed .NET 9 SDK. The project uses `Microsoft.Data.Sqlite` 9.0.8 and `Microsoft.Web.WebView2` 1.0.4370.26. Example:
 
 ```powershell
 dotnet build WebsiteAnalytics.csproj -c Release -p:MSBuildEnableWorkloadResolver=false

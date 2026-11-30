@@ -97,7 +97,7 @@ public partial class MainWindow : Window
             { StatusText.Text="Enter a numeric GA4 property ID for each selected application in Properties."; return; }
             refreshCancellation=new CancellationTokenSource();
             var cancellationToken=refreshCancellation.Token;
-            UpdateButton.IsEnabled=false; CancelButton.IsEnabled=true;
+            UpdateButton.IsEnabled=false; UpdateLabel.Text="Getting data…"; CancelButton.IsEnabled=true;
             ConnectionText.Text="Updating…";
             StatusText.Text=realtimeOnly?"Refreshing the last 30 minutes…":"Retrieving your GA4 reports…";
             refreshNotices.Clear();
@@ -155,7 +155,7 @@ public partial class MainWindow : Window
         finally
         {
             refreshCancellation?.Dispose(); refreshCancellation=null;
-            if(!closing) { UpdateButton.IsEnabled=true; CancelButton.IsEnabled=false; }
+            if(!closing) { UpdateButton.IsEnabled=true; UpdateLabel.Text="Update"; CancelButton.IsEnabled=false; }
             refreshGate.Release();
         }
     }
@@ -171,7 +171,7 @@ public partial class MainWindow : Window
         ViewsValue.Text=allSummary?reports.Sum(report=>report.Summary.Views).ToString("N0"):"—";
         DownloadsValue.Text=allDownloads?reports.Sum(report=>report.DownloadClicks).ToString("N0"):"—";
         RealtimeValue.Text=allRealtime?reports.Sum(report=>report.RealtimeUsers).ToString("N0"):"—";
-        TodayNote.Text=reports.Count>1?"Sum across applications":"Property local date";
+        TodayNote.Text=reports.Count>1?"Across applications":"Property local date";
         UsersNote.Text=Comparison(report=>report.Summary.Users,report=>report.Previous!.Users,reports.Count>1?"Sum across applications":"Active users");
         SessionsNote.Text=Comparison(report=>report.Summary.Sessions,report=>report.Previous!.Sessions,"Selected period");
         ViewsNote.Text=Comparison(report=>report.Summary.Views,report=>report.Previous!.Views,"Selected period");
@@ -186,7 +186,7 @@ public partial class MainWindow : Window
     {
         if(reports.Count==0 || reports.Any(report=>report.Previous==null)) return fallback;
         var value=reports.Sum(current); var baseline=reports.Sum(previous);
-        return baseline==0?(value>0?"New vs previous period":"No change vs previous"):$"{(value-baseline)/baseline:+0.0%;-0.0%;0.0%} vs previous period";
+        return baseline==0?(value>0?"New vs prior":"No change vs prior"):$"{(value-baseline)/baseline:+0.0%;-0.0%;0.0%} vs prior";
     }
     private void PopulateLocations()
     {
@@ -211,7 +211,7 @@ public partial class MainWindow : Window
             var rows=reports.SelectMany(report=>report.Activity).Where(row=>(ActivityFilter.SelectedIndex switch
             { 1=>row.EventName=="page_view",2=>row.IsDownload,3=>row.EventName=="click",4=>row.IsDownload && row.Category=="Software",5=>row.IsDownload && row.Category=="Archive",6=>row.IsDownload && row.Category=="Document / other",7=>row.EventName is not ("page_view" or "file_download" or "click"),_=>true }) && Match(row.Details)).OrderByDescending(row=>row.Count).ThenBy(row=>row.Application).ToList();
             ActivityGrid.ItemsSource=rows; count=rows.Count;
-            ActivityCaption.Text=$"{count:N0} rows · downloads count link clicks, not completed transfers or installations. User counts overlap between rows.";
+            ActivityCaption.Text=$"{count:N0} rows · Click an activity row to view its full details. Download counts are link clicks; users can overlap between rows.";
         }
         else if(tab==4)
         {
@@ -241,8 +241,15 @@ public partial class MainWindow : Window
     }
     private void DetailsClick(object sender,RoutedEventArgs e)
     { if(ActivityGrid.SelectedItem is ActivityRow row) new ReportWindow("Activity details",row.Details) { Owner=this }.ShowDialog(); }
-    private void ActivityDoubleClick(object sender,System.Windows.Input.MouseButtonEventArgs e)
-    { if(e.OriginalSource is FrameworkElement element && element.DataContext is ActivityRow) DetailsClick(sender,e); }
+    private void ActivityRowClick(object sender,System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if(e.ChangedButton!=System.Windows.Input.MouseButton.Left || OwnedWindows.Count>0) return;
+        if(ItemsControl.ContainerFromElement(ActivityGrid,e.OriginalSource as DependencyObject) is DataGridRow container && container.Item is ActivityRow row)
+        {
+            ActivityGrid.SelectedItem=row;
+            Dispatcher.BeginInvoke(()=>{if(!closing && OwnedWindows.Count==0) new ReportWindow("Activity details",row.Details) { Owner=this }.ShowDialog();});
+        }
+    }
     private void GeographySelected(object sender,SelectionChangedEventArgs e)
     {
         LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1}":"Select a row for its full location and engagement rate.";
@@ -268,12 +275,22 @@ public partial class MainWindow : Window
     private async void SettingsClick(object sender,RoutedEventArgs e)
     {
         if(refreshGate.CurrentCount==0) { StatusText.Text="Cancel or finish the current update before opening Settings."; return; }
+        var previousKey=(WebsiteSelector.SelectedItem as WebsiteChoice)?.Key??0;
+        var previousRange=RangeSelector.SelectedIndex;
+        var previousComparison=App.Settings.ReadBool("compare_previous_period");
+        var wasConnected=App.Authentication.IsConnected;
         var dialog=new SettingsWindow { Owner=this };
         if(dialog.ShowDialog()==true)
         {
             initialized=false; ReloadProperties(); RangeSelector.SelectedIndex=Math.Clamp(App.Settings.ReadInt("default_date_range_index",2),0,4);
             AutoUpdate.IsChecked=App.Settings.ReadBool("auto_update_enabled"); initialized=true; ConfigureTimer();
-            reports=[]; PresentReports(); await RefreshAsync();
+            var reportSettingsChanged=previousKey!=((WebsiteSelector.SelectedItem as WebsiteChoice)?.Key??0) || previousRange!=RangeSelector.SelectedIndex || previousComparison!=App.Settings.ReadBool("compare_previous_period") || wasConnected!=App.Authentication.IsConnected;
+            if(reportSettingsChanged)
+            {
+                reports=[]; PresentReports();
+                if(App.Authentication.IsConnected || App.Authentication.HasSavedAuthorization) await RefreshAsync();
+            }
+            else {PresentReports();StatusText.Text="Settings and appearance saved. Loaded reports retained.";}
         }
     }
     private async void PropertiesClick(object sender,RoutedEventArgs e)
@@ -306,9 +323,10 @@ public partial class MainWindow : Window
     }
     private void RestoreGridWidths()
     {
-        var legacyGeography=new[]{"","colGeographyCountry","colGeographyRegion","colGeographyCity","colGeographyUsers","colGeographySessions"};
         var legacyActivity=new[]{"","colContentAction","colContentTitle","","colContentViews","colContentUsers","colContentPath",""};
-        foreach(var entry in new[]{(GeographyGrid,legacyGeography),(ActivityGrid,legacyActivity)})
+        // The location layout now reserves space for country, region and city. Keep legacy widths
+        // in the database, but do not reapply the old narrow layout to this revised grid.
+        foreach(var entry in new[]{(ActivityGrid,legacyActivity)})
             for(var index=0;index<entry.Item1.Columns.Count;index++)
             {
                 var width=App.Settings.ReadInt($"v2_grid_{entry.Item1.Name}_{index}",-1);
