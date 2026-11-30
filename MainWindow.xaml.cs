@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Threading;
 using WebsiteAnalytics.Models;
 using WebsiteAnalytics.Services;
@@ -42,6 +43,7 @@ public partial class MainWindow : Window
         LocationFilter.SelectedIndex=0; ActivityFilter.SelectedIndex=0; ReportTabs.SelectedIndex=0;
         AutoUpdate.IsChecked=App.Settings.ReadBool("auto_update_enabled");
         RestoreGridWidths();
+        RestoreGridSort(GeographyGrid); RestoreGridSort(ActivityGrid);
         initialized=true;
         ConfigureTimer();
         StatusText.Text=App.Settings.ImportDescription+". No analytics are stored on disk.";
@@ -193,6 +195,7 @@ public partial class MainWindow : Window
         if(GeographyGrid==null) return;
         var rows=reports.SelectMany(report=>report.Geography).Where(row=>LocationFilter.SelectedIndex switch { 1=>row.Country=="United States",2=>row.Country!="United States",_=>true }).OrderByDescending(row=>row.Users).ThenBy(row=>row.Application).ToList();
         GeographyGrid.ItemsSource=rows;
+        RestoreGridSort(GeographyGrid);
         LocationCaption.Text=$"{rows.Count:N0} locations · users and sessions by application";
     }
     private void PopulateActivity()
@@ -211,6 +214,7 @@ public partial class MainWindow : Window
             var rows=reports.SelectMany(report=>report.Activity).Where(row=>(ActivityFilter.SelectedIndex switch
             { 1=>row.EventName=="page_view",2=>row.IsDownload,3=>row.EventName=="click",4=>row.IsDownload && row.Category=="Software",5=>row.IsDownload && row.Category=="Archive",6=>row.IsDownload && row.Category=="Document / other",7=>row.EventName is not ("page_view" or "file_download" or "click"),_=>true }) && Match(row.Details)).OrderByDescending(row=>row.Count).ThenBy(row=>row.Application).ToList();
             ActivityGrid.ItemsSource=rows; count=rows.Count;
+            RestoreGridSort(ActivityGrid);
             ActivityCaption.Text=$"{count:N0} rows · Click an activity row to view its full details. Download counts are link clicks; users can overlap between rows.";
         }
         else if(tab==4)
@@ -230,6 +234,34 @@ public partial class MainWindow : Window
         EmptyText.Visibility=count==0?Visibility.Visible:Visibility.Collapsed;
         EmptyText.Text=reports.Count==0?"Connect Google in Settings, then update to see your analytics.":"No rows match this report or filter. Open Data status to check collection or request limitations.";
         DetailsButton.IsEnabled=false;
+    }
+    private void GridSorting(object sender,DataGridSortingEventArgs e)
+    {
+        e.Handled=true;
+        var grid=(DataGrid)sender;
+        var direction=e.Column.SortDirection==ListSortDirection.Ascending?ListSortDirection.Descending:ListSortDirection.Ascending;
+        App.Settings.Write($"v2_sort_{grid.Name}",$"{e.Column.SortMemberPath}|{direction}");
+        RestoreGridSort(grid);
+    }
+    private void RestoreGridSort(DataGrid grid)
+    {
+        var saved=App.Settings.Read($"v2_sort_{grid.Name}").Split('|');
+        var column=grid.Columns.FirstOrDefault(candidate=>candidate.SortMemberPath==saved[0]);
+        var direction=ListSortDirection.Descending;
+        if(column==null || saved.Length!=2 || !Enum.TryParse(saved[1],out direction) || !Enum.IsDefined(direction))
+        {
+            column=grid.Columns.First(candidate=>candidate.SortMemberPath==(grid==GeographyGrid?"Users":"Count"));
+            direction=ListSortDirection.Descending;
+        }
+        foreach(var candidate in grid.Columns) candidate.SortDirection=candidate==column?direction:null;
+        if(grid.ItemsSource==null) return;
+        var view=CollectionViewSource.GetDefaultView(grid.ItemsSource);
+        using(view.DeferRefresh())
+        {
+            view.SortDescriptions.Clear();
+            view.SortDescriptions.Add(new SortDescription(column.SortMemberPath,direction));
+            if(column.SortMemberPath!="Application") view.SortDescriptions.Add(new SortDescription("Application",ListSortDirection.Ascending));
+        }
     }
     private void LocationFilterChanged(object sender,SelectionChangedEventArgs e) { if(initialized) PopulateLocations(); }
     private void ActivityFilterChanged(object sender,SelectionChangedEventArgs e) { if(initialized) PopulateActivity(); }

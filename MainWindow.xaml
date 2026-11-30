@@ -114,7 +114,7 @@
                 <TextBlock x:Name="LocationCaption" Text="Application, country, region and city" Style="{StaticResource MutedText}" />
               </StackPanel>
             </DockPanel>
-            <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" SelectionChanged="GeographySelected" AutomationProperties.Name="Visitor locations">
+            <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" Sorting="GridSorting" SelectionChanged="GeographySelected" AutomationProperties.Name="Visitor locations">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="150" MinWidth="120" ElementStyle="{StaticResource GridText}" />
                 <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="1.1*" MinWidth="170" ElementStyle="{StaticResource GridText}" />
@@ -226,7 +226,7 @@
             </TabControl>
           </DockPanel>
           <Grid Grid.Row="2">
-            <DataGrid x:Name="ActivityGrid" FrozenColumnCount="2" SelectionChanged="ActivitySelected" PreviewMouseLeftButtonUp="ActivityRowClick" ToolTip="Click an activity row to view its full details" AutomationProperties.Name="Application activity — click a row for details">
+            <DataGrid x:Name="ActivityGrid" FrozenColumnCount="2" Sorting="GridSorting" SelectionChanged="ActivitySelected" PreviewMouseLeftButtonUp="ActivityRowClick" ToolTip="Click an activity row to view its full details" AutomationProperties.Name="Application activity — click a row for details">
               <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow">
                   <Setter Property="Cursor" Value="Hand" />
