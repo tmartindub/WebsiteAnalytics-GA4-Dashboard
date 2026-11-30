@@ -1,0 +1,48 @@
+{
+  "last_changed": "2026-11-30",
+  "source_baseline": "Current C# and WPF source including selected-location second-click toggle",
+  "rendered_with": "LibreOffice Writer PDF export; page images reviewed with Poppler",
+  "guides": [
+    {
+      "guide": "User Guide",
+      "pages": 18,
+      "embedded_figures": 10,
+      "contents_entries": 34,
+      "editable_toc": true,
+      "contents_page_numbers_verified": true,
+      "all_pages_visually_reviewed": true,
+      "docx_sha256": "6caa29364739d1c98274b1b7ddc4c07d529a6b9d3fe534a1e0971b7d6ba1e8bd",
+      "pdf_sha256": "477e83034abd5dc5d1f38dec1c7cd83896c83e4bb7df1f0b4266583585aa8368"
+    },
+    {
+      "guide": "Engineering Guide",
+      "pages": 23,
+      "embedded_figures": 4,
+      "contents_entries": 56,
+      "editable_toc": true,
+      "contents_page_numbers_verified": true,
+      "all_pages_visually_reviewed": true,
+      "docx_sha256": "a087b7ad030bf83fdf1cf7fc1a3a313102a466de2e228ae3fed0ee2b326f0f10",
+      "pdf_sha256": "96d61b9e4daf1451e2c27e345400010a68e76da8a17cc19717456eac274643a9"
+    }
+  ],
+  "source_sha256": {
+    "App.xaml": "d561904eb4a3a66d8d06b62d0a7b6536c02b828da25f78acb1505a88f1706da5",
+    "App.xaml.cs": "33b51c3b38fcd4e64d900ce94de6d06c4a4b1b86cc58ce14bc04f71d1afcbb25",
+    "MainWindow.xaml": "c54d39c09dd0221fa1457352ad9494af25b861fbecfe9b665e7faaae9f2e6a07",
+    "MainWindow.xaml.cs": "d1eda043a865976577f1d66faebd1d55c88192f16c207043f71afe07570b2bb3",
+    "Models\\AnalyticsModels.cs": "e2864936b3e6d2b695240c156f4fd30119a1de5614410a606f404b8a626b1c21",
+    "Services\\Appearance.cs": "78dafd8d0ce820cb3f1354a1497d7a8c03a647bf2a2bb03a2df0edb3333d266f",
+    "Services\\GA4Client.cs": "50dd59e69a394c8f8fac67d14b685aa452ffba76ec9a84fd67040bc2a14c2a6b",
+    "Services\\GoogleAuthentication.cs": "f59603cb0f7988fa0154cde87b311fd218dfca43e20696a20effded8d6f9ad8c",
+    "Services\\SettingsStore.cs": "a9df038ab6185af8ec4d6eaee4b190c27e2a888abe2d399dcbcdfeb0bd7fad25",
+    "Services\\Validation.cs": "e0ae68c778d557338148cdb48ba34c9be03a5be4b0723c64ed6f084cc103c849",
+    "Views\\HtmlDialog.cs": "59bb75ee06a56b80d2e58d8cdd805048f339a48aa6ba2c2af3848f378740299d",
+    "Views\\PropertiesWindow.cs": "7d0baf5ab6aadd9b9a30a1f8e4d22104df6d9b49fb19179a5c97659f8827e7c6",
+    "Views\\ReportWindow.cs": "8accbf50be616ee54d2de7988451ea824640229c625b99421c98dcf27fc6ae3b",
+    "Views\\SettingsWindow.cs": "6dfdc8046cf191c4560f25850903ba1a536092de8bac05552f622a0cfb151e2f",
+    "Views\\Theme.xaml": "839ea885eb792534c3e30422a910f8055c387b01c1fbd7eeac681640de4c128b",
+    "Views\\TrendChart.cs": "3c76fcb0c53697f02004f24b1dc6ab5ba921798b3a09cd72dbf260b76d4f7747",
+    "WebsiteAnalytics.csproj": "d925cbd976eddd94aacebbe91690c9038db26252cadfc8995cf2cdfc70640af6"
+  }
+}

@@ -320,9 +320,17 @@ public partial class MainWindow : Window
     private async void GeographySelected(object sender,SelectionChangedEventArgs e)
     {
         if(populatingLocations) return;
-        LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1}":"Select a location to load and highlight its activity below.";
+        LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1} · Click this location again to show all activity.":"Select a location to show its activity below; click it again to show all locations.";
         if(initialized && GeographyGrid.SelectedItem is GeographyRow location) await LoadLocationActivityAsync(location,true);
         else if(initialized && activityLocation!=null) ClearLocationClick(this,new RoutedEventArgs());
+    }
+    private void LocationRowClick(object sender,System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if(ItemsControl.ContainerFromElement(GeographyGrid,e.OriginalSource as DependencyObject) is DataGridRow row && row.Item==GeographyGrid.SelectedItem)
+        {
+            ClearLocationClick(sender,e);
+            e.Handled=true;
+        }
     }
     private async Task LoadLocationActivityAsync(GeographyRow location,bool showActivity)
     {

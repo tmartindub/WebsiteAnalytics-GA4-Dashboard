@@ -2,6 +2,16 @@
 
 Last changed: November 30, 2026
 
+## Location toggle and full documentation
+
+The current revision handles a second left click on the selected geography row before the normal DataGrid selection handler. The click clears the location context, cancels a pending location request and restores the full Activity report. Header and scrollbar interactions do not resolve to a DataGridRow. Live review selected Flint Hill, verified the location-specific results, then clicked the same highlighted row and verified that the broad activity list returned without a new full report request.
+
+The current Release build succeeded. NuGet reported NU1900 because its online package vulnerability-data endpoint was unavailable; the compiler reported no errors. This should not be described as a successful online vulnerability audit.
+
+The source-based User Guide contains 18 pages and ten figures, and the Engineering Guide contains 23 pages and four figures. Both are delivered as DOCX and PDF, with title pages, last-changed dates, native editable TOC fields, heading bookmarks, populated page references and page numbering. The PDF exports were rendered with LibreOffice and reviewed page by page; the final PDF heading pages were compared with the cached DOCX contents entries. Connection fields were excluded from the Settings illustration.
+
+The documentation builder and retained pagination map support later maintenance. Temporary rendering output, package dependencies and the unused LibreOffice automation probe were removed after verification. The pre-change ZIP was saved to H: before editing; no post-change ZIP was requested or created. The sections below retain earlier milestone evidence and should not be read as a description of every current layout detail.
+
 ## Dashboard refinement review
 
 The revised layout places compact cards and the smaller users chart in a right-hand rail beside the location grid, leaving both grids more vertical space. Country, region/state and city have wider flexible columns; previously saved narrow location widths are retained in settings but are not reapplied to the new layout. At the current maximized display, eight location rows and seven activity rows were visible during live review, compared with approximately three and five previously; wrapping and window size affect the exact count.

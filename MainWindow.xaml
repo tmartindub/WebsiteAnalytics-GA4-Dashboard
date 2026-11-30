@@ -114,7 +114,7 @@
                 <TextBlock x:Name="LocationCaption" Text="Application, country, region and city" Style="{StaticResource MutedText}" />
               </StackPanel>
             </DockPanel>
-            <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" Sorting="GridSorting" SelectionChanged="GeographySelected" AutomationProperties.Name="Visitor locations">
+            <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" Sorting="GridSorting" SelectionChanged="GeographySelected" PreviewMouseLeftButtonDown="LocationRowClick" AutomationProperties.Name="Visitor locations">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="150" MinWidth="120" ElementStyle="{StaticResource GridText}" />
                 <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="1.1*" MinWidth="170" ElementStyle="{StaticResource GridText}" />
@@ -124,7 +124,7 @@
                 <DataGridTextColumn Header="Sessions" Binding="{Binding Sessions, StringFormat=N0}" Width="75" MinWidth="75" ElementStyle="{StaticResource GridNumber}" />
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="Select a location to load and highlight its activity below." Style="{StaticResource MutedText}" FontSize="11" Margin="0,7,0,0" />
+            <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="Select a location to show its activity below; click it again to show all locations." Style="{StaticResource MutedText}" FontSize="11" Margin="0,7,0,0" />
           </Grid>
         </Border>
         <Grid Grid.Column="2">
