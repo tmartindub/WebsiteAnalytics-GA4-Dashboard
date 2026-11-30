@@ -124,7 +124,7 @@
                 <DataGridTextColumn Header="Sessions" Binding="{Binding Sessions, StringFormat=N0}" Width="75" MinWidth="75" ElementStyle="{StaticResource GridNumber}" />
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="Select a row for its full location and engagement rate." Style="{StaticResource MutedText}" FontSize="11" Margin="0,7,0,0" />
+            <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="Select a location to load and highlight its activity below." Style="{StaticResource MutedText}" FontSize="11" Margin="0,7,0,0" />
           </Grid>
         </Border>
         <Grid Grid.Column="2">
@@ -225,6 +225,10 @@
               <TabItem Header="Realtime" />
             </TabControl>
           </DockPanel>
+          <DockPanel x:Name="LocationActivityContext" Grid.Row="1" Margin="0,0,0,8" Visibility="Collapsed">
+            <Button Content="All locations" DockPanel.Dock="Right" Click="ClearLocationClick" MinHeight="26" Padding="10,3" ToolTip="Return to activity across all locations"/>
+            <TextBlock x:Name="LocationActivityLabel" VerticalAlignment="Center" Foreground="{DynamicResource Navy}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          </DockPanel>
           <Grid Grid.Row="2">
             <DataGrid x:Name="ActivityGrid" FrozenColumnCount="2" Sorting="GridSorting" SelectionChanged="ActivitySelected" PreviewMouseLeftButtonUp="ActivityRowClick" ToolTip="Click an activity row to view its full details" AutomationProperties.Name="Application activity — click a row for details">
               <DataGrid.RowStyle>
@@ -244,7 +248,7 @@
                 <DataGridTextColumn Header="Destination" Binding="{Binding Destination}" Width="1.2*" MinWidth="220" ElementStyle="{StaticResource GridText}" />
               </DataGrid.Columns>
             </DataGrid>
-            <DataGrid x:Name="InsightsGrid" Visibility="Collapsed" AutomationProperties.Name="Audience insights">
+            <DataGrid x:Name="InsightsGrid" Visibility="Collapsed" Sorting="GridSorting" AutomationProperties.Name="Audience insights">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="170" ElementStyle="{StaticResource GridText}" />
                 <DataGridTextColumn x:Name="InsightDimension" Header="Source / medium" Binding="{Binding Dimension}" Width="*" MinWidth="240" ElementStyle="{StaticResource GridText}" />
@@ -254,7 +258,7 @@
                 <DataGridTextColumn Header="Engagement" Binding="{Binding Engagement, StringFormat=P1}" Width="120" ElementStyle="{StaticResource GridNumber}" />
               </DataGrid.Columns>
             </DataGrid>
-            <DataGrid x:Name="RealtimeGrid" Visibility="Collapsed" AutomationProperties.Name="Realtime locations">
+            <DataGrid x:Name="RealtimeGrid" Visibility="Collapsed" Sorting="GridSorting" AutomationProperties.Name="Realtime locations">
               <DataGrid.Columns>
                 <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="180" ElementStyle="{StaticResource GridText}" />
                 <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="*" ElementStyle="{StaticResource GridText}" />

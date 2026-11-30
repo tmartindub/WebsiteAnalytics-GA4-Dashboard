@@ -14,23 +14,35 @@ public sealed class GA4Client(GoogleAuthentication authentication, HttpClient? c
     public sealed record ReportRow(string[] Dimensions, double[] Metrics);
     public sealed record ReportData(List<ReportRow> Rows, string TimeZone);
 
-    public static Dictionary<string,object> BuildRequest(DateRange range,string[] dimensions,string[] metrics,string? eventName=null,int offset=0,bool realtime=false)
+    public static Dictionary<string,object> BuildRequest(DateRange range,string[] dimensions,string[] metrics,string? eventName=null,int offset=0,bool realtime=false,GeographyRow? location=null)
     {
         var request=new Dictionary<string,object> { ["metrics"]=metrics.Select(name=>new { name }).ToArray(), ["limit"]=10000, ["returnPropertyQuota"]=true };
         if (dimensions.Length>0) request["dimensions"]=dimensions.Select(name=>new { name }).ToArray();
         if (dimensions.Length>0) request["orderBys"]=dimensions.Select(name=>new { dimension=new { dimensionName=name },desc=false }).ToArray();
         if (!realtime) { request["dateRanges"]=new[]{new { startDate=range.Start,endDate=range.End }}; request["offset"]=offset; }
         if (eventName!=null) request["dimensionFilter"]=new { filter=new { fieldName="eventName",stringFilter=new { matchType="EXACT",value=eventName,caseSensitive=true } } };
+        if(location!=null)
+        {
+            var filters=new List<object>();
+            if(request.TryGetValue("dimensionFilter",out var eventFilter)) filters.Add(eventFilter);
+            foreach(var (field,value) in new[]{("country",location.Country),("region",location.Region),("city",location.City)})
+            {
+                var values=value=="Not supplied"?new[]{"(not set)",""}:new[]{value};
+                var expressions=values.Select(text=>new { filter=new { fieldName=field,stringFilter=new { matchType="EXACT",value=text,caseSensitive=true } } }).ToArray();
+                filters.Add(values.Length==1?(object)expressions[0]:new { orGroup=new { expressions } });
+            }
+            request["dimensionFilter"]=new { andGroup=new { expressions=filters } };
+        }
         return request;
     }
 
-    public async Task<ReportData> QueryAsync(WebsiteProperty property,DateRange range,string[] dimensions,string[] metrics,List<string> notices,CancellationToken cancellationToken,string? eventName=null,bool realtime=false)
+    public async Task<ReportData> QueryAsync(WebsiteProperty property,DateRange range,string[] dimensions,string[] metrics,List<string> notices,CancellationToken cancellationToken,string? eventName=null,bool realtime=false,GeographyRow? location=null)
     {
         if (!property.PropertyId.All(char.IsAsciiDigit) || property.PropertyId.Length==0) throw new InvalidOperationException("A numeric GA4 property ID is required.");
         var rows=new List<ReportRow>(); var offset=0; var zone="";
         do
         {
-            var request=BuildRequest(range,dimensions,metrics,eventName,offset,realtime);
+            var request=BuildRequest(range,dimensions,metrics,eventName,offset,realtime,location);
             using var response=await PostAsync(property.PropertyId,realtime?"runRealtimeReport":"runReport",request,cancellationToken);
             var root=response.RootElement;
             if (root.TryGetProperty("metadata",out var metadata))
@@ -160,6 +172,18 @@ public sealed class GA4Client(GoogleAuthentication authentication, HttpClient? c
         await Section("realtime",()=>RefreshRealtimeAsync(result,cancellationToken));
         if(result.HasSummary) result.Refreshed=DateTimeOffset.Now;
         return result;
+    }
+
+    public async Task<List<ActivityRow>> FetchLocationActivityAsync(WebsiteProperty property,DateRange range,GeographyRow location,List<string> notices,CancellationToken cancellationToken)
+    {
+        var report=await QueryAsync(property,range,["pageTitle","pagePath","eventName","fileName","linkUrl","linkText"],["activeUsers","eventCount"],notices,cancellationToken,location:location);
+        return report.Rows.Select(row=>
+        {
+            var eventName=row.Dimensions[2];
+            var action=eventName switch { "page_view"=>"Page view","file_download"=>"Download click","click"=>"Outbound click",_=>CultureInfo.CurrentCulture.TextInfo.ToTitleCase(eventName.Replace('_',' ')) };
+            var file=eventName=="file_download"?Clean(string.IsNullOrWhiteSpace(row.Dimensions[3]) || row.Dimensions[3]=="(not set)"?row.Dimensions[5]:row.Dimensions[3]):eventName=="click"?Clean(row.Dimensions[5]):"";
+            return new ActivityRow(property.Application,property.Website,action,Clean(row.Dimensions[0]),Clean(row.Dimensions[1]),file,eventName is "file_download" or "click"?Clean(row.Dimensions[4]):"",row.Metrics[0],row.Metrics[1],eventName);
+        }).ToList();
     }
 
     public async Task RefreshRealtimeAsync(PropertyReport result,CancellationToken cancellationToken)

@@ -24,6 +24,11 @@ public partial class MainWindow : Window
     private readonly List<string> refreshNotices=[];
     private bool initialized;
     private bool closing;
+    private bool populatingLocations;
+    private GeographyRow? activityLocation;
+    private List<ActivityRow>? locationActivity;
+    private string locationActivityMessage="";
+    private CancellationTokenSource? locationCancellation;
     private int selectionVersion;
     private DateTimeOffset lastHistorical=DateTimeOffset.MinValue;
     private DateTimeOffset lastRealtime=DateTimeOffset.MinValue;
@@ -84,7 +89,7 @@ public partial class MainWindow : Window
     }
 
     private async void UpdateClick(object sender,RoutedEventArgs e) => await RefreshAsync();
-    private void CancelClick(object sender,RoutedEventArgs e) => refreshCancellation?.Cancel();
+    private void CancelClick(object sender,RoutedEventArgs e) { refreshCancellation?.Cancel(); locationCancellation?.Cancel(); }
 
     private async Task RefreshAsync(bool realtimeOnly=false)
     {
@@ -138,6 +143,8 @@ public partial class MainWindow : Window
             if(version!=selectionVersion || closing) return;
             lastRealtime=DateTimeOffset.Now;
             PresentReports();
+            if(GeographyGrid.SelectedItem is GeographyRow location) await LoadLocationActivityAsync(location,false);
+            cancellationToken.ThrowIfCancellationRequested();
             var notices=AllNotices();
             ConnectionText.Text=notices.Count>0?"Connected · check data status":"Connected to Google";
             StatusText.Text=notices.Count>0?$"Reports loaded with {notices.Count} data notice(s). Open Data status for details.":$"Updated {selected.Count} application(s). GA4 data can be delayed; analytics remain in memory.";
@@ -194,8 +201,16 @@ public partial class MainWindow : Window
     {
         if(GeographyGrid==null) return;
         var rows=reports.SelectMany(report=>report.Geography).Where(row=>LocationFilter.SelectedIndex switch { 1=>row.Country=="United States",2=>row.Country!="United States",_=>true }).OrderByDescending(row=>row.Users).ThenBy(row=>row.Application).ToList();
-        GeographyGrid.ItemsSource=rows;
-        RestoreGridSort(GeographyGrid);
+        populatingLocations=true;
+        try
+        {
+            GeographyGrid.ItemsSource=rows;
+            RestoreGridSort(GeographyGrid);
+            if(activityLocation is { } location)
+                GeographyGrid.SelectedItem=rows.FirstOrDefault(row=>row.Application==location.Application && row.Country==location.Country && row.Region==location.Region && row.City==location.City);
+        }
+        finally { populatingLocations=false; }
+        if(activityLocation!=null && GeographyGrid.SelectedItem==null) ClearLocationClick(this,new RoutedEventArgs());
         LocationCaption.Text=$"{rows.Count:N0} locations · users and sessions by application";
     }
     private void PopulateActivity()
@@ -206,21 +221,34 @@ public partial class MainWindow : Window
         InsightsGrid.Visibility=tab is >=1 and <=3?Visibility.Visible:Visibility.Collapsed;
         RealtimeGrid.Visibility=tab==4?Visibility.Visible:Visibility.Collapsed;
         ActivityFilter.Visibility=tab==0?Visibility.Visible:Visibility.Collapsed;
+        LocationActivityContext.Visibility=tab==0 && activityLocation!=null?Visibility.Visible:Visibility.Collapsed;
         var search=SearchBox?.Text.Trim()??"";
         bool Match(string value) => search.Length==0 || value.Contains(search,StringComparison.CurrentCultureIgnoreCase);
         int count;
         if(tab==0)
         {
-            var rows=reports.SelectMany(report=>report.Activity).Where(row=>(ActivityFilter.SelectedIndex switch
+            var source=activityLocation==null?reports.SelectMany(report=>report.Activity):locationActivity??Enumerable.Empty<ActivityRow>();
+            var rows=source.Where(row=>(ActivityFilter.SelectedIndex switch
             { 1=>row.EventName=="page_view",2=>row.IsDownload,3=>row.EventName=="click",4=>row.IsDownload && row.Category=="Software",5=>row.IsDownload && row.Category=="Archive",6=>row.IsDownload && row.Category=="Document / other",7=>row.EventName is not ("page_view" or "file_download" or "click"),_=>true }) && Match(row.Details)).OrderByDescending(row=>row.Count).ThenBy(row=>row.Application).ToList();
             ActivityGrid.ItemsSource=rows; count=rows.Count;
             RestoreGridSort(ActivityGrid);
             ActivityCaption.Text=$"{count:N0} rows · Click an activity row to view its full details. Download counts are link clicks; users can overlap between rows.";
+            if(activityLocation is { } location)
+            {
+                LocationActivityLabel.Text=$"{location.Application} · {location.City}, {location.Region}, {location.Country}";
+                ActivityCaption.Text=$"{count:N0} rows · Activity for the selected location, not individual visits. "+locationActivityMessage;
+                if(ActivityGrid.Items.Count>0)
+                {
+                    ActivityGrid.SelectedIndex=0;
+                    ActivityGrid.ScrollIntoView(ActivityGrid.SelectedItem);
+                }
+            }
         }
         else if(tab==4)
         {
             var rows=reports.SelectMany(report=>report.Realtime).Where(row=>Match($"{row.Application} {row.Country} {row.City}")).OrderBy(row=>row.MinutesAgo).ThenByDescending(row=>row.Users).ToList();
             RealtimeGrid.ItemsSource=rows; count=rows.Count;
+            RestoreGridSort(RealtimeGrid);
             ActivityCaption.Text=$"{count:N0} rows · rolling 30-minute window. Minutes ago is approximate; users overlap between rows.";
         }
         else
@@ -229,29 +257,35 @@ public partial class MainWindow : Window
             InsightDimension.Header=tab switch { 1=>"Source / medium",2=>"Device / browser",_=>"Language" };
             InsightDetail.Header=tab switch { 1=>"Campaign",2=>"Operating system",_=>"Description" };
             InsightsGrid.ItemsSource=rows; count=rows.Count;
-            ActivityCaption.Text=$"{count:N0} rows · sorted by sessions. Language reflects the browser setting; it does not identify a selected website translation.";
+            RestoreGridSort(InsightsGrid);
+            ActivityCaption.Text=$"{count:N0} rows · Click a column header to sort. Language reflects the browser setting; it does not identify a selected website translation.";
         }
         EmptyText.Visibility=count==0?Visibility.Visible:Visibility.Collapsed;
         EmptyText.Text=reports.Count==0?"Connect Google in Settings, then update to see your analytics.":"No rows match this report or filter. Open Data status to check collection or request limitations.";
-        DetailsButton.IsEnabled=false;
+        if(tab==0 && activityLocation!=null && count==0)
+            EmptyText.Text=locationActivity==null || locationActivity.Count==0?locationActivityMessage:"No activity matches this location and the current filters.";
+        DetailsButton.IsEnabled=tab==0 && ActivityGrid.SelectedItem is ActivityRow;
     }
     private void GridSorting(object sender,DataGridSortingEventArgs e)
     {
         e.Handled=true;
         var grid=(DataGrid)sender;
         var direction=e.Column.SortDirection==ListSortDirection.Ascending?ListSortDirection.Descending:ListSortDirection.Ascending;
-        App.Settings.Write($"v2_sort_{grid.Name}",$"{e.Column.SortMemberPath}|{direction}");
+        var key=grid==InsightsGrid?$"v2_sort_{grid.Name}_{ReportTabs.SelectedIndex}":$"v2_sort_{grid.Name}";
+        App.Settings.Write(key,$"{e.Column.SortMemberPath}|{direction}");
         RestoreGridSort(grid);
     }
     private void RestoreGridSort(DataGrid grid)
     {
-        var saved=App.Settings.Read($"v2_sort_{grid.Name}").Split('|');
+        var key=grid==InsightsGrid?$"v2_sort_{grid.Name}_{ReportTabs.SelectedIndex}":$"v2_sort_{grid.Name}";
+        var saved=App.Settings.Read(key).Split('|');
         var column=grid.Columns.FirstOrDefault(candidate=>candidate.SortMemberPath==saved[0]);
         var direction=ListSortDirection.Descending;
         if(column==null || saved.Length!=2 || !Enum.TryParse(saved[1],out direction) || !Enum.IsDefined(direction))
         {
-            column=grid.Columns.First(candidate=>candidate.SortMemberPath==(grid==GeographyGrid?"Users":"Count"));
-            direction=ListSortDirection.Descending;
+            var member=grid==GeographyGrid?"Users":grid==ActivityGrid?"Count":grid==RealtimeGrid?"MinutesAgo":"Sessions";
+            column=grid.Columns.First(candidate=>candidate.SortMemberPath==member);
+            direction=grid==RealtimeGrid?ListSortDirection.Ascending:ListSortDirection.Descending;
         }
         foreach(var candidate in grid.Columns) candidate.SortDirection=candidate==column?direction:null;
         if(grid.ItemsSource==null) return;
@@ -260,6 +294,7 @@ public partial class MainWindow : Window
         {
             view.SortDescriptions.Clear();
             view.SortDescriptions.Add(new SortDescription(column.SortMemberPath,direction));
+            if(grid==RealtimeGrid && column.SortMemberPath=="MinutesAgo") view.SortDescriptions.Add(new SortDescription("Users",ListSortDirection.Descending));
             if(column.SortMemberPath!="Application") view.SortDescriptions.Add(new SortDescription("Application",ListSortDirection.Ascending));
         }
     }
@@ -282,9 +317,51 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(()=>{if(!closing && OwnedWindows.Count==0) new ReportWindow("Activity details",row.Details) { Owner=this }.ShowDialog();});
         }
     }
-    private void GeographySelected(object sender,SelectionChangedEventArgs e)
+    private async void GeographySelected(object sender,SelectionChangedEventArgs e)
     {
-        LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1}":"Select a row for its full location and engagement rate.";
+        if(populatingLocations) return;
+        LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1}":"Select a location to load and highlight its activity below.";
+        if(initialized && GeographyGrid.SelectedItem is GeographyRow location) await LoadLocationActivityAsync(location,true);
+        else if(initialized && activityLocation!=null) ClearLocationClick(this,new RoutedEventArgs());
+    }
+    private async Task LoadLocationActivityAsync(GeographyRow location,bool showActivity)
+    {
+        var report=reports.FirstOrDefault(candidate=>candidate.Geography.Contains(location));
+        if(report==null) return;
+        locationCancellation?.Cancel();
+        using var cancellation=new CancellationTokenSource();
+        locationCancellation=cancellation;
+        activityLocation=location; locationActivity=null; locationActivityMessage="Loading activity for this location…";
+        if(showActivity) ReportTabs.SelectedIndex=0;
+        PopulateActivity();
+        try
+        {
+            var range=DateRange.Selected(RangeSelector.SelectedIndex,GA4Client.PropertyToday(report.TimeZone));
+            var notices=new List<string>();
+            var rows=await ga4.FetchLocationActivityAsync(report.Property,range,location,notices,cancellation.Token);
+            if(cancellation.IsCancellationRequested || closing) return;
+            locationActivity=rows;
+            locationActivityMessage=(rows.Count==0?"No activity was returned for this location. ":"Click a row for full details. ")+string.Join(" ",notices);
+        }
+        catch(OperationCanceledException) when(cancellation.IsCancellationRequested)
+        {
+            if(locationCancellation!=cancellation || closing || activityLocation!=location) return;
+            locationActivity=[]; locationActivityMessage="Location activity update cancelled. Select a location to try again.";
+        }
+        catch(Exception error)
+        {
+            if(cancellation.IsCancellationRequested || closing) return;
+            locationActivity=[]; locationActivityMessage="Unable to load location activity: "+error.Message;
+        }
+        finally { if(locationCancellation==cancellation) locationCancellation=null; }
+        if(!closing) PopulateActivity();
+    }
+    private void ClearLocationClick(object sender,RoutedEventArgs e)
+    {
+        locationCancellation?.Cancel();
+        activityLocation=null; locationActivity=null; locationActivityMessage="";
+        GeographyGrid.SelectedItem=null;
+        PopulateActivity();
     }
     private void AutoUpdateChanged(object sender,RoutedEventArgs e)
     {
@@ -370,7 +447,7 @@ public partial class MainWindow : Window
     }
     private void WindowClosing(object? sender,CancelEventArgs e)
     {
-        closing=true; timer.Stop(); refreshCancellation?.Cancel();
+        closing=true; timer.Stop(); refreshCancellation?.Cancel(); locationCancellation?.Cancel();
         if(!initialized) return;
         SaveSelections();
         foreach(var grid in new[]{GeographyGrid,ActivityGrid})

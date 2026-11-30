@@ -9,7 +9,7 @@
   <SolidColorBrush x:Key="Surface" Color="White" />
   <SolidColorBrush x:Key="Soft" Color="#EDF3FA" />
   <SolidColorBrush x:Key="Alternate" Color="#F8FAFD" />
-  <SolidColorBrush x:Key="Selection" Color="#DFECFC" />
+  <SolidColorBrush x:Key="Selection" Color="#EAF3FD" />
   <SolidColorBrush x:Key="Header" Color="#123353" />
   <SolidColorBrush x:Key="PrimaryText" Color="White" />
   <Style TargetType="Window"><Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Canvas}"/></Style>

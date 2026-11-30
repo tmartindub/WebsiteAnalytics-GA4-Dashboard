@@ -47,7 +47,7 @@ public static class Appearance
             ["Blue"]=Parse(palette.Accent),["PrimaryText"]=Parse(palette.AccentInk),["Orange"]=Parse(palette.Name=="Orange & Blue"?"#E88824":palette.Accent),
             ["Ink"]=ink,["Navy"]=ink,["Canvas"]=canvas,["Surface"]=surface,["Soft"]=Parse(palette.CardSurface),
             ["Muted"]=Mix(ink,surface,.3),["Line"]=Mix(surface,ink,.2),["Alternate"]=Mix(surface,canvas,.28),
-            ["Selection"]=Mix(surface,Parse(palette.Accent),.23),["Header"]=palette.Name=="Orange & Blue"?Parse("#123353"):Mix(canvas,Colors.Black,.65)
+            ["Selection"]=Mix(surface,Parse(palette.Accent),.12),["Header"]=palette.Name=="Orange & Blue"?Parse("#123353"):Mix(canvas,Colors.Black,.65)
         };
         foreach(var pair in colors) Application.Current.Resources[pair.Key]=new SolidColorBrush(pair.Value);
     }
