@@ -333,6 +333,8 @@ public partial class MainWindow : Window
                 if(width<36 && entry.Item2[index].Length>0) width=App.Settings.ReadInt("grid_column_width_"+entry.Item2[index],-1);
                 if(width>=36) entry.Item1.Columns[index].Width=Math.Clamp(width,Math.Max(60,entry.Item1.Columns[index].MinWidth),700);
             }
+        // Let Destination fill the remaining viewport instead of leaving an empty trailing column.
+        ActivityGrid.Columns[^1].Width=new DataGridLength(1.2,DataGridLengthUnitType.Star);
     }
     private void WindowClosing(object? sender,CancelEventArgs e)
     {

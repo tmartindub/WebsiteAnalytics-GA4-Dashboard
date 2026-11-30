@@ -32,13 +32,41 @@
     <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="CanUserAddRows" Value="False"/><Setter Property="CanUserDeleteRows" Value="False"/>
     <Setter Property="CanUserReorderColumns" Value="True"/><Setter Property="CanUserResizeRows" Value="False"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
+    <Setter Property="CanUserSortColumns" Value="True"/>
     <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="{DynamicResource Surface}"/>
     <Setter Property="RowBackground" Value="{DynamicResource Surface}"/><Setter Property="AlternatingRowBackground" Value="{DynamicResource Alternate}"/><Setter Property="HeadersVisibility" Value="Column"/>
     <Setter Property="RowHeaderWidth" Value="0"/><Setter Property="MinRowHeight" Value="26"/><Setter Property="ColumnHeaderHeight" Value="32"/>
     <Setter Property="SelectionMode" Value="Single"/><Setter Property="SelectionUnit" Value="FullRow"/><Setter Property="EnableRowVirtualization" Value="True"/>
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
   </Style>
-  <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="9,6"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,1,1"/></Style>
+  <Style TargetType="DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="9,6"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,1,1"/>
+    <Style.Triggers>
+      <Trigger Property="CanUserSort" Value="True">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ToolTip" Value="Click to sort ascending; click again to sort descending."/>
+        <Setter Property="ContentTemplate">
+          <Setter.Value>
+            <DataTemplate>
+              <DockPanel>
+                <TextBlock x:Name="SortArrow" DockPanel.Dock="Right" Margin="3,0,0,0" FontSize="9" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <TextBlock Text="{Binding}" TextDecorations="Underline" TextWrapping="NoWrap"/>
+              </DockPanel>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding SortDirection, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" Value="Ascending">
+                  <Setter TargetName="SortArrow" Property="Text" Value="▲"/><Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding SortDirection, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" Value="Descending">
+                  <Setter TargetName="SortArrow" Property="Text" Value="▼"/><Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </Setter.Value>
+        </Setter>
+        <Setter Property="Padding" Value="6,6"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
   <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="9,6"/><Setter Property="VerticalContentAlignment" Value="Center"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Selection}"/><Setter Property="Foreground" Value="{DynamicResource Navy}"/></Trigger></Style.Triggers></Style>
   <Style x:Key="GridText" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="8,4"/></Style>
   <Style x:Key="GridNumber" TargetType="TextBlock" BasedOn="{StaticResource GridText}"><Setter Property="TextAlignment" Value="Right"/></Style>
