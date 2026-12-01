@@ -1,32 +1,32 @@
 {
-  "last_changed": "2026-11-30",
+  "last_changed": "2026-12-01",
   "version": "2.0",
-  "build_number": 1,
-  "file_version": "2.0.0.1",
+  "build_number": 2,
+  "file_version": "2.0.0.2",
   "architectures": [
     "win-x86",
     "win-x64"
   ],
   "configuration": "Self-contained single EXE per architecture, native extraction, trimming disabled",
   "webview2_fixed_version": "158.0.4370.45",
-  "pre_change_backup": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreAuthorizationAndBuildNumber_20261130_195517.zip",
+  "pre_change_backup": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreReadableCardsAndBuildBadge_20261201_113655.zip",
   "editions": [
     {
       "architecture": "win-x86",
       "bits": 32,
-      "build_number": 1,
-      "file_version": "2.0.0.1",
+      "build_number": 2,
+      "file_version": "2.0.0.2",
       "standalone": {
         "path": "bin\\Standalone\\win-x86\\WebsiteAnalytics.exe",
         "bytes": 423487143,
-        "sha256": "bd9f06ac61098fe69afc146cc0d16880e9193251002cbec2900018804da988a2",
+        "sha256": "1ea63b4cbf255789f5d20cd2bf981a9c21af44012756e799f84c17739f9eee52",
         "pe_machine": "0x14c"
       },
       "installer": {
         "path": "export\\PackageStudioPro-2.0-win-x86\\WebsiteAnalytics2.032-bitSetup.exe",
-        "bytes": 432838067,
-        "sha256": "0dbae7b1a8262fa52bef9fe3cbf20183c2dae817f2254f0af0bdb6c9a3b7275d",
-        "version": "2.0.0.1",
+        "bytes": 432838087,
+        "sha256": "583718476487222b85f348adb2fc347541b0bc00f849c9e0e4daaece6852f970",
+        "version": "2.0.0.2",
         "payload_files": 10,
         "shortcuts": 4,
         "signing_enabled": false,
@@ -34,7 +34,7 @@
       },
       "export_zip": {
         "path": "export\\PackageStudioPro-2.0-win-x86\\Website Analytics 2.0 32-bit Export.zip",
-        "bytes": 848582522
+        "bytes": 848582494
       },
       "offline_checks": [
         {
@@ -160,7 +160,7 @@
       ],
       "self_contained_host_trace": true,
       "visible_version_and_build_reviewed": true,
-      "isolated_installer_validation": {
+      "prior_build1_isolated_installer_validation": {
         "install": true,
         "verify": true,
         "architecture": "win-x86",
@@ -169,30 +169,37 @@
         "fileVersion": "2.0.0.1",
         "guideFiles": 6
       },
-      "documentation_package_review": {
+      "prior_build1_documentation_package_review": {
         "quick_start_pages": 24,
         "all_six_guide_payload_hashes_verified": true,
         "application_binary_unchanged": true,
         "scope": "Packages rebuilt with the complete setup tutorial; export guide and application payload hashes verified. Prior live app and isolated install/uninstall evidence retained, not rerun.",
         "contents_entries": 52
+      },
+      "package_review": {
+        "build": 2,
+        "application_payload_hash_verified": true,
+        "all_six_guide_payload_hashes_verified": true,
+        "file_version": "2.0.0.2",
+        "scope": "New Build 2 single-file executables passed existing 30 offline checks and normal UI launch; package export payloads verified. Prior Build 1 install/uninstall evidence retained separately; no new install/uninstall performed."
       }
     },
     {
       "architecture": "win-x64",
       "bits": 64,
-      "build_number": 1,
-      "file_version": "2.0.0.1",
+      "build_number": 2,
+      "file_version": "2.0.0.2",
       "standalone": {
         "path": "bin\\Standalone\\win-x64\\WebsiteAnalytics.exe",
         "bytes": 502768551,
-        "sha256": "0401bb7bc12c1958bd9ee13b2846d14946e354ebc34994dd182fe0750e2d09b5",
+        "sha256": "938d5c341fcfd8eb9a852129a8d127b1cb6bb8df835e2e6e20c613c4455a42dd",
         "pe_machine": "0x8664"
       },
       "installer": {
         "path": "export\\PackageStudioPro-2.0-win-x64\\WebsiteAnalytics2.064-bitSetup.exe",
-        "bytes": 510610842,
-        "sha256": "25b7f6d07760362cb0a24e75560ffcb4bc7587b52f768cdbf17b8db446e6b8b0",
-        "version": "2.0.0.1",
+        "bytes": 510610847,
+        "sha256": "0eec4f6daa3ccc0f9dbf106c55b1bc8a96a0bbbd6c1419dacf105155f9efdcbd",
+        "version": "2.0.0.2",
         "payload_files": 10,
         "shortcuts": 4,
         "signing_enabled": false,
@@ -200,7 +207,7 @@
       },
       "export_zip": {
         "path": "export\\PackageStudioPro-2.0-win-x64\\Website Analytics 2.0 64-bit Export.zip",
-        "bytes": 1004153937
+        "bytes": 1004153992
       },
       "offline_checks": [
         {
@@ -326,7 +333,7 @@
       ],
       "self_contained_host_trace": true,
       "visible_version_and_build_reviewed": true,
-      "isolated_installer_validation": {
+      "prior_build1_isolated_installer_validation": {
         "install": true,
         "verify": true,
         "architecture": "win-x64",
@@ -335,17 +342,26 @@
         "fileVersion": "2.0.0.1",
         "guideFiles": 6
       },
-      "documentation_package_review": {
+      "prior_build1_documentation_package_review": {
         "quick_start_pages": 24,
         "all_six_guide_payload_hashes_verified": true,
         "application_binary_unchanged": true,
         "scope": "Packages rebuilt with the complete setup tutorial; export guide and application payload hashes verified. Prior live app and isolated install/uninstall evidence retained, not rerun.",
         "contents_entries": 52
+      },
+      "package_review": {
+        "build": 2,
+        "application_payload_hash_verified": true,
+        "all_six_guide_payload_hashes_verified": true,
+        "file_version": "2.0.0.2",
+        "scope": "New Build 2 single-file executables passed existing 30 offline checks and normal UI launch; package export payloads verified. Prior Build 1 install/uninstall evidence retained separately; no new install/uninstall performed."
       }
     }
   ],
   "live_review": {
+    "reviewed_build": 2,
     "normal_x64_startup_silently_reconnected": true,
+    "normal_x86_startup_silently_reconnected": true,
     "applications_updated": 6,
     "google_browser_signin_required": false
   },
@@ -369,5 +385,29 @@
     "date": "2026-11-30",
     "scope": "Complete 24-page first-time setup tutorial; GA4 account/property/stream/tag, collection verification, OAuth client ID and secret, Settings, all Properties fields, first report. Both installers rebuilt; app unchanged.",
     "pre_change_backup": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreCompleteSetupTutorial_20261130_211950.zip"
+  },
+  "ui_review": {
+    "card_label_and_note_font_size": 13,
+    "card_total_font_size": 20,
+    "badge_font_size": 13,
+    "badge_minimum_width": 132,
+    "badge_height": 44,
+    "cards_height": 210,
+    "chart_minimum_height": 132,
+    "upper_report_minimum_height": 348,
+    "minimum_window_height": 824,
+    "narrow_card_pane_width_reviewed": 380,
+    "default_pane_width": 509,
+    "x86_and_x64_normal_startup_reviewed": true,
+    "card_text_visible_without_truncation": true,
+    "chart_axes_and_bar_visible": true,
+    "version_and_build_visible": true,
+    "screenshot": "docs/guides/screenshots/dashboard-build2.png"
+  },
+  "release_revision": {
+    "date": "2026-12-01",
+    "scope": "Increase six summary card labels and notes from 10 to 13, totals from 18 to 20, and enlarge the version/build badge. Layout remains in editable XAML. Build counter incremented to 2. Both local developer build and standalone editions refreshed.",
+    "guide_baseline": "November 30, 2026 documents retained; operating behavior unchanged by typography revision.",
+    "github_push_or_publication": false
   }
 }

@@ -1,7 +1,7 @@
 Website Analytics 2.0 - Windows 32-bit and 64-bit standalone distributions
-Last changed: November 30, 2026
+Last changed: December 1, 2026
 
-Release: Version 2.0, Build 1. Windows file and installer version: 2.0.0.1.
+Release: Version 2.0, Build 2. Windows file and installer version: 2.0.0.2.
 
 Run WebsiteAnalytics.exe. The application includes its .NET Windows Desktop
 runtime, native SQLite library, HTML dialog assets, local help, and a fixed

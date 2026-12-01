@@ -1,13 +1,13 @@
 {
   "version": "2.0",
-  "build": 1,
-  "date": "2026-11-30",
+  "build": 2,
+  "date": "2026-12-01",
   "status": "Local review only; nothing uploaded or published",
   "checks": [
     "All local href/src targets and section anchors resolve",
     "All six guide copies match the current documents",
     "Both installer export archives contain the six matching guide payloads",
-    "Both portable EXE hashes match the prior validated Build 1 executables",
+    "Both portable EXE copies match the validated Build 2 executables",
     "Editable TOC and 52 entries match PDF headings",
     "24 PDF pages visually reviewed; three figures embedded"
   ],
@@ -15,22 +15,22 @@
     {
       "path": "downloads/win-x86/WebsiteAnalytics.exe",
       "bytes": 423487143,
-      "sha256": "bd9f06ac61098fe69afc146cc0d16880e9193251002cbec2900018804da988a2"
+      "sha256": "1ea63b4cbf255789f5d20cd2bf981a9c21af44012756e799f84c17739f9eee52"
     },
     {
       "path": "downloads/WebsiteAnalytics2.032-bitSetup.exe",
-      "bytes": 432838067,
-      "sha256": "0dbae7b1a8262fa52bef9fe3cbf20183c2dae817f2254f0af0bdb6c9a3b7275d"
+      "bytes": 432838087,
+      "sha256": "583718476487222b85f348adb2fc347541b0bc00f849c9e0e4daaece6852f970"
     },
     {
       "path": "downloads/win-x64/WebsiteAnalytics.exe",
       "bytes": 502768551,
-      "sha256": "0401bb7bc12c1958bd9ee13b2846d14946e354ebc34994dd182fe0750e2d09b5"
+      "sha256": "938d5c341fcfd8eb9a852129a8d127b1cb6bb8df835e2e6e20c613c4455a42dd"
     },
     {
       "path": "downloads/WebsiteAnalytics2.064-bitSetup.exe",
-      "bytes": 510610842,
-      "sha256": "25b7f6d07760362cb0a24e75560ffcb4bc7587b52f768cdbf17b8db446e6b8b0"
+      "bytes": 510610847,
+      "sha256": "0eec4f6daa3ccc0f9dbf106c55b1bc8a96a0bbbd6c1419dacf105155f9efdcbd"
     },
     {
       "path": "guides/engineering-guide.docx",
@@ -70,5 +70,6 @@
     "GTranslate English selector visible",
     "Temporary viewport reset"
   ],
-  "documentation_revision": "Complete GA4 and OAuth setup tutorial; 24 pages, 52 contents entries, three application screenshots. Website layout and wording retained for owner review; only installer file-size labels refreshed."
+  "documentation_revision": "Complete GA4 and OAuth setup tutorial; 24 pages, 52 contents entries, three application screenshots. Website layout and wording retained for owner review; only installer file-size labels refreshed.",
+  "application_revision": "Build 2: larger summary-card labels, notes and totals; enlarged version/build badge. Both standalone executables passed 30 existing checks and live UI review; package payload hashes verified."
 }

@@ -1,6 +1,16 @@
 # Website Analytics 2.0 validation
 
-Last changed: November 30, 2026
+Last changed: December 1, 2026
+
+## Build 2: readable summary cards and version badge
+
+The six audience cards now use size 13 for their headings and supporting notes, matching the main UI text, while totals increase from 18 to 20. Line heights and the three-row card area were adjusted to display all text. The card area is 210 high, the right pane has a minimum width of 380, and the users chart retains its original minimum height of 132. The upper report minimum is 348 and the window minimum height is 824, so the larger cards and chart have enough room. All presentation values remain editable in XAML; no runtime UI construction or new helper code was added.
+
+The version badge is wider and taller and uses size 13 for both VERSION 2.0 and BUILD 2. The existing metadata binding still supplies the build line. The shared counter is now 2, giving Windows and Package Studio Pro version 2.0.0.2. The previously running developer executable was older than the source and showed no build line, so the developer output was rebuilt alongside both standalone editions.
+
+The final 32-bit and 64-bit executables each passed all 30 existing offline checks. Host traces confirm single-file bundle startup, and both normal UI launches silently connected and loaded all six configured applications. The larger card text and version/build badge were reviewed in both editions, with the chart axes and bar visible. The card typography also fit at a 380-wide pane. Final visual evidence is screenshots/dashboard-build2.png. Both self-contained installers were rebuilt, their application and six guide payloads were hash-checked in the export archives, and local website downloads and release labels were refreshed. Prior Build 1 install/uninstall evidence is retained separately rather than claimed as a new Build 2 installation test.
+
+The required full pre-change ZIP is H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreReadableCardsAndBuildBadge_20261201_113655.zip (9,183,628,876 bytes; 1,416 entries). Both remotes were fetched before editing; local history was two intentional unpublished commits ahead with no remote-only changes. Nothing was pushed or published. The November 30 guides retain their previously reviewed content; the operating workflow is unchanged by this typography revision.
 
 ## Complete first-time setup tutorial
 

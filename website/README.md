@@ -4,7 +4,7 @@ Open index.html or downloads.html from this folder to review the pages. They use
 
 This folder is for local review only. Do not push, upload, deploy or publish it without an explicit new instruction from the owner. No Site registration, public deployment, Google Analytics tracking or assumed production domain has been added. Both pages have noindex metadata until publication is approved.
 
-The downloads folder holds the two Build 1 installers and two matching portable EXEs. These large distribution files are intentionally ignored by Git and must remain with this folder for functional local downloads. SHA256SUMS.txt records their hashes. Guides contains the reviewed DOCX and PDF editions; the installer copies include the rewritten Quick Start.
+The downloads folder holds the two Build 2 installers and two matching portable EXEs. These large distribution files are intentionally ignored by Git and must remain with this folder for functional local downloads. SHA256SUMS.txt records their hashes. Guides contains the reviewed DOCX and PDF editions; the installer copies include the rewritten Quick Start.
 
 The download buttons and all guide links are local. GTranslate requires internet access, and mail links open the user's email application. The pages remain readable in English if translation is unavailable.
 

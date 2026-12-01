@@ -14,7 +14,7 @@ On first launch, v2.0 imports the neighboring `Website Analytics v 1.0/databases
 
 ## Dashboard
 
-The header displays Version 2.0 with Build 1 beneath it. The shared release counter is `BuildNumber` in `WebsiteAnalytics.csproj`; increment it once per approved release before publishing both architectures. It supplies assembly metadata, Windows file version and the installer version. The package script rejects an executable whose build does not match the project.
+The header displays Version 2.0 with Build 2 beneath it in an enlarged badge. Summary-card headings and notes use the main UI size of 13, with larger 20-size totals. The shared release counter is `BuildNumber` in `WebsiteAnalytics.csproj`; increment it once per approved release before publishing both architectures. It supplies assembly metadata, Windows file version and the installer version. The package script rejects an executable whose build does not match the project.
 
 Saved Google authorization normally renews access tokens automatically, including one forced renewal after a rejected GA4 access token. When automatic updates are enabled, a temporary initial connection failure remains eligible for retry at the next interval. Authorization-required errors pause that retry until the connection is restored; Google sign-in and consent remain user actions when Google expires or revokes permission. A project still in Google's external Testing mode can require renewed consent after seven days.
 
