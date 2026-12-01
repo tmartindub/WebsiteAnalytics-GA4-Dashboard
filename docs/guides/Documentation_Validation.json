@@ -27,14 +27,14 @@
     },
     {
       "guide": "Quick Start Guide",
-      "pages": 7,
-      "embedded_figures": 2,
-      "contents_entries": 9,
+      "pages": 13,
+      "embedded_figures": 3,
+      "contents_entries": 21,
       "editable_toc": true,
       "contents_page_numbers_verified": true,
       "all_pages_visually_reviewed": true,
-      "docx_sha256": "1f6e6489c3eb11e4ce90a873f0762f725e025cba4f6928c5b3c938bc5afa57a8",
-      "pdf_sha256": "2e2a616947afeecfc6994154e0203ed14664ad3f93ddb937b203b352295786cd"
+      "docx_sha256": "1eb374cfac023084dca416d825609aee3afad7644adc5b420cca73f32a329a34",
+      "pdf_sha256": "69c38cfc44ee91e1d2c5f69272c86c9d521cc97f521238bf1106a3fbef49cc2f"
     }
   ],
   "source_sha256": {
@@ -58,5 +58,6 @@
     "Views\\TrendChart.cs": "3c76fcb0c53697f02004f24b1dc6ab5ba921798b3a09cd72dbf260b76d4f7747",
     "WebsiteAnalytics.csproj": "c2c5adc8611ff587c749720a1cf18fa6d8bff90c8d45b60f31f16f208ff06696"
   },
-  "editorial_revision": "Engineering Guide updated for authorization state, shared build number, and both architecture-specific distributions. User Guide and Quick Start unchanged."
+  "editorial_revision": "Engineering Guide updated for authorization state, shared build number, and both architecture-specific distributions. User Guide and Quick Start unchanged.",
+  "quick_start_revision": "First-time user walkthrough: obtain download, choose edition, actual installer controls, Google access, first report and everyday use."
 }

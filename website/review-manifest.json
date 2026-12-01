@@ -1,0 +1,73 @@
+{
+  "version": "2.0",
+  "build": 1,
+  "date": "2026-11-30",
+  "status": "Local review only; nothing uploaded or published",
+  "checks": [
+    "All local href/src targets and section anchors resolve",
+    "All six guide copies match the current documents",
+    "Both installer export archives contain the six matching guide payloads",
+    "Both portable EXE hashes match the prior validated Build 1 executables",
+    "Editable TOC and 21 entries match PDF headings",
+    "13 PDF pages visually reviewed; three figures embedded"
+  ],
+  "downloads": [
+    {
+      "path": "downloads/win-x86/WebsiteAnalytics.exe",
+      "bytes": 423487143,
+      "sha256": "bd9f06ac61098fe69afc146cc0d16880e9193251002cbec2900018804da988a2"
+    },
+    {
+      "path": "downloads/WebsiteAnalytics2.032-bitSetup.exe",
+      "bytes": 432767759,
+      "sha256": "0da3d779dfccebe332e5d815a90c854a4c6b12a6269e28b179b051ae81187f5c"
+    },
+    {
+      "path": "downloads/win-x64/WebsiteAnalytics.exe",
+      "bytes": 502768551,
+      "sha256": "0401bb7bc12c1958bd9ee13b2846d14946e354ebc34994dd182fe0750e2d09b5"
+    },
+    {
+      "path": "downloads/WebsiteAnalytics2.064-bitSetup.exe",
+      "bytes": 510540534,
+      "sha256": "f85b96ae7c6e1b6ac5b934e2cb664ad6ec04979da4d00c18d6c1b873f8f50c73"
+    },
+    {
+      "path": "guides/engineering-guide.docx",
+      "bytes": 570659,
+      "sha256": "2d53b2c11313b705a3cf862c5476062a0a00d397c35b9eac5ec240d02dcfd1a8"
+    },
+    {
+      "path": "guides/engineering-guide.pdf",
+      "bytes": 667523,
+      "sha256": "ed1f0c4f57c65e1650fc9a1892cf98428dcc9b197e70fec433e3c706b0297533"
+    },
+    {
+      "path": "guides/quick-start.docx",
+      "bytes": 366763,
+      "sha256": "1eb374cfac023084dca416d825609aee3afad7644adc5b420cca73f32a329a34"
+    },
+    {
+      "path": "guides/quick-start.pdf",
+      "bytes": 537507,
+      "sha256": "69c38cfc44ee91e1d2c5f69272c86c9d521cc97f521238bf1106a3fbef49cc2f"
+    },
+    {
+      "path": "guides/user-guide.docx",
+      "bytes": 1239384,
+      "sha256": "9f99a75244a6618a09880eb45b8238bc3fdd23e68dcc5b4ec3b29b8647d7bbe3"
+    },
+    {
+      "path": "guides/user-guide.pdf",
+      "bytes": 874121,
+      "sha256": "0db0c61a1f80c2d440b4cd90bea2bd99fb664533a6b1d862be77d498608e83a5"
+    }
+  ],
+  "browser_review": [
+    "Default viewport and 390-pixel narrow viewport reviewed",
+    "No horizontal overflow at narrow viewport",
+    "Navigation anchor and FAQ expand verified",
+    "GTranslate English selector visible",
+    "Temporary viewport reset"
+  ]
+}

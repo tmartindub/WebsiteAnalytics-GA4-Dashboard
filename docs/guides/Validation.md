@@ -2,6 +2,16 @@
 
 Last changed: November 30, 2026
 
+## Quick Start rewrite and local website review
+
+The Quick Start now introduces obtaining the program before installation. It explains Windows edition selection, exact download filenames, the Downloads folder, the actual Package Studio Pro controls, Google access preparation, adding a property, the first report and everyday operation. Its optional final chapter walks through obtaining Google connection details. The narrative is written for first-time users and contains no application implementation details. All 13 rendered pages, three screenshots and 21 editable contents entries were reviewed; cached contents page numbers match PDF heading destinations.
+
+Both architecture packages were rebuilt with the six current guide files. Their export archive payloads match the guide hashes, and the portable application hashes remain unchanged from the prior validated Build 1 release. Previous application regression and isolated install/uninstall evidence is retained as prior evidence; those checks were not rerun for this documentation-only revision.
+
+The local website/index.html and website/downloads.html follow the existing Carillon Bells v9 / GPS Synch v2 navy, orange and white presentation. They include real screenshots, both installer editions, both portable programs, all guides, local file checksums, product-name translation protection and the shared GTranslate selector. Local links and section targets were checked. The pages were reviewed in the default browser viewport and at a 390-pixel viewport without horizontal overflow, and the FAQ disclosure was exercised. Lazy-loaded screenshots load as they enter view. The temporary viewport override was reset.
+
+Nothing was uploaded, deployed, published or pushed to GitHub. The site has noindex metadata and remains a local review folder. Large binaries remain in that folder but are ignored by Git. The required pre-change ZIP is H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreQuickStartAndWebsite_20261130_204020.zip. website/review-manifest.json records the download hashes and local checks.
+
 ## Version 2.0 Build 1 and automatic Google renewal
 
 Build numbering begins at 1 rather than estimating previously unnumbered builds. The header shows BUILD 1 directly below VERSION 2.0. WebsiteAnalytics.csproj owns the shared release number; generated assembly metadata supplies the badge, both Windows executables have file version 2.0.0.1, and the Package Studio Pro script verifies that version before assigning it to each installer. The x86 and x64 editions use the same release number.

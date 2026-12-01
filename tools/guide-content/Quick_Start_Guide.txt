@@ -1,106 +1,198 @@
-# Start here
-This guide takes you from opening Website Analytics to reading your first useful report. If the program is already connected to Google and your applications are listed, go directly to Load your first report. Otherwise, complete the setup steps in order. The full User Guide explains each report and control in greater detail.
+# Welcome to Website Analytics
+Website Analytics 2.0 is a Windows program for reading the Google Analytics reports for your websites and applications. It brings your audience totals, visitor locations and recorded activity into one dashboard, so you can move from an overview to the details that interest you.
 
-You need Windows 10 or later, an internet connection and a Google account that can view the website's Google Analytics reports. Choose the 32-bit edition for 32-bit Windows and the 64-bit edition for 64-bit Windows. Have the website address and its numeric GA4 property ID ready. If someone else manages the analytics, ask that person for the connection details and property ID before you begin.
+This guide follows a new user from obtaining the program to reading a first report. You can work through it at your own pace, keeping it open beside the program. If someone has already installed and connected the program for you, begin with Read your first report. Otherwise, work through the installation and connection chapters in order.
 
-# 1. Open Website Analytics
-Run the supplied setup program and follow its prompts to install Website Analytics and its guides. Open the program using the Website Analytics shortcut. If you were given the portable edition instead, open WebsiteAnalytics.exe directly. The supplied program includes the components it needs; you do not need to install them separately.
+The examples show real application screens. Your website names, figures and color choices may be different, but the controls work in the same way. Keep the full User Guide nearby if you want a fuller explanation of a report after completing this walkthrough.
 
-If an update begins automatically, let it finish. An existing installation may already have your applications and Google connection saved. Check those settings before replacing them, then continue with the next step that your installation needs.
+# Obtain the program
+Before you can install Website Analytics, you need its installer file. The installer is the program that places Website Analytics, its guides and its shortcuts on your computer. There are separate downloads for 32-bit and 64-bit Windows, and you only need the one that matches your computer.
 
-# 2. Prepare your Google access
-Website Analytics reads reports that already exist in Google Analytics. If your website has not been set up to collect analytics, the person responsible for it must complete that work first. Use Google's website setup instructions, linked at the end of this guide, when starting a completely new analytics account.
+## Find the download
+Open the Website Analytics website and choose Downloads in the navigation at the top of the page. Under Install Website Analytics, you will find buttons labeled Download 64-bit installer and Download 32-bit installer. The following section explains how to choose between them before starting a download.
 
-For an installation managed by someone else, obtain the connection values labeled OAuth desktop client ID and OAuth client secret, when a secret is supplied. You will enter them in Settings. These values identify the approved connection; they are not your Google account password. If those fields are already filled in, continue to Connect Google.
+If another person supplied this guide without a program file, ask that person for the Website Analytics download-page link or the appropriate installer. If they have already given you the installer, you can use that file rather than downloading it again. Check its edition against your Windows system type before opening it.
 
-If you manage your own Google connection and no values have been prepared, use the following one-time route in Google Cloud. Google's screens may change, so the official connection-setup instructions at the end of this guide provide the current detail.
+## Choose the Windows edition
+To check your computer, open Settings from the Windows Start menu, then choose System and About. Under Device specifications, look for System type. A 64-bit operating system on an x64-based processor uses the 64-bit installer; a 32-bit operating system uses the 32-bit installer.
 
-!step Sign in to Google Cloud and select or create the project that will hold your Website Analytics connection.
+These downloads are for Windows 10 or later on a PC with an Intel or AMD processor. If System type describes an ARM-based processor, contact the person supplying the software before choosing a package. The two editions described here are intended for a different type of processor.
 
-!step Open the API Library, find Google Analytics Data API and enable it for that project.
+!table Your Windows system~Installer filename
+64-bit Windows on an x64-based processor~WebsiteAnalytics2.064-bitSetup.exe
+32-bit Windows~WebsiteAnalytics2.032-bitSetup.exe
+!endtable
 
-!step Open Google Auth Platform and complete the requested app information and audience choices. Use an audience that includes the account you will sign in with. If the connection is in testing, add that account as a test user.
+!link Microsoft's instructions for checking your Windows system type|https://support.microsoft.com/en-us/windows/experience/compatibility/32-bit-and-64-bit-windows-frequently-asked-questions
 
-!step In Data Access, use Add or Remove Scopes to select the read-only Google Analytics permission. Save the choice so the sign-in request can describe the report access that the program needs.
+Choose the matching installer button on the Downloads page and let the download finish. The files are large because they include the components the program needs. You do not need to find or install those components separately.
 
-!step In Clients, create an OAuth client with Desktop app as its application type. Give it a recognizable name, such as Website Analytics.
+Your browser normally saves the file in the Windows Downloads folder. You can open that folder in File Explorer, or use your browser's Downloads list to find the completed download. The installer filename ends in Setup.exe, which distinguishes the program download from the PDF guide.
 
-!step Copy the resulting client ID and the client secret if Google supplies one. Keep them available for the next chapter and do not substitute a service-account key or a website's G- tag.
+## If you prefer the portable download
+The Downloads page also offers WebsiteAnalytics.exe as a portable program. Portable means that you put the file in a folder of your choice and run it there, rather than using an installer. It does not create the desktop and Start menu shortcuts described in the next chapter.
 
-The Google account you use for sign-in must also have access to the required Analytics property. Creating a connection in Google Cloud does not by itself grant access to a website's reports. Ask the property's administrator for viewing access if the reports belong to someone else.
+For a first installation, the installer is the simpler choice because it puts the program and guides together and prepares the shortcuts. If you choose the portable program, create a permanent folder for it before opening WebsiteAnalytics.exe. Use the matching 32-bit or 64-bit download, then continue with Prepare your Google information.
 
-# 3. Connect Google
-With your connection details ready, return to Website Analytics. This step authorizes the program to read the reports available to your Google account.
+# Install and open Website Analytics
+Once your installer has finished downloading, you are ready to place the program on your computer. The setup window identifies the edition you selected, and its first page welcomes you to Website Analytics. You will not be asked to enter your Google account details during installation.
 
-!step Open Settings and scroll to Google Analytics connection.
+!step Open the Downloads folder in File Explorer and double-click the installer filename that matches your Windows edition. When its welcome page appears, check that the product name says Website Analytics 2.0 and the expected 32-bit or 64-bit edition. Choose Continue to reach the installation options.
 
-!step Enter the supplied OAuth desktop client ID and OAuth client secret when provided. Leave Local redirect port at the supplied value, normally 53682, unless your setup contact directs you to change it.
+!step Review the Install folder shown in the setup window. You can keep this location for a normal installation; Browse is available if you have been asked to use a different folder. Leave Create Start Menu shortcut and Create Desktop shortcut selected if you want the convenient ways to open the program described below.
 
-!step Choose Connect Google. In the browser, sign in with the Google account that can view the required analytics and approve the requested report access.
+!step Read the license agreement in the same window. If you agree to its terms, select I accept the license agreement, which makes Install available. Choose Install and wait until the status reports Install completed, then choose Close to leave setup.
 
-!step Return to Website Analytics and wait for the connection confirmation. Choose Save and close.
+The installer includes the program and the Quick Start, User and Engineering Guides. Repair, Verify and Uninstall are maintenance actions for an existing installation; you do not need them to complete a new installation.
 
-If sign-in fails, read the message before trying again. Check that you used the intended Google account and that the connection's permitted audience includes it. Cancel sign-in stops an attempt; Disconnect removes the saved connection immediately. You do not need Disconnect during ordinary use.
+To open the program, double-click the new Website Analytics 2.0 64-bit or Website Analytics 2.0 32-bit shortcut on your desktop. If you chose not to create a desktop shortcut, open the Windows Start menu and search for Website Analytics. Choose the entry for the edition you installed.
 
-# 4. Add or check your application
-The program needs an application entry so that it knows which website's reports to show. A Google Analytics property is the reporting area for that website; its property ID contains digits only.
+The main window is called the dashboard. It may attempt to load reports as it opens, but a new installation still needs your Google information. A connection message at this stage does not mean the installation failed; continue with the next chapter to prepare access to your own reports.
 
-!step Open Properties and review the existing entries. If the product is already listed correctly, leave it in place and make sure Enabled is selected.
+# Prepare your Google information
+Website Analytics reads information that your website has already recorded in Google Analytics. Installing the desktop program does not start collecting website visits. Before continuing, check that the website you want to study already has Google Analytics reports and that you can view them using your Google account.
 
-!step For a new entry, choose Add application. Enter the product's Application name and full Website address, including https://.
+You will need two kinds of information. The Google connection details identify the connection this program may use, while the GA4 property ID identifies the particular website's reports. These are different values, and they belong in different places in the program.
 
-!step Enter its numeric GA4 property ID. You can find the ID in Google Analytics under Admin, then Property details, for the intended property. A tag beginning with G- is a different value.
+!table Information to have ready~Where it comes from and how you will use it
+Google account with report access~Use the account that can view the website's reports in Google Analytics. You will sign in with it in your browser.
+OAuth desktop client ID and, when supplied, client secret~Obtain these connection details from the person who prepared the installation. They go in the Google Analytics connection section of Settings.
+Website address and numeric GA4 property ID~Obtain these from the person who manages that website's analytics. They go in Properties, where you add the website to the application list.
+!endtable
 
-!step Choose a color using the color picker, set Order to the position you want in the application list, and leave Enabled selected. Choose Save properties and correct any message about an incomplete value.
+If another person manages your website or Google account, ask them for these details before changing anything. Tell them you need a desktop connection for Website Analytics and viewing access to the required Google Analytics property. Your Google email password is not a substitute for a client ID or client secret.
 
-!figure properties.png|Use Properties to check the product name, website and numeric reporting property before loading reports.
+If you manage the Google setup yourself and have not prepared a desktop connection, use Prepare a new Google connection near the end of this guide. That chapter walks through the one-time work on Google's website. Once you have the client ID and any supplied secret, return here and connect the program.
 
-Repeat this process for other products when needed. Enabled products must use different property IDs so that the same reports are not counted twice. Clear Enabled to keep an entry while leaving it out of reporting.
+# Connect to your Google reports
+The connection is made from Settings, a window opened by the Settings button at the upper right of the dashboard. Its first section controls the dashboard's appearance. The Google Analytics connection section is farther down, so you may need to scroll inside the window to reach it.
 
-# 5. Load your first report
-Now select a familiar product and a period long enough to contain useful activity. Last 7 days is a convenient starting point because today's figures may still be incomplete.
+!step Open Settings and find Google Analytics connection. If a connection has already been prepared and reports are loading successfully, leave those values in place. For a new connection, enter the supplied value in OAuth desktop client ID and enter the OAuth client secret if one was supplied.
 
-!step In Application / website, choose the product you just checked. In Reporting period, choose Last 7 days.
+!step Keep Local redirect port at its existing value, normally 53682, unless your setup contact asks you to change it. Choose Connect Google to open the Google sign-in page in your usual browser. You do not enter your Google password into Website Analytics itself.
 
-!step Allow the report to load, or choose Update to request fresh figures. Getting data and the rotating icon show that the program is working.
+!step In the browser, choose the Google account that can view the required website's reports and review Google's request for report access. After you approve it, the browser tells you that you can return to Website Analytics. Come back to Settings and wait for its connection confirmation.
 
-!step When it finishes, read the bottom status message and check the Reports time at the upper right. Start with the cards to see users, sessions, page views and download clicks.
+!step Choose Save and close to return to the dashboard. You are now ready to check the application list in the next chapter; the program still needs to know which website's reports you want to read.
 
-!figure dashboard.png|Begin with the summary cards, then use the location table and lower tabs to investigate.
+Use Cancel sign-in if you decide to stop a sign-in attempt. Disconnect removes the saved connection immediately, so it is not a button you need during ordinary use. Connect Google also saves the current Settings choices before opening the browser; Cancel does not undo a connection or disconnection after it has taken effect.
 
-If a connection message appears, return to Settings and check sign-in. If just one application fails, check its property ID and your Google account's access to that property. Data status provides the report notices when you need more information.
+Once connected, the program normally renews its access automatically when reports need it. You do not need to repeat Connect Google for each update. If Google later asks you to approve access again, the program will show a connection message and you can repeat these sign-in steps.
 
-# 6. Try the main controls
-Once you have a report, these short exercises introduce the controls you will use most often. You can repeat them with another application or date range as you become familiar with the dashboard.
+# Add the website you want to follow
+The Properties button, beside Settings, opens the list of applications and websites available for reporting. Each entry gives Website Analytics a name to display and a Google Analytics property to read. A property is Google's reporting area for a particular website or app, and its property ID is a number.
 
-!step Find a download: open Activity, choose Download clicks from its filter and click a row to see the full page, file and destination details. Choose Close when finished. A download click shows interest in the file, rather than proving installation.
+Review any entries already listed before adding your own. Keep Enabled selected only for websites whose reports you are entitled to read. If an entry is unrelated to your website, clear Enabled so that it is left out of All applications. An existing entry for your website can be edited rather than added again.
 
-!step Explore a place: click a row in the upper locations table. Wait for its activity to appear below. Click that highlighted location again, or choose All locations, to restore activity from everywhere.
+!step Choose Add application if your website does not already have an entry. In Application, enter a name you will recognize in the dashboard, such as the product or website name. In Website, enter the full address, including https:// at the beginning.
 
-!step Sort a report: click an underlined column heading. Click it again to reverse the direction. Each table and report tab remembers its own choice after updates and when the program reopens.
+!step Enter the site's numeric identifier in GA4 property ID. To find it yourself, open Google Analytics in your browser, select the intended property, and choose Admin followed by Property details. Copy the number labeled Property ID; a website tag beginning with G- is a different identifier.
 
-!step Find a particular result: enter part of a name, page title or filename in the search box. Clear the search when finished and return the activity filter to All activity.
+!step Use the color picker if you want to choose a color for this entry. Order controls its position in the application list, with smaller numbers appearing earlier. Leave Enabled selected for a website you want to include, then choose Save properties.
 
-!step Explore the audience: choose Traffic sources, Devices or Languages. Use Realtime for the last 30 minutes, even when the historical period is set to a week or longer.
+!figure properties.png|Properties connects each application name to the website and Google Analytics property you want to report on.
 
-!step Make it comfortable: open Settings, choose an App color palette and preview it. Select Save and close when you like the appearance. Use Expand table whenever a lower report needs more room.
+If a message identifies an incomplete value, correct that field and choose Save properties again. Enabled entries must use different property IDs, which prevents the same website's figures from being counted twice. Cancel closes the editor without saving ordinary row changes if you decide to leave the list as it was.
 
-# 7. Choose your everyday routine
-In Settings, turn on Connect and retrieve at startup if you want reports to load when the program opens. Select Automatic updates and a suitable Update interval if you want it to refresh while you work. Compare previous period adds useful comparisons to the historical cards. Choose Save and close to keep these preferences.
+!link Google's instructions for locating an Analytics property ID|https://developers.google.com/analytics/devguides/reporting/data/v1/property-id
 
-During normal use, choose your product and period, wait for the update, and investigate the results that matter to you. Before deciding that data is missing, clear search text, choose All activity and check whether a location is still selected. Realtime may legitimately be empty when there has been no counted activity in the last 30 minutes.
+# Read your first report
+With Google connected and your website enabled, the dashboard can retrieve a report. Begin with one website and Last 7 days so that the results are easier to recognize. A report for Today may have very little activity or may still be waiting for Google to finish processing recent visits.
 
-Close the program normally when finished. Your saved settings, application list and sorting choices remain available. Use the full User Guide or the Help button when you need a fuller explanation of a result.
+At the upper left, open Application / website and choose the entry you just checked. Next, choose Last 7 days in Reporting period. Changing either choice requests the corresponding reports, and Update lets you request them again whenever you want fresh figures.
 
-# Google setup references
-The following official instructions are for the person preparing a new Google connection or website analytics account. If your installation is already configured, you do not need to repeat this work.
+While a request is running, the Update button says Getting data and its icon rotates. Wait for it to finish, then read the status message along the bottom of the window. The Reports and Live times at the upper right tell you how recently the historical and recent-activity information was retrieved.
 
-!link Set up analytics for a website|https://support.google.com/analytics/answer/9304153?hl=en
+!figure dashboard.png|The dashboard shows visitor locations on the left, summary cards and a chart on the right, and detailed report tabs below.
 
-!link Enable the Google Analytics Data API|https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart
+Start with the summary cards. Users describes the audience, Sessions describes visits, and Page views counts recorded page views. Download clicks shows interest in recorded download links; it does not establish that someone finished a download or installed a program. Active users - last 30 min describes a separate, recent window rather than the whole seven-day period.
 
-!link Create desktop sign-in credentials|https://developers.google.com/workspace/guides/create-credentials#desktop-app
+The chart helps you see whether activity was steady or concentrated on particular days. Move the pointer over a bar or point when you want its date and count. For the audience over the full period, read Users - selected period rather than adding the daily figures together, because returning visitors can appear on several days.
 
-!link Configure the sign-in audience and consent|https://developers.google.com/workspace/guides/configure-oauth-consent
+If the report is empty, first check the selected website and dates. Then read the status message and open Data status at the bottom right for any report notices. The chapter When your first report does not appear offers the next checks without asking you to start setup again unnecessarily.
 
-!link Find the numeric Analytics property ID|https://developers.google.com/analytics/devguides/reporting/data/v1/property-id
+# Explore a location or download
+After reading the totals, you can follow a question into the tables below. The following two examples introduce the controls that are most useful when you want to understand a place, a page or a download link.
+
+## See what happened in one place
+Click a row in the upper location table to select a country, region and city for that application. The lower area changes to Activity while the matching results load. A label above the lower table identifies the selected place, which helps you remember that you are looking at a narrower report.
+
+When you have finished with that place, click the highlighted upper row again. The highlight clears and Activity returns to results from all locations. All locations, beside the location label, is another way to return to the broader report.
+
+## Find a download and open its details
+Choose the Activity tab and select Download clicks from its filter near the upper right of the lower area. The table then focuses on recorded download links, including the file or link text and its destination. Enter part of a filename in the adjacent search box if you want to narrow the results further.
+
+Click a result to open its complete details, then choose Close when you have finished reading. Expand table gives you a larger view when you want to compare several rows. Clear the search box and return the filter to All activity before moving on to a broader question.
+
+## Sort the report in a useful order
+Click an underlined column heading to sort by that column. For example, sorting Users from largest to smallest brings the busiest locations to the top, while sorting Count helps you find the most frequent actions. Click the same heading again to reverse its direction; the small arrow shows the order currently in use.
+
+The locations table and each report tab remember their own selected column and direction. Your choices remain in place after updates and when you reopen the program. You can therefore arrange Traffic sources one way and Devices another without repeatedly restoring the order you prefer.
+
+# Make everyday use comfortable
+Once your first report is familiar, open Settings to choose how you would like the program to behave. Dashboard & appearance contains the preferred application, date range, color palette and update interval, along with the startup and comparison options.
+
+Choose an App color palette to preview its appearance in the Settings window. When you find a comfortable choice, select Save and close to apply it to the dashboard. An ordinary preview is discarded if you choose Cancel instead.
+
+!figure settings-appearance.png|The appearance section lets you choose readable colors and decide when reports should update.
+
+Select Connect and retrieve at startup if you want reports to load when the program opens. Automatic updates keeps them refreshing while you work, using your chosen Update interval. Compare previous period adds comparisons with the preceding period to the historical cards, which can help you recognize a change in interest.
+
+You can also turn automatic updates on or off with Auto-update on the dashboard. If a temporary connection problem interrupts an initial update, enabled automatic updates can retry later. Use Update for an immediate request, or Cancel when you need to stop the main update; previously displayed figures may remain, so check their report times afterward.
+
+Close the program normally when you have finished. Your settings, application list and sorting choices are retained for another session, while reports are retrieved again when needed. The version and build number at the upper right are useful details to include if you ask for help.
+
+# When your first report does not appear
+Before repeating the Google connection steps, check whether the view itself is hiding the results. Confirm the application and reporting period, clear any search words, and return the Activity filter to All activity. If a location label remains above the lower table, choose All locations to restore the wider report.
+
+!table What you see~A useful next step
+Google connection needed~Open Settings and choose Connect Google. Sign in with the account that can view the required property's reports.
+One website will not load~Check its enabled entry and numeric property ID in Properties. Confirm that the same Google account can view that property in Google Analytics.
+Getting data is still displayed~Allow time for several reports to finish, or use Cancel if you need to stop the main update. Read the status message before trying again.
+No rows for a selected city~Clear the search box and choose All activity. The place may have no matching recorded actions for that period.
+An empty Realtime report~Check the Live time and status message. There may simply have been no counted activity in the last 30 minutes.
+A download you expected is missing~Try a longer period and clear filters. Ask the website's analytics manager whether download clicks are being recorded.
+!endtable
+
+If the message is still unclear, open Data status and describe the notice to the person supporting your installation. Include the application name, reporting period, version and build number. You do not need to share your Google password or connection secret to describe a report problem.
+
+# Prepare a new Google connection
+This chapter is for the person who manages the Google setup when no desktop connection details have been supplied. It is a one-time preparation on Google's website, before you use Connect Google in the program. If someone has already given you the client ID and secret, return to Connect to your Google reports instead of creating another connection.
+
+Google keeps these connection settings in a Google Cloud project. Here, a project is simply the place where Google stores the name of your connection and the permission it may request. It is separate from the Analytics property that contains your website's reports.
+
+## Create or select a Google Cloud project
+Open Google Cloud Console using the link below and sign in with the account responsible for this setup. If you already have a project prepared for Website Analytics, select it. For a new one, use the console menu to open IAM & Admin and Create a Project, give it a recognizable name such as Website Analytics, and choose Create.
+
+If Google asks you to choose an organization or location that you do not have permission to use, ask the account administrator to prepare the project for you. Once the project is available, keep it selected while completing the remaining Google setup steps.
+
+!link Open Google Cloud Console|https://console.cloud.google.com/
+
+!link Google's instructions for creating a Cloud project|https://developers.google.com/workspace/guides/create-project
+
+## Enable access to Analytics reports
+In the selected project, open APIs & Services and then Library. Search for Google Analytics Data API, open its entry and choose Enable. This is the Google service the program uses to read reports; enabling it does not add tracking to your website or grant access to somebody else's reports.
+
+The Google account you use for sign-in must still be allowed to view the required Analytics property. If you cannot see that property's reports at analytics.google.com, ask its administrator for viewing access before continuing.
+
+!link Google's information about enabling the Analytics Data API|https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart
+
+## Tell Google who may use the connection
+Open Google Auth Platform and complete its initial setup if Google shows Get Started. Supply an application name, support email and contact email when requested. These details identify the connection on the sign-in screen that its users will see.
+
+In Audience, choose the appropriate audience for the account that will use Website Analytics. A personal Google account normally needs an External audience; an organization may provide an Internal audience for its own members. If the connection is in Testing, add the intended account's email address under Test users before attempting to sign in.
+
+In Data Access, choose Add or Remove Scopes and find the read-only Google Analytics permission. Select the permission for viewing and downloading Analytics data, then save the choice. Website Analytics reads reports and does not need permission to change the website's analytics configuration.
+
+Google controls its approval and publishing requirements. A connection left in external Testing can require renewed approval after seven days, so review Google's publishing guidance when preparing it for continuing use. Follow any verification requirements shown by Google rather than treating Testing as a permanent setup.
+
+!link Google's audience, consent and permission instructions|https://developers.google.com/workspace/guides/configure-oauth-consent
+
+!link Google's explanation of authorization and refresh-token expiration|https://developers.google.com/identity/protocols/oauth2
+
+## Obtain the client details for Settings
+With the same project selected, open Google Auth Platform and Clients, then choose Create Client. Select Desktop app as the application type and give the connection a recognizable name. When you choose Create, Google provides the client ID and, when applicable, a client secret.
+
+Copy these values carefully and keep them with your private setup information. The client ID goes in OAuth desktop client ID in Website Analytics Settings; the secret goes in OAuth client secret when one has been supplied. Return to Connect to your Google reports to complete the browser sign-in, then add the website in Properties.
+
+!link Google's instructions for creating desktop connection details|https://developers.google.com/workspace/guides/create-credentials#desktop-app
