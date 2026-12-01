@@ -4,12 +4,12 @@
   "date": "2026-12-01",
   "status": "Local review only; nothing uploaded or published",
   "checks": [
-    "All local href/src targets and section anchors resolve",
-    "All six guide copies match the current documents",
-    "Both installer export archives contain the six matching guide payloads",
-    "Both portable EXE copies match the validated Build 2 executables",
-    "Editable TOC and 52 entries match PDF headings",
-    "24 PDF pages visually reviewed; three figures embedded"
+    "All six guide copies match the final documents",
+    "Both installer export archives contain all six matching guide payloads",
+    "Both portable EXE copies match the unchanged validated Build 2 executables",
+    "Editable contents fields and all 142 cached entries match PDF headings",
+    "All 66 final PDF pages visually reviewed; 17 embedded figures",
+    "Current illustrations and guide text checked for the supplied account identifiers; connection fields excluded"
   ],
   "downloads": [
     {
@@ -19,8 +19,8 @@
     },
     {
       "path": "downloads/WebsiteAnalytics2.032-bitSetup.exe",
-      "bytes": 432838087,
-      "sha256": "583718476487222b85f348adb2fc347541b0bc00f849c9e0e4daaece6852f970"
+      "bytes": 432878905,
+      "sha256": "658bc0cbd4dd8272de9dc7da297a7ba2eb82d7618bdd86e0f89554c29c9ee5c2"
     },
     {
       "path": "downloads/win-x64/WebsiteAnalytics.exe",
@@ -29,38 +29,38 @@
     },
     {
       "path": "downloads/WebsiteAnalytics2.064-bitSetup.exe",
-      "bytes": 510610847,
-      "sha256": "0eec4f6daa3ccc0f9dbf106c55b1bc8a96a0bbbd6c1419dacf105155f9efdcbd"
+      "bytes": 510651665,
+      "sha256": "a76925cfb4685ccfcb5cdfab9a736be9f4db03780545cefafe768188a89b7e57"
     },
     {
       "path": "guides/engineering-guide.docx",
-      "bytes": 570659,
-      "sha256": "2d53b2c11313b705a3cf862c5476062a0a00d397c35b9eac5ec240d02dcfd1a8"
+      "bytes": 562542,
+      "sha256": "5938b878d68c5cb94f4cefe1c18f4c9409789f03a6bd9980da0b8fb0f8fc3d50"
     },
     {
       "path": "guides/engineering-guide.pdf",
-      "bytes": 667523,
-      "sha256": "ed1f0c4f57c65e1650fc9a1892cf98428dcc9b197e70fec433e3c706b0297533"
+      "bytes": 679684,
+      "sha256": "943e50881b875c4448d578fbe5a9e1bde49ca5048972ce801f680b0863c05bd7"
     },
     {
       "path": "guides/quick-start.docx",
-      "bytes": 377412,
-      "sha256": "6dcd75f9d81eebcb790eea2aac1bd2ca3e8ae7a7ed21f973dac4d2379f27353e"
+      "bytes": 382158,
+      "sha256": "7151a05d7d984fb36e882a3d6fbe1a5917235f4fefaa07c7ee61435b5a7cc1c9"
     },
     {
       "path": "guides/quick-start.pdf",
-      "bytes": 699953,
-      "sha256": "f69be5d61a4fb18227e2a3f9a864c461786fbc1d09f0f20df997140b97062e0c"
+      "bytes": 703911,
+      "sha256": "c0e81095e591444d248db609b135f2f3f63689a08e815cebb029df27d08133f4"
     },
     {
       "path": "guides/user-guide.docx",
-      "bytes": 1239384,
-      "sha256": "9f99a75244a6618a09880eb45b8238bc3fdd23e68dcc5b4ec3b29b8647d7bbe3"
+      "bytes": 1236992,
+      "sha256": "a889f99d5683f2c561542b45fc7aeae4f807a084d63138acca60cc278fd14225"
     },
     {
       "path": "guides/user-guide.pdf",
-      "bytes": 874121,
-      "sha256": "0db0c61a1f80c2d440b4cd90bea2bd99fb664533a6b1d862be77d498608e83a5"
+      "bytes": 913097,
+      "sha256": "a226dd1999a188e7a87c53a14408aa1d2fb47e853677e68254fec078a7c1c8fa"
     }
   ],
   "browser_review": [

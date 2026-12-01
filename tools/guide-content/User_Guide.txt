@@ -3,7 +3,7 @@ Website Analytics helps you understand the audience for your applications and we
 
 This guide takes you through that process in the order you are likely to use the program. It begins with your first report, explains the dashboard, and then shows how to investigate activity and make the view comfortable to work with. Later chapters cover setup, everyday preferences and help with unexpected results. You do not need programming knowledge to use these instructions.
 
-The separate Quick Start Guide provides a shorter setup and first-use walkthrough. Use this User Guide when you want a fuller explanation of a control, a report or a result. The contents page lets you return directly to the task you need.
+The separate Quick Start Guide provides the complete installation, Google setup and first-use tutorial. Use this User Guide when you want a fuller explanation of a control, a report or a result. The contents page lets you return directly to the task you need.
 
 ## What you can learn
 The dashboard can help you answer practical questions: Which application is attracting visitors? Has interest increased over the previous period? Where are visitors located? Which download link was clicked? How are people finding the website? The report tabs offer different views of that same audience, so you can move between them without leaving the program.

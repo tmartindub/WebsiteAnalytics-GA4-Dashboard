@@ -2,6 +2,16 @@
 
 Last changed: December 1, 2026
 
+## Build 2 guide and distribution refresh
+
+All three guides now carry the December 1, 2026 date and Build 2 baseline. Fresh live screenshots cover the dashboard, audience cards, location selection and clearing, every report tab, activity details, Properties and the appearance section of Settings. The capture service recovered after the user restored its connection. The original report selection and Activity sorting were restored after capture, and Settings and Properties were closed without saving changes.
+
+Every final PDF page was visually reviewed: 18 User Guide pages, 24 Engineering Guide pages and 24 Quick Start pages. All 142 editable contents entries match the PDF headings and page numbers. The guides embed 17 figures in total. User-facing guides retain the complete setup and operation instructions without programming internals. The current source illustrations, embedded figures and document text were checked for the account identifiers supplied by the owner; neither identifier is present. The Settings illustration excludes all Google connection fields, and the temporary full Settings capture was deleted.
+
+Both Package Studio Pro editions were rebuilt with the six final guide files. Their export archive guide hashes and application payload hashes were verified. The validated Build 2 application binaries remain unchanged, so prior application and installation evidence is retained rather than reported as newly rerun. Both local website installers, all six website guide copies, three website images, download sizes and checksums were refreshed. Nothing was pushed or published.
+
+The required pre-change ZIP is H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreBuild2GuideRefresh_20261201_121051.zip. Its verified size is 10,948,718,345 bytes with 1,585 entries.
+
 ## Build 2: readable summary cards and version badge
 
 The six audience cards now use size 13 for their headings and supporting notes, matching the main UI text, while totals increase from 18 to 20. Line heights and the three-row card area were adjusted to display all text. The card area is 210 high, the right pane has a minimum width of 380, and the users chart retains its original minimum height of 132. The upper report minimum is 348 and the window minimum height is 824, so the larger cards and chart have enough room. All presentation values remain editable in XAML; no runtime UI construction or new helper code was added.

@@ -20,7 +20,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'docs'/'guides'
 SHOTS=OUT/'screenshots'
-DATE='November 30, 2026'
+DATE='December 1, 2026'
 
 USER=(ROOT/'tools'/'guide-content'/'User_Guide.txt').read_text(encoding='utf-8')
 QUICK=(ROOT/'tools'/'guide-content'/'Quick_Start_Guide.txt').read_text(encoding='utf-8')
@@ -29,7 +29,7 @@ ENGINEERING=r'''
 # Scope, baseline and design intent
 Website Analytics 2.0 is a Windows desktop application written in C# with Windows Presentation Foundation. Its Windows x86 and x64 distributions are self-contained and include matching .NET, SQLite, embedded HTML/help assets and fixed WebView2 components. Its purpose is to retrieve Google Analytics 4 reports for locally configured application properties and present them in a compact dashboard. The implementation preserves v1.0 settings while providing a revised layout, HTML dialogs, color palettes, saved grid sorting and location-specific activity.
 
-This guide describes the source as reviewed on November 30, 2026, including the second-click location-selection toggle. It is an implementation guide rather than a proposed architecture. Statements about behavior are tied to the current source files and observed application operation. Potential improvements are explicitly identified as maintenance considerations so that they are not confused with capabilities already present.
+This guide describes Version 2.0 Build 2 as reviewed on December 1, 2026, including the larger audience-card text and enlarged version/build badge. It is an implementation guide rather than a proposed architecture. Statements about behavior are tied to the current source files and observed application operation. Potential improvements are explicitly identified as maintenance considerations so that they are not confused with capabilities already present.
 
 The application deliberately keeps analytics results in memory and uses SQLite for configuration. It queries separate totals where summing detail rows would be misleading, retains application identity in each record, and surfaces unavailable measures rather than silently substituting zero. The removed top-pages/downloads graph is not part of the current dashboard; the users-over-time chart remains alongside compact summary cards.
 
@@ -42,7 +42,7 @@ The project targets net9.0-windows with UseWPF enabled, nullable reference types
 
 The solution's ordinary developer build uses bin\Release\net9.0-windows. Standalone.pubxml publishes a self-contained, single-file executable under bin\Standalone\win-x86 or win-x64 according to the selected runtime identifier. It includes native libraries for extraction, embeds debug information and leaves trimming disabled for WPF compatibility. The reviewed development environment uses the .NET 9 SDK; the source does not depend on the Delphi compiler for a normal C# build.
 
-BuildNumber in WebsiteAnalytics.csproj is the shared release counter, beginning at 1. The badge reads generated assembly metadata, FileVersion is 2.0.0.1 for this release, and the package script checks the executable's version before assigning the same installer version. Increment BuildNumber once for a future approved release, then publish both architectures with that same number; compiling twice does not create two different release numbers.
+BuildNumber in WebsiteAnalytics.csproj is the shared release counter, currently 2. The badge reads generated assembly metadata, FileVersion is 2.0.0.2 for this release, and the package script checks the executable's version before assigning the same installer version. Increment BuildNumber once for a future approved release, then publish both architectures with that same number; compiling twice does not create two different release numbers.
 
 # Source organization and responsibilities
 ## Application layers
@@ -205,7 +205,9 @@ PopulateLocations applies the geographic filter and retains the selected applica
 
 # Dashboard layout and interaction
 ## Main-window structure
-The main WPF window starts maximized and has a minimum size of 1150 by 800 device-independent units. Its upper report area uses a flexible left geography column, an eight-unit splitter area and a right cards/chart column whose initial width is 509. The left column minimum is 500. These are WPF device-independent measurements, so the physical width on a particular display depends on scaling and pixel density.
+The main WPF window starts maximized and has a minimum size of 1150 by 824 device-independent units. Its upper report area uses a flexible left geography column, an eight-unit splitter area and a right cards/chart column whose initial width is 509 and minimum width is 380. The left column minimum is 500. These are WPF device-independent measurements, so the physical width on a particular display depends on scaling and pixel density.
+
+Build 2 gives the upper report area a minimum height of 348. The six cards occupy a 210-high, two-column, three-row UniformGrid. Headings and supporting notes use font size 13 with line height 16, while totals use the KpiValue style at size 20 with line height 24. The users chart retains its minimum height of 132. The two-line version badge has a minimum width of 132, height 44 and font size 13 for both lines. These presentation values are declared in MainWindow.xaml and Views/Theme.xaml.
 
 The lower section contains the report tabs, Activity category filter, shared search box, Row details and Expand table controls. It hosts ActivityGrid, InsightsGrid and RealtimeGrid, with visibility switched according to the selected tab. The location context occupies its own automatic-height row above ActivityGrid only while a location-specific Activity view is active.
 
@@ -406,13 +408,14 @@ def setup(kind,headings):
     doc.add_paragraph(kind,'Title')
     doc.add_paragraph('C# and Windows Presentation Foundation' if technical else ('A complete tutorial from download through Google setup' if kind=='Quick Start Guide' else 'Understand your audience and explore your reports'),'Subtitle')
     doc.add_paragraph('Last changed: '+DATE)
+    doc.add_paragraph('Version 2.0, Build 2')
     if technical:
         doc.add_paragraph('Architecture, implementation, persistence and maintenance')
         doc.add_paragraph('Includes remembered sorting for all report tabs, location-specific activity, lighter selection colors and the second-click location toggle.')
         doc.add_paragraph('Prepared from the current project source and the running application. Screenshots are illustrative reporting snapshots, rather than fixed expected totals.')
     elif kind=='User Guide':
         doc.add_paragraph('A practical guide to choosing reports, exploring visitor activity and making the dashboard work for you.')
-        doc.add_paragraph('Begin with Your first session, or use the contents page to find the task you need. For a shorter setup walkthrough, see the separate Quick Start Guide.')
+        doc.add_paragraph('Begin with Your first session, or use the contents page to find the task you need. For step-by-step installation and Google setup, see the separate Quick Start Guide.')
     else:
         doc.add_paragraph('Follow every stage from choosing the installer to creating Google Analytics, connecting the website, preparing the client ID and secret, and adding the property to Website Analytics.')
         doc.add_paragraph('Keep the full User Guide nearby for detailed explanations of reports, controls and common problems.')
@@ -510,12 +513,12 @@ def build(kind,text):
 
 def crops():
     specs={
-        'summary-cards.png':('dashboard.png',(1070,147,1588,478)),
-        'location-detail.png':('location-activity.png',(15,488,1587,804)),
-        'sources-detail.png':('traffic-sources.png',(15,488,1587,804)),
-        'devices-detail.png':('devices.png',(15,488,1587,804)),
-        'languages-detail.png':('languages.png',(15,488,1587,804)),
-        'realtime-detail.png':('realtime.png',(15,488,1587,804)),
+        'summary-cards.png':('dashboard.png',(1073,152,1585,502)),
+        'location-detail.png':('location-activity.png',(15,508,1587,804)),
+        'sources-detail.png':('traffic-sources.png',(15,508,1587,804)),
+        'devices-detail.png':('devices.png',(15,508,1587,804)),
+        'languages-detail.png':('languages.png',(15,508,1587,804)),
+        'realtime-detail.png':('realtime.png',(15,508,1587,804)),
     }
     for name,(source,box) in specs.items():Image.open(SHOTS/source).crop(box).save(SHOTS/name)
 

@@ -1,0 +1,119 @@
+{
+  "build": 2,
+  "file_version": "2.0.0.2",
+  "date": "2026-12-01",
+  "capture": "Fresh live x64 Build 2 screenshots of every report and dialog used in the guides; current settings restored after capture.",
+  "settings_privacy": "Appearance section cropped above the Google connection fields; the temporary full Settings capture is excluded from deliverables.",
+  "images": [
+    {
+      "file": "activity-details.png",
+      "sha256": "776a2ab9f37526bb4bbff297942a47a9d9e438605624bffa9dd7a3d013b43391",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "dashboard-build2.png",
+      "sha256": "694cde9454adfa7dbd5745601ff1ba668fd4b5177d049c7f78eed7b0652cfaef",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "dashboard.png",
+      "sha256": "ad3e7766a493e23749a52a41ba27346b6653633b985ae62a1ff7409dda361d5c",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "devices-detail.png",
+      "sha256": "0cd1129f680ba0957828d891fd76582c8ed48747affac22f44badbd0033a3cb7",
+      "build2_capture": true,
+      "crop_of": "devices.png"
+    },
+    {
+      "file": "devices.png",
+      "sha256": "d41f0886eba055a4a4bafc1602cbf00b460f936de6d4205a826e67f11e823d63",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "languages-detail.png",
+      "sha256": "86e55adbee752b0943140824dcee993c293ad0610bc42734db32b14f328a38f4",
+      "build2_capture": true,
+      "crop_of": "languages.png"
+    },
+    {
+      "file": "languages.png",
+      "sha256": "6b1f97ef1f7daa42b8afba8b34a29586186d8780f42778fdd2b48822967c7d27",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "location-activity.png",
+      "sha256": "c6b0194552ee5bd632377a57fcff9952eb03975b0d009033a0d88394b55387ab",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "location-cleared.png",
+      "sha256": "bb4e72b9a18749ef244e817dc97302e536841af4ca22cfa5e53ea8925855ffc1",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "location-detail.png",
+      "sha256": "9730ecaf7f63108cf141db319203e28d448a3681ced0242b337d8bdce76e6cb3",
+      "build2_capture": true,
+      "crop_of": "location-activity.png"
+    },
+    {
+      "file": "properties.png",
+      "sha256": "49a1e30c2dc5895698ffddaf4e841c8f2a9476d07bd25b8c5330aea8b62da50d",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "realtime-detail.png",
+      "sha256": "72d735bb4506d88b28e76a2f0ee968b4ec9f92a895cf1a75eb7f2f12dc660b6f",
+      "build2_capture": true,
+      "crop_of": "realtime.png"
+    },
+    {
+      "file": "realtime.png",
+      "sha256": "fce3f0c4f8da184390af4f279af299a204ee108f23e4dc4dd61fc727ed2595a0",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "settings-appearance.png",
+      "sha256": "fcc2bdc56b5654e459b9396ec634636a545e9e5c273f11e60247688bff3b4329",
+      "build2_capture": true,
+      "crop_of": null
+    },
+    {
+      "file": "sources-detail.png",
+      "sha256": "1cbebae15e9145bc9adbc2f97fad64fa99e18728e91b79159bb6adf80874a9d1",
+      "build2_capture": true,
+      "crop_of": "traffic-sources.png"
+    },
+    {
+      "file": "summary-cards.png",
+      "sha256": "f076bad1a7c27f475ce2bbf4420e0175264bda37f0faf7fbf3305aea20bdb5ee",
+      "build2_capture": true,
+      "crop_of": "dashboard.png"
+    },
+    {
+      "file": "traffic-sources.png",
+      "sha256": "ff999b23e3f33fac9fd0b21b2c59e94e61a0d801907815df66ee9dcd539e83ea",
+      "build2_capture": true,
+      "crop_of": null
+    }
+  ],
+  "privacy_review": {
+    "all_source_images_visually_inspected": true,
+    "named_account_identifiers_visible": false,
+    "embedded_guide_images_hash_matched": true,
+    "website_images_match_reviewed_source_crops": true,
+    "google_connection_fields_excluded": true,
+    "temporary_full_settings_capture_deleted": true
+  }
+}
