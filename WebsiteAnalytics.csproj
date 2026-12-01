@@ -11,12 +11,14 @@
     <Version>2.0.0</Version>
     <Description>Website Analytics 2.0 — GA4 desktop dashboard. Experimental software.</Description>
     <DefaultItemExcludes>$(DefaultItemExcludes);tools\**;samples\**;source distributions\**</DefaultItemExcludes>
+    <BundledWebViewCabinet>tools\vendor\WebView2Runtime.cab</BundledWebViewCabinet>
+    <BundledWebViewCabinet Condition="'$(RuntimeIdentifier)' == 'win-x86' Or '$(PlatformTarget)' == 'x86'">tools\vendor\WebView2Runtime.x86.cab</BundledWebViewCabinet>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.8" />
     <EmbeddedResource Include="help\**\*" />
     <EmbeddedResource Include="Views\Html\**\*" />
-    <EmbeddedResource Include="tools\vendor\WebView2Runtime.cab" LogicalName="WebsiteAnalytics.WebView2Runtime.cab" Condition="Exists('tools\vendor\WebView2Runtime.cab')" />
+    <EmbeddedResource Include="$(BundledWebViewCabinet)" LogicalName="WebsiteAnalytics.WebView2Runtime.cab" Condition="Exists('$(BundledWebViewCabinet)')" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 # Start here
 This guide takes you from opening Website Analytics to reading your first useful report. If the program is already connected to Google and your applications are listed, go directly to Load your first report. Otherwise, complete the setup steps in order. The full User Guide explains each report and control in greater detail.
 
-You need a Windows 10 or later computer running 64-bit Windows, an internet connection and a Google account that can view the website's Google Analytics reports. Have the website address and its numeric GA4 property ID ready. If someone else manages the analytics, ask that person for the connection details and property ID before you begin.
+You need Windows 10 or later, an internet connection and a Google account that can view the website's Google Analytics reports. Choose the 32-bit edition for 32-bit Windows and the 64-bit edition for 64-bit Windows. Have the website address and its numeric GA4 property ID ready. If someone else manages the analytics, ask that person for the connection details and property ID before you begin.
 
 # 1. Open Website Analytics
 Run the supplied setup program and follow its prompts to install Website Analytics and its guides. Open the program using the Website Analytics shortcut. If you were given the portable edition instead, open WebsiteAnalytics.exe directly. The supplied program includes the components it needs; you do not need to install them separately.

@@ -1,46 +1,96 @@
 {
   "last_changed": "2026-11-30",
-  "architecture": "win-x64",
-  "configuration": "Self-contained single EXE, native extraction, trimming disabled",
-  "webview2_fixed_version": "158.0.4370.45",
-  "standalone": {
-    "path": "bin\\Standalone\\win-x64\\WebsiteAnalytics.exe",
-    "bytes": 502760359,
-    "sha256": "b85f9583c12ebc3dfd3564f7093c44dbe4a671a3ca2d083767f6129d3766d710"
-  },
-  "installer": {
-    "path": "export\\PackageStudioPro-2.0-win-x64\\WebsiteAnalytics2.0Setup.exe",
-    "bytes": 510341947,
-    "sha256": "882c5ddd1a670756875048da0309a9923b48ced4dca6ff63021a5275cd048835",
-    "payload_files": 10,
-    "shortcuts": 4,
-    "signing_enabled": false
-  },
-  "export_zip": {
-    "path": "export\\PackageStudioPro-2.0-win-x64\\Website Analytics 2.0 Export.zip",
-    "bytes": 1003616154
-  },
-  "checks": [
-    "Publish succeeded without compiler warnings or errors",
-    "Existing 22 offline regression checks passed",
-    "App host trace reports self-contained execution with DOTNET_ROOT and DOTNET_ROOT_X64 set to nonexistent paths and multilevel lookup disabled",
-    "Only the EXE was copied outside the project and started successfully",
-    "Isolated EXE Data status showed the existing project settings database, confirming configuration reuse",
-    "HTML Settings opened with the fixed WebView2 executable under the user runtime cache",
-    "Empty-grid overlay is absent",
-    "Embedded setup payload EXE SHA-256 matches standalone output",
-    "Six guide files and license/readme/notices are embedded in setup",
-    "Installer has Windows/architecture checks only; no .NET or WebView2 prerequisite entries",
-    "Isolated installation, all payload-file verification, executable hash comparison and uninstallation passed",
-    "Export ZIP contains the matching standalone setup and no validation manifest"
+  "architectures": [
+    "win-x86",
+    "win-x64"
   ],
+  "configuration": "Self-contained single EXE per architecture, native extraction, trimming disabled",
+  "webview2_fixed_version": "158.0.4370.45",
+  "pre_change_backup": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreDualArchitecture_20261130_193602.zip",
+  "editions": [
+    {
+      "architecture": "win-x86",
+      "bits": 32,
+      "standalone": {
+        "path": "bin\\Standalone\\win-x86\\WebsiteAnalytics.exe",
+        "bytes": 423476903,
+        "sha256": "52a2d9bbc9c256368bc16ab103fe435189b5c942e257e82253c3db3bee067576",
+        "pe_machine": "0x14c"
+      },
+      "installer": {
+        "path": "export\\PackageStudioPro-2.0-win-x86\\WebsiteAnalytics2.032-bitSetup.exe",
+        "bytes": 432568212,
+        "sha256": "1aa41b635250ae0611d9f18370a4d8217f7466769c281b99f770421904da40b8",
+        "payload_files": 10,
+        "shortcuts": 4,
+        "signing_enabled": false,
+        "engine_pe_machine": "0x14c"
+      },
+      "export_zip": {
+        "path": "export\\PackageStudioPro-2.0-win-x86\\Website Analytics 2.0 32-bit Export.zip",
+        "bytes": 848042724
+      },
+      "offline_checks": 22,
+      "self_contained_host_trace": true,
+      "exe_only_launch_outside_project": true,
+      "matching_fixed_browser_opened": true,
+      "browser_pe_machine": "0x14c",
+      "existing_settings_reused": true,
+      "isolated_installer_validation": {
+        "install": true,
+        "verify": true,
+        "architecture": "win-x86",
+        "uninstall": true,
+        "executableHash": "52a2d9bbc9c256368bc16ab103fe435189b5c942e257e82253c3db3bee067576",
+        "guideFiles": 6
+      }
+    },
+    {
+      "architecture": "win-x64",
+      "bits": 64,
+      "standalone": {
+        "path": "bin\\Standalone\\win-x64\\WebsiteAnalytics.exe",
+        "bytes": 502758823,
+        "sha256": "1d7bdc32d64fe3f3811a6ca36c0c14999965d5bcf6f260e23bc152a89b48461d",
+        "pe_machine": "0x8664"
+      },
+      "installer": {
+        "path": "export\\PackageStudioPro-2.0-win-x64\\WebsiteAnalytics2.064-bitSetup.exe",
+        "bytes": 510340681,
+        "sha256": "6dde168ede9bbb3a6dd7411ce89fd18dbd9fd497bb9648742426266d5403d31b",
+        "payload_files": 10,
+        "shortcuts": 4,
+        "signing_enabled": false,
+        "engine_pe_machine": "0x14c"
+      },
+      "export_zip": {
+        "path": "export\\PackageStudioPro-2.0-win-x64\\Website Analytics 2.0 64-bit Export.zip",
+        "bytes": 1003613635
+      },
+      "offline_checks": 22,
+      "self_contained_host_trace": true,
+      "exe_only_launch_outside_project": true,
+      "matching_fixed_browser_opened": true,
+      "browser_pe_machine": "0x8664",
+      "existing_settings_reused": true,
+      "isolated_installer_validation": {
+        "install": true,
+        "verify": true,
+        "architecture": "win-x64",
+        "uninstall": true,
+        "executableHash": "1d7bdc32d64fe3f3811a6ca36c0c14999965d5bcf6f260e23bc152a89b48461d",
+        "guideFiles": 6
+      }
+    }
+  ],
+  "shared_configuration": "Existing project/executable-adjacent settings or the Windows account settings pointer are reused; both registry views resolve the same root. Each browser cache and installation folder is architecture-specific.",
   "review_limits": [
-    "Validated on the current Windows computer; no separate clean Windows VM was available.",
-    "Fixed WebView2 cache permissions for Windows 10 are implemented according to Microsoft documentation; this machine is Windows 11."
+    "Both editions tested on this Windows 11 x64 computer; x86 runs through Windows compatibility support. A separate native 32-bit Windows computer or VM was not available.",
+    "Windows 10 browser permission handling was reviewed but not executed on this Windows 11 machine.",
+    "No new Google browser-consent sign-in was required for these architecture checks."
   ],
   "references": [
     "https://learn.microsoft.com/dotnet/core/deploying/single-file",
-    "https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution"
-  ],
-  "documentation_revision": "User Guide redesigned for everyday operation and Quick Start added; executable unchanged. Refreshed setup verified against all ten staged files and the six final guide deliverables."
+    "https://developer.microsoft.com/microsoft-edge/webview2/"
+  ]
 }

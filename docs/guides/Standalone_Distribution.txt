@@ -1,4 +1,4 @@
-Website Analytics 2.0 - Windows x64 standalone distribution
+Website Analytics 2.0 - Windows 32-bit and 64-bit standalone distributions
 Last changed: November 30, 2026
 
 Run WebsiteAnalytics.exe. The application includes its .NET Windows Desktop
@@ -14,7 +14,10 @@ The setup targets the current user's Local AppData Programs folder and creates
 application shortcuts, a User Guide shortcut and a Quick Start shortcut. It does
 not download runtimes.
 
-Windows 10 or later and a 64-bit Windows installation are required. An internet
+Windows 10 or later is required. Use the win-x86 edition for 32-bit Windows
+and the win-x64 edition for 64-bit Windows. The 32-bit edition also runs on
+64-bit Windows. The matching installer folders are named with the same
+win-x86 and win-x64 suffixes. An internet
 connection and authorized Google Analytics properties are needed to retrieve
 analytics. Runtimes are included; Google sign-in and property configuration are
 still specific to each user's account and are not supplied as shared credentials.
@@ -24,6 +27,8 @@ the active settings location for your Windows account so the installed copy can
 reuse it. A fresh account uses Local AppData\WebsiteAnalytics for its database.
 Analytics results remain in memory only. The runtime
 cache is separate from the settings database and contains no Google credentials.
+Each edition has its own browser cache and installation folder. Both reuse the
+same existing settings location for the current Windows account.
 
 The included fixed WebView2 runtime is version 158.0.4370.45, obtained from
 Microsoft's official WebView2 download. Rebuilding with a newer fixed version
@@ -33,8 +38,10 @@ Package Studio Pro signing is disabled because no signing certificate is
 configured for this project.
 
 Developer commands:
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\publish-standalone.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\build-package.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\publish-standalone.ps1 -Architecture x86
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\publish-standalone.ps1 -Architecture x64
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\build-package.ps1 -Architecture x86
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\build-package.ps1 -Architecture x64
 
 Microsoft deployment references:
 https://learn.microsoft.com/dotnet/core/deploying/single-file

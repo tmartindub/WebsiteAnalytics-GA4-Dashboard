@@ -1,6 +1,6 @@
 {
   "last_changed": "2026-11-30",
-  "source_baseline": "Standalone Windows x64 build with embedded runtimes, empty-grid message removed, and existing settings-location reuse",
+  "source_baseline": "Self-contained Windows x86 and x64 editions with matching bundled runtimes and separate browser caches",
   "rendered_with": "LibreOffice Writer PDF export; Poppler page review",
   "guides": [
     {
@@ -33,8 +33,8 @@
       "editable_toc": true,
       "contents_page_numbers_verified": true,
       "all_pages_visually_reviewed": true,
-      "docx_sha256": "49f64bc25c22f035f571dbf91fa661fc2b7edb51f807253f4d5a4d3709fecf16",
-      "pdf_sha256": "725a1c60eee105faa26a0c131b504b18aef667be2ad3c7adc593126813c512a4"
+      "docx_sha256": "1f6e6489c3eb11e4ce90a873f0762f725e025cba4f6928c5b3c938bc5afa57a8",
+      "pdf_sha256": "2e2a616947afeecfc6994154e0203ed14664ad3f93ddb937b203b352295786cd"
     }
   ],
   "source_sha256": {
@@ -43,9 +43,9 @@
     "MainWindow.xaml": "d5680bf03268bdfbc9d7e6cab82976061e5b233d97db462815679d48a2427c5b",
     "MainWindow.xaml.cs": "58004adaff054f985f7fbf0d0adf9fb14b3ee6f9ea508c3bc7eaa546320f9817",
     "Models\\AnalyticsModels.cs": "e2864936b3e6d2b695240c156f4fd30119a1de5614410a606f404b8a626b1c21",
-    "Properties\\PublishProfiles\\Standalone.pubxml": "221c4632927dc9799e8529ae1dd414462362ba5c12a376b03c0a83f463746979",
+    "Properties\\PublishProfiles\\Standalone.pubxml": "7957654294944cbe6352833b60671616b987016aabf3275a68a17e03da85c41f",
     "Services\\Appearance.cs": "78dafd8d0ce820cb3f1354a1497d7a8c03a647bf2a2bb03a2df0edb3333d266f",
-    "Services\\BundledBrowser.cs": "f10b5a45a46699fc41cf25d024706dee792f620ad687b02ac1701d569587bbe5",
+    "Services\\BundledBrowser.cs": "01a6d8140dfb8dfc3504013db4873f14b4b91b1efbf477967eaa372bc98a31d7",
     "Services\\GA4Client.cs": "50dd59e69a394c8f8fac67d14b685aa452ffba76ec9a84fd67040bc2a14c2a6b",
     "Services\\GoogleAuthentication.cs": "f59603cb0f7988fa0154cde87b311fd218dfca43e20696a20effded8d6f9ad8c",
     "Services\\SettingsStore.cs": "ef28fa7c4e872cd9e3a24d22fa5f20dfa383c2fc055f812bf6903bccc903b53f",
@@ -56,7 +56,7 @@
     "Views\\SettingsWindow.cs": "6dfdc8046cf191c4560f25850903ba1a536092de8bac05552f622a0cfb151e2f",
     "Views\\Theme.xaml": "839ea885eb792534c3e30422a910f8055c387b01c1fbd7eeac681640de4c128b",
     "Views\\TrendChart.cs": "3c76fcb0c53697f02004f24b1dc6ab5ba921798b3a09cd72dbf260b76d4f7747",
-    "WebsiteAnalytics.csproj": "0041e9d6573e31210fb2401c560df33233fbcbf229193d82315a50bca1e9d3b2"
+    "WebsiteAnalytics.csproj": "1bc948d5ad134d165dcde9db5109668395e41e7b40f197fc8dd59d41049ffb5b"
   },
-  "editorial_revision": "User Guide rewritten for everyday operation; separate setup and first-use Quick Start added. Application code and Engineering Guide unchanged."
+  "editorial_revision": "Quick Start updated with 32-bit and 64-bit edition selection; other guide editions unchanged."
 }

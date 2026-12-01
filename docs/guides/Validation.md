@@ -2,6 +2,18 @@
 
 Last changed: November 30, 2026
 
+## Windows 32-bit and 64-bit editions
+
+Self-contained editions are published under `bin\Standalone\win-x86` and `bin\Standalone\win-x64`. Each folder contains one `WebsiteAnalytics.exe` with its matching .NET, SQLite and fixed WebView2 components. The publish and Package Studio Pro scripts accept `-Architecture x86` or `-Architecture x64`; omitting the argument retains the x64 default. The launch command selects the edition for the Windows architecture. Browser caches are separated by version and architecture, while existing settings continue to use the same Windows-account configuration location. Both registry views were checked and resolved the existing project root.
+
+Both standalone EXEs passed all 22 offline regression checks with installed .NET lookup disabled, and their host traces identified self-contained execution. EXE-only copies outside the project opened the dashboard and HTML Settings using the respective bundled x86 and x64 browsers. PE headers were checked for each app and browser. The x86 executable was exercised on this Windows 11 x64 computer through Windows compatibility support; a native 32-bit Windows computer or VM was not available.
+
+Matching Package Studio Pro projects are retained under `source distributions`. Their installers and complete export ZIPs are in `export\PackageStudioPro-2.0-win-x86` and `export\PackageStudioPro-2.0-win-x64`. The editions have distinct product names, installation folders and shortcuts. The x86 package does not require 64-bit Windows; the x64 package retains its architecture check. The common Package Studio Pro installer engine is itself 32-bit, so the x86 setup can run on 32-bit Windows. No separate .NET or WebView2 installer is required.
+
+Both packages passed isolated installation, verification of all ten payload files, executable hash comparison and uninstallation. Each contains all six final guide files. Embedded payload and export ZIP integrity checks passed; no live settings database or credentials are included. `Distribution_Validation.json` records both editions' sizes, hashes and review limits. The Quick Start was updated with edition-selection instructions, its seven pages were rendered and reviewed, and the contents page references remained correct.
+
+The pre-change full-project ZIP is `H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreDualArchitecture_20261130_193602.zip`. No post-change ZIP was created.
+
 ## User Guide redesign and Quick Start
 
 The User Guide was rewritten for everyday operation, with a welcome, guided first session, introductions to each reporting task and practical explanations of results. Programming, framework, storage, authorization internals and developer backup procedures were removed. Necessary setup field labels are retained with plain-language instructions. Application source and the existing Engineering Guide are unchanged.

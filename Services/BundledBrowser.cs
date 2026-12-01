@@ -15,8 +15,9 @@ public static class BundledBrowser
     {
         using var resource=typeof(App).Assembly.GetManifestResourceStream("WebsiteAnalytics.WebView2Runtime.cab");
         if(resource==null) return null; // Developer builds can use the installed runtime.
-        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WebsiteAnalytics","Runtime",Version);
-        var browser=Path.Combine(root,"Microsoft.WebView2.FixedVersionRuntime."+Version+".x64");
+        var architecture=Environment.Is64BitProcess?"x64":"x86";
+        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WebsiteAnalytics","Runtime",Version,architecture);
+        var browser=Path.Combine(root,"Microsoft.WebView2.FixedVersionRuntime."+Version+"."+architecture);
         var marker=Path.Combine(root,"ready");
         var identity=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(root)))[..16];
         using var gate=new Mutex(false,@"Local\WebsiteAnalytics.WebView2."+identity);
