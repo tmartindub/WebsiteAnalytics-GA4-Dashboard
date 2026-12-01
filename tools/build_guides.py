@@ -404,7 +404,7 @@ def setup(kind,headings):
     p=doc.add_paragraph();p.paragraph_format.space_before=Pt(96)
     r=p.add_run('WEBSITE ANALYTICS 2.0');r.bold=True;r.font.size=Pt(13);r.font.color.rgb=RGBColor.from_string('123353')
     doc.add_paragraph(kind,'Title')
-    doc.add_paragraph('C# and Windows Presentation Foundation' if technical else ('Set up the program and read your first report' if kind=='Quick Start Guide' else 'Understand your audience and explore your reports'),'Subtitle')
+    doc.add_paragraph('C# and Windows Presentation Foundation' if technical else ('A complete tutorial from download through Google setup' if kind=='Quick Start Guide' else 'Understand your audience and explore your reports'),'Subtitle')
     doc.add_paragraph('Last changed: '+DATE)
     if technical:
         doc.add_paragraph('Architecture, implementation, persistence and maintenance')
@@ -414,7 +414,7 @@ def setup(kind,headings):
         doc.add_paragraph('A practical guide to choosing reports, exploring visitor activity and making the dashboard work for you.')
         doc.add_paragraph('Begin with Your first session, or use the contents page to find the task you need. For a shorter setup walkthrough, see the separate Quick Start Guide.')
     else:
-        doc.add_paragraph('Begin with obtaining the program, then follow the installation and Google connection steps at your own pace. If your copy is already prepared, begin with Read your first report.')
+        doc.add_paragraph('Follow every stage from choosing the installer to creating Google Analytics, connecting the website, preparing the client ID and secret, and adding the property to Website Analytics.')
         doc.add_paragraph('Keep the full User Guide nearby for detailed explanations of reports, controls and common problems.')
     doc.add_page_break()
     p=doc.add_paragraph('Contents','Title')
@@ -448,7 +448,7 @@ def table(doc,lines):
             cell.width=Inches(w);cell.text=value
             for p in cell.paragraphs:
                 p.paragraph_format.space_after=Pt(4);p.paragraph_format.line_spacing=1.05
-                if len(rows)<=4 and i<len(rows)-1:p.paragraph_format.keep_with_next=True
+                if (len(rows)<=8 and i<len(rows)-1) or i<min(3,len(rows)-1):p.paragraph_format.keep_with_next=True
                 for r in p.runs:r.font.size=Pt(10.5);r.bold=i==0
             tcPr=cell._tc.get_or_add_tcPr()
             borders=OxmlElement('w:tcBorders')

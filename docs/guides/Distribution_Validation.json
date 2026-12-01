@@ -24,8 +24,8 @@
       },
       "installer": {
         "path": "export\\PackageStudioPro-2.0-win-x86\\WebsiteAnalytics2.032-bitSetup.exe",
-        "bytes": 432767759,
-        "sha256": "0da3d779dfccebe332e5d815a90c854a4c6b12a6269e28b179b051ae81187f5c",
+        "bytes": 432838067,
+        "sha256": "0dbae7b1a8262fa52bef9fe3cbf20183c2dae817f2254f0af0bdb6c9a3b7275d",
         "version": "2.0.0.1",
         "payload_files": 10,
         "shortcuts": 4,
@@ -34,7 +34,7 @@
       },
       "export_zip": {
         "path": "export\\PackageStudioPro-2.0-win-x86\\Website Analytics 2.0 32-bit Export.zip",
-        "bytes": 848441956
+        "bytes": 848582522
       },
       "offline_checks": [
         {
@@ -170,10 +170,11 @@
         "guideFiles": 6
       },
       "documentation_package_review": {
-        "quick_start_pages": 13,
+        "quick_start_pages": 24,
         "all_six_guide_payload_hashes_verified": true,
         "application_binary_unchanged": true,
-        "scope": "Rebuilt packaging and verified export payloads; previous application/install/uninstall checks retained, not rerun."
+        "scope": "Packages rebuilt with the complete setup tutorial; export guide and application payload hashes verified. Prior live app and isolated install/uninstall evidence retained, not rerun.",
+        "contents_entries": 52
       }
     },
     {
@@ -189,8 +190,8 @@
       },
       "installer": {
         "path": "export\\PackageStudioPro-2.0-win-x64\\WebsiteAnalytics2.064-bitSetup.exe",
-        "bytes": 510540534,
-        "sha256": "f85b96ae7c6e1b6ac5b934e2cb664ad6ec04979da4d00c18d6c1b873f8f50c73",
+        "bytes": 510610842,
+        "sha256": "25b7f6d07760362cb0a24e75560ffcb4bc7587b52f768cdbf17b8db446e6b8b0",
         "version": "2.0.0.1",
         "payload_files": 10,
         "shortcuts": 4,
@@ -199,7 +200,7 @@
       },
       "export_zip": {
         "path": "export\\PackageStudioPro-2.0-win-x64\\Website Analytics 2.0 64-bit Export.zip",
-        "bytes": 1004013377
+        "bytes": 1004153937
       },
       "offline_checks": [
         {
@@ -335,10 +336,11 @@
         "guideFiles": 6
       },
       "documentation_package_review": {
-        "quick_start_pages": 13,
+        "quick_start_pages": 24,
         "all_six_guide_payload_hashes_verified": true,
         "application_binary_unchanged": true,
-        "scope": "Rebuilt packaging and verified export payloads; previous application/install/uninstall checks retained, not rerun."
+        "scope": "Packages rebuilt with the complete setup tutorial; export guide and application payload hashes verified. Prior live app and isolated install/uninstall evidence retained, not rerun.",
+        "contents_entries": 52
       }
     }
   ],
@@ -365,7 +367,7 @@
   ],
   "documentation_revision": {
     "date": "2026-11-30",
-    "scope": "Quick Start rewritten for new users; both installers rebuilt without republishing or changing application binaries.",
-    "pre_change_backup": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreQuickStartAndWebsite_20261130_204020.zip"
+    "scope": "Complete 24-page first-time setup tutorial; GA4 account/property/stream/tag, collection verification, OAuth client ID and secret, Settings, all Properties fields, first report. Both installers rebuilt; app unchanged.",
+    "pre_change_backup": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreCompleteSetupTutorial_20261130_211950.zip"
   }
 }

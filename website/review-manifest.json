@@ -8,8 +8,8 @@
     "All six guide copies match the current documents",
     "Both installer export archives contain the six matching guide payloads",
     "Both portable EXE hashes match the prior validated Build 1 executables",
-    "Editable TOC and 21 entries match PDF headings",
-    "13 PDF pages visually reviewed; three figures embedded"
+    "Editable TOC and 52 entries match PDF headings",
+    "24 PDF pages visually reviewed; three figures embedded"
   ],
   "downloads": [
     {
@@ -19,8 +19,8 @@
     },
     {
       "path": "downloads/WebsiteAnalytics2.032-bitSetup.exe",
-      "bytes": 432767759,
-      "sha256": "0da3d779dfccebe332e5d815a90c854a4c6b12a6269e28b179b051ae81187f5c"
+      "bytes": 432838067,
+      "sha256": "0dbae7b1a8262fa52bef9fe3cbf20183c2dae817f2254f0af0bdb6c9a3b7275d"
     },
     {
       "path": "downloads/win-x64/WebsiteAnalytics.exe",
@@ -29,8 +29,8 @@
     },
     {
       "path": "downloads/WebsiteAnalytics2.064-bitSetup.exe",
-      "bytes": 510540534,
-      "sha256": "f85b96ae7c6e1b6ac5b934e2cb664ad6ec04979da4d00c18d6c1b873f8f50c73"
+      "bytes": 510610842,
+      "sha256": "25b7f6d07760362cb0a24e75560ffcb4bc7587b52f768cdbf17b8db446e6b8b0"
     },
     {
       "path": "guides/engineering-guide.docx",
@@ -44,13 +44,13 @@
     },
     {
       "path": "guides/quick-start.docx",
-      "bytes": 366763,
-      "sha256": "1eb374cfac023084dca416d825609aee3afad7644adc5b420cca73f32a329a34"
+      "bytes": 377412,
+      "sha256": "6dcd75f9d81eebcb790eea2aac1bd2ca3e8ae7a7ed21f973dac4d2379f27353e"
     },
     {
       "path": "guides/quick-start.pdf",
-      "bytes": 537507,
-      "sha256": "69c38cfc44ee91e1d2c5f69272c86c9d521cc97f521238bf1106a3fbef49cc2f"
+      "bytes": 699953,
+      "sha256": "f69be5d61a4fb18227e2a3f9a864c461786fbc1d09f0f20df997140b97062e0c"
     },
     {
       "path": "guides/user-guide.docx",
@@ -69,5 +69,6 @@
     "Navigation anchor and FAQ expand verified",
     "GTranslate English selector visible",
     "Temporary viewport reset"
-  ]
+  ],
+  "documentation_revision": "Complete GA4 and OAuth setup tutorial; 24 pages, 52 contents entries, three application screenshots. Website layout and wording retained for owner review; only installer file-size labels refreshed."
 }

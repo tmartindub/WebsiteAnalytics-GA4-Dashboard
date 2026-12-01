@@ -27,14 +27,14 @@
     },
     {
       "guide": "Quick Start Guide",
-      "pages": 13,
+      "pages": 24,
       "embedded_figures": 3,
-      "contents_entries": 21,
+      "contents_entries": 52,
       "editable_toc": true,
       "contents_page_numbers_verified": true,
       "all_pages_visually_reviewed": true,
-      "docx_sha256": "1eb374cfac023084dca416d825609aee3afad7644adc5b420cca73f32a329a34",
-      "pdf_sha256": "69c38cfc44ee91e1d2c5f69272c86c9d521cc97f521238bf1106a3fbef49cc2f"
+      "docx_sha256": "6dcd75f9d81eebcb790eea2aac1bd2ca3e8ae7a7ed21f973dac4d2379f27353e",
+      "pdf_sha256": "f69be5d61a4fb18227e2a3f9a864c461786fbc1d09f0f20df997140b97062e0c"
     }
   ],
   "source_sha256": {
@@ -58,6 +58,7 @@
     "Views\\TrendChart.cs": "3c76fcb0c53697f02004f24b1dc6ab5ba921798b3a09cd72dbf260b76d4f7747",
     "WebsiteAnalytics.csproj": "c2c5adc8611ff587c749720a1cf18fa6d8bff90c8d45b60f31f16f208ff06696"
   },
-  "editorial_revision": "Engineering Guide updated for authorization state, shared build number, and both architecture-specific distributions. User Guide and Quick Start unchanged.",
-  "quick_start_revision": "First-time user walkthrough: obtain download, choose edition, actual installer controls, Google access, first report and everyday use."
+  "editorial_revision": "Quick Start replaced with a complete first-time setup tutorial. Engineering and User Guides retain their previously reviewed content.",
+  "quick_start_revision": "Complete first-time tutorial, including GA4 creation, website tag installation, measurement verification, Personal and External OAuth setup, full client-secret handling, every Settings and Properties field, and first report.",
+  "quick_start_review_limits": "Application labels checked against current source. Google setup checked against official current instructions; no Google account, website tracking or Cloud configuration was changed during documentation work."
 }

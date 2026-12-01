@@ -2,6 +2,18 @@
 
 Last changed: November 30, 2026
 
+## Complete first-time setup tutorial
+
+The Quick Start was rewritten again to cover the entire setup from the installer through the first report. Its 15 numbered chapters explain downloading and locating the correct installer, each installation control, choosing or creating a Google account, creating the Analytics account and GA4 property, adding a web data stream, recording the measurement ID and numeric property ID, installing the tag through a website builder or directly in page files, enabling download measurement, and checking collection in Realtime and Tag Assistant.
+
+The Google connection chapters distinguish Personal mode from External/Internal projects, explain enabling Google Analytics Data API, walk through branding, test users, read-only permission and Desktop app credentials, and explain saving the complete client secret at creation. The application chapters identify each Settings and Properties field, browser approval, saving the website, loading a first report, additional sites and common setup failures. Application implementation details are excluded. The final document has 24 pages, three real application screenshots and 52 native contents entries; every rendered page was reviewed, and all cached contents titles and page numbers were compared with PDF heading destinations.
+
+Google steps were checked against current official help and documentation, linked at the relevant procedure. This was documentation work: no Analytics account, Cloud project, OAuth client, consent setting or website tracking installation was changed. Google setup was not reproduced with a new live account. Application controls were checked against the current source, while the application binaries remain the previously validated Build 1 files.
+
+Both Package Studio Pro editions were rebuilt. Each export archive's six guide files and application payload were hash-checked; the website contains matching installer and Quick Start copies, with refreshed download checksums. Prior application/install/uninstall checks remain prior evidence and were not repeated for this document revision. Website appearance and copy were left for the owner's ongoing review; installer size labels were refreshed where needed.
+
+The required complete pre-change ZIP is H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreCompleteSetupTutorial_20261130_211950.zip (9,181,703,632 bytes; 1,395 entries). A failed incomplete ZIP from this attempt was identified as disposable and removed. Nothing was pushed, uploaded, deployed or published.
+
 ## Quick Start rewrite and local website review
 
 The Quick Start now introduces obtaining the program before installation. It explains Windows edition selection, exact download filenames, the Downloads folder, the actual Package Studio Pro controls, Google access preparation, adding a property, the first report and everyday operation. Its optional final chapter walks through obtaining Google connection details. The narrative is written for first-time users and contains no application implementation details. All 13 rendered pages, three screenshots and 21 editable contents entries were reviewed; cached contents page numbers match PDF heading destinations.
