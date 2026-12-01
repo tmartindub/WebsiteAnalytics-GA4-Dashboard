@@ -2,6 +2,20 @@
 
 Last changed: November 30, 2026
 
+## Version 2.0 Build 1 and automatic Google renewal
+
+Build numbering begins at 1 rather than estimating previously unnumbered builds. The header shows BUILD 1 directly below VERSION 2.0. WebsiteAnalytics.csproj owns the shared release number; generated assembly metadata supplies the badge, both Windows executables have file version 2.0.0.1, and the Package Studio Pro script verifies that version before assigning it to each installer. The x86 and x64 editions use the same release number.
+
+Routine access-token renewal and a forced refresh after an initial GA4 401 were already automatic. The current change permits an enabled automatic-update timer to retry after a temporary initial renewal failure, even before an access token has been obtained. Explicit authorization-required failures pause automatic attempts. A successful token exchange clears that state, and any replacement refresh token is protected and saved. Realtime and location failures now propagate or display the reconnect requirement instead of presenting a misleading connected status.
+
+Google-required sign-in and consent remain user actions. External projects in Google's Testing mode can issue refresh tokens that expire after seven days; this project's Google publishing status was not inspected or changed. The reference is https://developers.google.com/identity/protocols/oauth2. No consent-screen automation was added.
+
+Both self-contained architectures passed 30 offline checks. The eight added cases cover saved authorization before the first successful connection, temporary renewal failure and recovery, invalid_grant retry suppression, recovery after resetting connection state, refresh-token replacement, concurrent callers sharing one renewal, and proactive renewal near expiry. Existing migration, DPAPI, request and report checks remain included. Normal 64-bit startup silently reconnected and loaded all six configured applications without Google browser sign-in.
+
+The Engineering Guide was updated for the authorization state, shared build counter and dual-architecture distribution. Its 24 pages were rendered with LibreOffice and reviewed, and all 56 contents entries were checked against PDF heading pages. The User Guide and Quick Start remain unchanged. Both updated installers are validated with isolated installation, payload verification, file-version and executable-hash checks, and uninstallation; Distribution_Validation.json records final artifact evidence and scope.
+
+The pre-change full-project ZIP is H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreAuthorizationAndBuildNumber_20261130_195517.zip. No post-change ZIP was created.
+
 ## Windows 32-bit and 64-bit editions
 
 Self-contained editions are published under `bin\Standalone\win-x86` and `bin\Standalone\win-x64`. Each folder contains one `WebsiteAnalytics.exe` with its matching .NET, SQLite and fixed WebView2 components. The publish and Package Studio Pro scripts accept `-Architecture x86` or `-Architecture x64`; omitting the argument retains the x64 default. The launch command selects the edition for the Windows architecture. Browser caches are separated by version and architecture, while existing settings continue to use the same Windows-account configuration location. Both registry views were checked and resolved the existing project root.

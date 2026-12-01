@@ -22,7 +22,10 @@
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
           <Border Background="#214969" CornerRadius="12" Padding="10,4" Margin="0,0,18,0">
-            <TextBlock Text="VERSION 2.0" FontSize="10" FontWeight="Bold" Foreground="#B7D9FF" />
+            <StackPanel>
+              <TextBlock Text="VERSION 2.0" FontSize="10" FontWeight="Bold" Foreground="#B7D9FF" HorizontalAlignment="Center" />
+              <TextBlock x:Name="BuildLabel" Text="BUILD 1" FontSize="10" Foreground="#B7D9FF" HorizontalAlignment="Center" />
+            </StackPanel>
           </Border>
           <Button Content="Properties" Click="PropertiesClick" />
           <Button Content="Settings" Click="SettingsClick" />

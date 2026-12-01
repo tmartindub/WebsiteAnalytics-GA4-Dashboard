@@ -14,6 +14,10 @@ On first launch, v2.0 imports the neighboring `Website Analytics v 1.0/databases
 
 ## Dashboard
 
+The header displays Version 2.0 with Build 1 beneath it. The shared release counter is `BuildNumber` in `WebsiteAnalytics.csproj`; increment it once per approved release before publishing both architectures. It supplies assembly metadata, Windows file version and the installer version. The package script rejects an executable whose build does not match the project.
+
+Saved Google authorization normally renews access tokens automatically, including one forced renewal after a rejected GA4 access token. When automatic updates are enabled, a temporary initial connection failure remains eligible for retry at the next interval. Authorization-required errors pause that retry until the connection is restored; Google sign-in and consent remain user actions when Google expires or revokes permission. A project still in Google's external Testing mode can require renewed consent after seven days.
+
 - Six compact summary cards and a small users chart sit beside the larger location grid, leaving more vertical space for both grids. Country, region/state and city receive the majority of the location grid width.
 - Application identity is retained in geography, activity, source, device, language, and realtime rows. Identical paths on different websites remain distinct.
 - Daily users graph remains with whole-number user-axis ticks; the top pages/downloads graph is removed. The update button rotates and reads “Getting data…” throughout retrieval, stopping on success, error or cancellation.

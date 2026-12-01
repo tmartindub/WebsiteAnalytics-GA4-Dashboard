@@ -1,6 +1,6 @@
 Package Studio Pro build report
 Product: Website Analytics 2.0 32-bit
-Version: 2.0.0
+Version: 2.0.0.1
 Publisher: Tommy Martin
 Install folder: {localappdata}\Programs\Website Analytics 2.0 32-bit
 Files: 10
@@ -20,7 +20,7 @@ Payload: included inside setup EXE
 
 Package Studio Pro build report
 Product: Website Analytics 2.0 64-bit
-Version: 2.0.0
+Version: 2.0.0.1
 Publisher: Tommy Martin
 Install folder: {localappdata}\Programs\Website Analytics 2.0 64-bit
 Files: 10

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -38,6 +39,7 @@ public partial class MainWindow : Window
         skipStartup=skipStartupAuthentication;
         ga4=new GA4Client(App.Authentication);
         InitializeComponent();
+        BuildLabel.Text="BUILD "+typeof(App).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(attribute=>attribute.Key=="BuildNumber").Value;
     }
 
     private async void WindowLoaded(object sender,RoutedEventArgs e)
@@ -115,6 +117,7 @@ public partial class MainWindow : Window
                 {
                     try { await ga4.RefreshRealtimeAsync(report,cancellationToken); }
                     catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) { throw; }
+                    catch(GoogleAuthorizationRequiredException) { throw; }
                     catch(Exception error) { report.HasRealtime=false; refreshNotices.Add($"{report.Property.Application} / realtime: {error.Message}"); }
                 }
             }
@@ -352,6 +355,13 @@ public partial class MainWindow : Window
             if(locationCancellation!=cancellation || closing || activityLocation!=location) return;
             locationActivity=[]; locationActivityMessage="Location activity update cancelled. Select a location to try again.";
         }
+        catch(GoogleAuthorizationRequiredException error)
+        {
+            if(cancellation.IsCancellationRequested || closing) return;
+            locationActivity=[]; locationActivityMessage=error.Message;
+            ConnectionText.Text="Google connection needed"; StatusText.Text=error.Message;
+            if(!showActivity) { PopulateActivity(); throw; }
+        }
         catch(Exception error)
         {
             if(cancellation.IsCancellationRequested || closing) return;
@@ -382,7 +392,7 @@ public partial class MainWindow : Window
     }
     private async void TimerTick(object? sender,EventArgs e)
     {
-        if(!initialized || closing || refreshGate.CurrentCount==0 || !App.Authentication.IsConnected || OwnedWindows.Count>0) return;
+        if(!initialized || closing || refreshGate.CurrentCount==0 || !App.Authentication.CanRefreshAutomatically || OwnedWindows.Count>0) return;
         await RefreshAsync(reports.Count>0 && DateTimeOffset.Now-lastHistorical<TimeSpan.FromSeconds(Math.Max(300,timer.Interval.TotalSeconds)));
     }
     private async void SettingsClick(object sender,RoutedEventArgs e)

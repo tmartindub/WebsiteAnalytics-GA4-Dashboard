@@ -19,6 +19,8 @@ public sealed class GoogleAuthentication(SettingsStore settings, HttpClient? cli
     private DateTimeOffset expires = DateTimeOffset.MinValue;
     public bool IsConnected => accessToken.Length > 0;
     public bool HasSavedAuthorization => settings.Read("ga4_oauth_refresh_token_dpapi").Length > 0;
+    public bool RequiresUserAuthorization { get; private set; }
+    public bool CanRefreshAutomatically => !RequiresUserAuthorization && (IsConnected || HasSavedAuthorization);
 
     public static string Protect(string token) => Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser));
     public static string Unprotect(string token) => Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(token), null, DataProtectionScope.CurrentUser));
@@ -39,6 +41,7 @@ public sealed class GoogleAuthentication(SettingsStore settings, HttpClient? cli
             await ExchangeAsync(fields,cancellationToken);
             return accessToken;
         }
+        catch(GoogleAuthorizationRequiredException) { RequiresUserAuthorization=true; throw; }
         finally { tokenGate.Release(); }
     }
 
@@ -63,13 +66,14 @@ public sealed class GoogleAuthentication(SettingsStore settings, HttpClient? cli
             if (code == "invalid_grant")
             {
                 accessToken = "";
-                throw new GoogleAuthorizationRequiredException("Google authorization has expired or was revoked. Reconnect Google in Settings.");
+                throw new GoogleAuthorizationRequiredException("Google requires you to approve access again. Open Settings and choose Connect Google. Automatic renewal can resume after sign-in.");
             }
             throw new HttpRequestException($"Google authorization request failed (HTTP {(int)response.StatusCode}, {code}). Your saved authorization has been retained.");
         }
         var token = json.RootElement.GetProperty("access_token").GetString();
         if (string.IsNullOrWhiteSpace(token)) throw new InvalidDataException("Google returned no access token.");
         accessToken = token;
+        RequiresUserAuthorization = false;
         expires = DateTimeOffset.UtcNow.AddSeconds(json.RootElement.TryGetProperty("expires_in",out var lifetime) ? lifetime.GetInt32() : 3600);
         if (json.RootElement.TryGetProperty("refresh_token",out var refresh) && !string.IsNullOrEmpty(refresh.GetString()))
             settings.Write("ga4_oauth_refresh_token_dpapi",Protect(refresh.GetString()!));
@@ -143,7 +147,7 @@ public sealed class GoogleAuthentication(SettingsStore settings, HttpClient? cli
         await stream.WriteAsync(headers,cancellationToken); await stream.WriteAsync(body,cancellationToken);
     }
     private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+','-').Replace('/','_');
-    public void Disconnect() { accessToken=""; expires=DateTimeOffset.MinValue; settings.Write("ga4_oauth_refresh_token_dpapi",""); }
-    public void ResetSession() { accessToken=""; expires=DateTimeOffset.MinValue; }
+    public void Disconnect() { accessToken=""; expires=DateTimeOffset.MinValue; RequiresUserAuthorization=true; settings.Write("ga4_oauth_refresh_token_dpapi",""); }
+    public void ResetSession() { accessToken=""; expires=DateTimeOffset.MinValue; RequiresUserAuthorization=false; }
     public void Dispose() { if(client==null) http.Dispose(); tokenGate.Dispose(); }
 }

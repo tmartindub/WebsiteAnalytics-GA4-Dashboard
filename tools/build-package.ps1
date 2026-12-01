@@ -17,10 +17,15 @@ Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\guides\Website_Analytics_2_
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\guides\Standalone_Distribution.txt') -Destination (Join-Path $payload 'Read me.txt') -Force
 $projectFile=Join-Path $projectRoot "source distributions\WebsiteAnalytics-2.0-win-$Architecture.wiproj"
 $edition=if ($Architecture -eq 'x86') { '32-bit' } else { '64-bit' }
+[xml]$projectMetadata=Get-Content -LiteralPath (Join-Path $projectRoot 'WebsiteAnalytics.csproj') -Raw
+$buildNumber=[int]$projectMetadata.Project.PropertyGroup.BuildNumber
+if ($buildNumber -lt 1 -or $buildNumber -gt 65535) { throw 'BuildNumber must be between 1 and 65535.' }
+$fileVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo($executable).FileVersion
+if ($fileVersion -ne "2.0.0.$buildNumber") { throw 'Republish the executable so its build number matches the project.' }
 $prerequisites=@('Windows 10 or later|Windows10|https://www.microsoft.com/windows')
 if ($Architecture -eq 'x64') { $prerequisites+='64-bit Windows|Windows-x64|https://www.microsoft.com/windows' }
 $package=[ordered]@{
-    schema='PackageStudioPro.Project.v1';productName="Website Analytics 2.0 $edition";publisher='Tommy Martin';version='2.0.0';installFolder="{localappdata}\Programs\Website Analytics 2.0 $edition"
+    schema='PackageStudioPro.Project.v1';productName="Website Analytics 2.0 $edition";publisher='Tommy Martin';version="2.0.0.$buildNumber";installFolder="{localappdata}\Programs\Website Analytics 2.0 $edition"
     licenseText=[System.IO.File]::ReadAllText((Join-Path $projectRoot 'LICENSE'))
     signingEnabled=$false;signToolPath='signtool.exe';signingCertificatePath='';timestampUrl='http://timestamp.digicert.com'
     files=@(Get-ChildItem -LiteralPath $payload -Recurse -File | Sort-Object FullName | ForEach-Object FullName)

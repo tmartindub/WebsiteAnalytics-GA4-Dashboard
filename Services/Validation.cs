@@ -109,6 +109,51 @@ public static class Validation
             try { await fakeClient.QueryAsync(new WebsiteProperty { Application="Validation",PropertyId="123" },week,[],["eventCount"],[],cancelled.Token); }
             catch(OperationCanceledException) { cancelledAsExpected=true; }
             Check(cancelledAsExpected,"Cancellation stops report requests");
+            var renewalSettings=new SettingsStore(Path.Combine(scratch,"automatic-renewal"));
+            renewalSettings.Write("ga4_oauth_client_id","validation-client");
+            renewalSettings.Write("ga4_oauth_refresh_token_dpapi",GoogleAuthentication.Protect("renewal-refresh"));
+            var savedRenewal=renewalSettings.Read("ga4_oauth_refresh_token_dpapi");
+            var renewalRequests=0;
+            using var renewalHttp=new HttpClient(new ValidationHttpHandler((_,_)=>Task.FromResult(++renewalRequests==1
+                ?JsonResponse(HttpStatusCode.ServiceUnavailable,"""{"error":"temporarily_unavailable"}""")
+                :JsonResponse(HttpStatusCode.OK,"""{"access_token":"renewed-access","expires_in":3600}"""))));
+            using var renewalAuthentication=new GoogleAuthentication(renewalSettings,renewalHttp);
+            Check(renewalAuthentication.CanRefreshAutomatically && !renewalAuthentication.IsConnected,"Saved authorization enables automatic renewal before the first successful connection");
+            try { await renewalAuthentication.GetAccessTokenAsync(CancellationToken.None); }
+            catch(HttpRequestException) { }
+            Check(renewalRequests==1 && !renewalAuthentication.IsConnected && renewalAuthentication.CanRefreshAutomatically && renewalSettings.Read("ga4_oauth_refresh_token_dpapi")==savedRenewal,"A temporary startup renewal failure preserves authorization and permits an automatic retry");
+            var renewed=await renewalAuthentication.GetAccessTokenAsync(CancellationToken.None);
+            Check(renewed=="renewed-access" && renewalRequests==2 && renewalAuthentication.IsConnected,"The next automatic renewal attempt recovers without browser sign-in");
+            var revokedRequests=0;
+            using var revokedHttp=new HttpClient(new ValidationHttpHandler((_,_)=>Task.FromResult(++revokedRequests==1
+                ?JsonResponse(HttpStatusCode.BadRequest,"""{"error":"invalid_grant"}""")
+                :JsonResponse(HttpStatusCode.OK,"""{"access_token":"approved-access","refresh_token":"replacement-refresh","expires_in":3600}"""))));
+            using var revokedAuthentication=new GoogleAuthentication(renewalSettings,revokedHttp);
+            var approvalRequired=false;
+            try { await revokedAuthentication.GetAccessTokenAsync(CancellationToken.None); }
+            catch(GoogleAuthorizationRequiredException) { approvalRequired=true; }
+            Check(approvalRequired && revokedAuthentication.RequiresUserAuthorization && !revokedAuthentication.CanRefreshAutomatically && renewalSettings.Read("ga4_oauth_refresh_token_dpapi")==savedRenewal,"Google invalid_grant pauses automatic retries without deleting the saved authorization");
+            revokedAuthentication.ResetSession();
+            await revokedAuthentication.GetAccessTokenAsync(CancellationToken.None);
+            Check(!revokedAuthentication.RequiresUserAuthorization && revokedAuthentication.CanRefreshAutomatically,"Reset connection state and a successful exchange restore automatic renewal");
+            Check(GoogleAuthentication.Unprotect(renewalSettings.Read("ga4_oauth_refresh_token_dpapi"))=="replacement-refresh","A replacement refresh token is encrypted and retained for future renewal");
+            var concurrentRenewals=0;
+            using var concurrentHttp=new HttpClient(new ValidationHttpHandler(async (_,token)=>
+            {
+                Interlocked.Increment(ref concurrentRenewals); await Task.Delay(15,token);
+                return JsonResponse(HttpStatusCode.OK,"""{"access_token":"shared-access","expires_in":3600}""");
+            }));
+            using var concurrentAuthentication=new GoogleAuthentication(renewalSettings,concurrentHttp);
+            var concurrentTokens=await Task.WhenAll(Enumerable.Range(0,8).Select(_=>concurrentAuthentication.GetAccessTokenAsync(CancellationToken.None)));
+            Check(concurrentRenewals==1 && concurrentTokens.All(token=>token=="shared-access"),"Concurrent report requests share one automatic token renewal");
+            var expiringRequests=0;
+            using var expiringHttp=new HttpClient(new ValidationHttpHandler((_,_)=>Task.FromResult(++expiringRequests==1
+                ?JsonResponse(HttpStatusCode.OK,"""{"access_token":"expiring-access","expires_in":30}""")
+                :JsonResponse(HttpStatusCode.OK,"""{"access_token":"fresh-access","expires_in":3600}"""))));
+            using var expiringAuthentication=new GoogleAuthentication(renewalSettings,expiringHttp);
+            await expiringAuthentication.GetAccessTokenAsync(CancellationToken.None);
+            var refreshedExpiry=await expiringAuthentication.GetAccessTokenAsync(CancellationToken.None);
+            Check(expiringRequests==2 && refreshedExpiry=="fresh-access","An access token close to expiry is renewed automatically without user interaction");
             if(migrated.Read("ga4_oauth_refresh_token_dpapi").Length>0)
                 Check(GoogleAuthentication.Unprotect(migrated.Read("ga4_oauth_refresh_token_dpapi")).Length>0,"Existing Delphi DPAPI authorization decrypts under this Windows profile");
             if(arguments.Contains("--live-test"))

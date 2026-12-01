@@ -1,6 +1,8 @@
 Website Analytics 2.0 - Windows 32-bit and 64-bit standalone distributions
 Last changed: November 30, 2026
 
+Release: Version 2.0, Build 1. Windows file and installer version: 2.0.0.1.
+
 Run WebsiteAnalytics.exe. The application includes its .NET Windows Desktop
 runtime, native SQLite library, HTML dialog assets, local help, and a fixed
 Microsoft WebView2 runtime. No separate .NET or WebView2 installation is needed.
@@ -21,6 +23,9 @@ win-x86 and win-x64 suffixes. An internet
 connection and authorized Google Analytics properties are needed to retrieve
 analytics. Runtimes are included; Google sign-in and property configuration are
 still specific to each user's account and are not supplied as shared credentials.
+Ordinary Google access renewal is automatic. Temporary renewal failures can
+retry while automatic updates are enabled. If Google requires approval again,
+open Settings and choose Connect Google to complete sign-in in your browser.
 
 Existing project and executable-adjacent settings are preserved. The app records
 the active settings location for your Windows account so the installed copy can
