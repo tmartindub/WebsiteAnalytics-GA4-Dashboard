@@ -11,3 +11,5 @@ export/*
 *.log
 tools/validation-output/
 *.zip
+tools/vendor/*.cab
+tools/package-work/

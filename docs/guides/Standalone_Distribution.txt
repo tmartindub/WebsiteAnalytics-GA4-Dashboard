@@ -1,0 +1,39 @@
+Website Analytics 2.0 - Windows x64 standalone distribution
+Last changed: November 30, 2026
+
+Run WebsiteAnalytics.exe. The application includes its .NET Windows Desktop
+runtime, native SQLite library, HTML dialog assets, local help, and a fixed
+Microsoft WebView2 runtime. No separate .NET or WebView2 installation is needed.
+The first HTML window automatically prepares the included browser files under
+the current user's Local AppData. Later launches reuse those versioned files.
+
+The Package Studio Pro setup executable contains the standalone application,
+both illustrated guides in Word and PDF formats, this note, and the MIT license.
+The setup targets the current user's Local AppData Programs folder and creates
+application shortcuts and a User Guide shortcut. It does not download runtimes.
+
+Windows 10 or later and a 64-bit Windows installation are required. An internet
+connection and authorized Google Analytics properties are needed to retrieve
+analytics. Runtimes are included; Google sign-in and property configuration are
+still specific to each user's account and are not supplied as shared credentials.
+
+Existing project and executable-adjacent settings are preserved. The app records
+the active settings location for your Windows account so the installed copy can
+reuse it. A fresh account uses Local AppData\WebsiteAnalytics for its database.
+Analytics results remain in memory only. The runtime
+cache is separate from the settings database and contains no Google credentials.
+
+The included fixed WebView2 runtime is version 158.0.4370.45, obtained from
+Microsoft's official WebView2 download. Rebuilding with a newer fixed version
+requires updating the version and download URL and republishing the app.
+Microsoft .NET, SQLite, and WebView2 retain their respective third-party terms.
+Package Studio Pro signing is disabled because no signing certificate is
+configured for this project.
+
+Developer commands:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\publish-standalone.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\build-package.ps1
+
+Microsoft deployment references:
+https://learn.microsoft.com/dotnet/core/deploying/single-file
+https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution

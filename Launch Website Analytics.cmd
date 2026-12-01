@@ -1,2 +1,2 @@
 @echo off
-start "" "%~dp0bin\Release\net9.0-windows\WebsiteAnalytics.exe"
+start "" "%~dp0bin\Standalone\win-x64\WebsiteAnalytics.exe"

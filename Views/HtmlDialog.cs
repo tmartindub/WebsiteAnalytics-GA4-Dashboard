@@ -17,6 +17,7 @@ public class HtmlDialog : Window
     private readonly bool fitContent;
     private static Task<CoreWebView2Environment>? environment;
     private bool closed;
+    private readonly TextBlock preparationLabel=new() { Text="Preparing included display components…",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(24),VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center };
     protected virtual string Footer => "<button data-action='close'>Close</button>";
     public static string Encode(string? value) => WebUtility.HtmlEncode(value??"");
 
@@ -26,7 +27,7 @@ public class HtmlDialog : Window
         Width=Math.Min(width,SystemParameters.WorkArea.Width-40); Height=Math.Min(height,SystemParameters.WorkArea.Height-40);
         MinWidth=400; MinHeight=180; MaxHeight=SystemParameters.WorkArea.Height-24;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
-        Content=browser;
+        var layout=new Grid();browser.Visibility=Visibility.Hidden;layout.Children.Add(browser);layout.Children.Add(preparationLabel);Content=layout;
         Loaded+=Initialize;
         Closed+=(_,_)=>{ closed=true; browser.Dispose(); };
         PreviewKeyDown+=(_,args)=>{ if(args.Key==System.Windows.Input.Key.Escape){Close();args.Handled=true;} };
@@ -35,7 +36,8 @@ public class HtmlDialog : Window
     {
         try
         {
-            environment??=CoreWebView2Environment.CreateAsync(userDataFolder:Path.Combine(SettingsStore.FindRoot(),"databases","WebView2"));
+            var browserFolder=await BundledBrowser.GetFolderAsync();
+            environment??=CoreWebView2Environment.CreateAsync(browserExecutableFolder:browserFolder,userDataFolder:Path.Combine(SettingsStore.FindRoot(),"databases","WebView2"));
             var env=await environment;
             if(closed) return;
             var options=env.CreateCoreWebView2ControllerOptions(); options.IsInPrivateModeEnabled=true;
@@ -77,6 +79,7 @@ public class HtmlDialog : Window
                 catch(Exception error) { await ShowErrorAsync(error.Message); }
             };
             core.NavigateToString(Document());
+            preparationLabel.Visibility=Visibility.Collapsed;browser.Visibility=Visibility.Visible;
         }
         catch(Exception error)
         {
@@ -91,8 +94,10 @@ public class HtmlDialog : Window
     {
         var palette=Appearance.Current;
         var nonce=Guid.NewGuid().ToString("N");
-        var css=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Views","Html","dialog.css"));
-        var common=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Views","Html","dialog.js"));
+        using var cssReader=new StreamReader(typeof(App).Assembly.GetManifestResourceStream("WebsiteAnalytics.Views.Html.dialog.css")!);
+        using var scriptReader=new StreamReader(typeof(App).Assembly.GetManifestResourceStream("WebsiteAnalytics.Views.Html.dialog.js")!);
+        var css=cssReader.ReadToEnd();
+        var common=scriptReader.ReadToEnd();
         return $"<!doctype html><html><head><meta charset='utf-8'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; img-src data:; base-uri 'none'; form-action 'none'\"><style>:root{{--canvas:{palette.Canvas};--ink:{palette.Ink};--surface:{palette.Surface};--soft:{palette.CardSurface};--accent:{palette.Accent};--accent-ink:{palette.AccentInk};}}{css}</style></head><body class='{(fitContent?"fit":"fixed")}'><header><h1>{Encode(Title.Replace(" — Website Analytics",""))}</h1><button class='icon-close' aria-label='Close window' data-action='close'>&#x2715;</button></header><main>{body}<p id='error' role='alert' hidden></p></main><footer>{Footer}</footer><script nonce='{nonce}'>{common}\n{script}</script></body></html>";
     }
     public static void Notify(Window? owner,string title,string text)

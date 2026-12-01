@@ -1,0 +1,14 @@
+﻿Package Studio Pro safety report
+Status: PASSED
+Product: Website Analytics 2.0
+Install folder: C:\Users\marti\AppData\Local\Programs\Website Analytics 2.0
+Protected folder guard: enabled
+Registry scope guard: HKCU only
+PATH guard: append-only HKCU Path entries with manifest cleanup
+Rollback: enabled
+Uninstall manifest: enabled
+File hash protection: enabled
+Modified-file preservation: enabled
+Pre-existing file restore: enabled
+Uninstall registration scope: HKCU
+Signing: disabled

@@ -4,7 +4,11 @@ Experimental C# / WPF desktop dashboard for Google Analytics 4. Uses the establi
 
 ## Run
 
-Double-click `Launch Website Analytics.cmd`, or run `bin/Release/net9.0-windows/WebsiteAnalytics.exe`. Requires the .NET 9 Windows Desktop runtime and Microsoft Edge WebView2 Runtime (both installed on the development computer).
+For distribution, run `bin/Standalone/win-x64/WebsiteAnalytics.exe`. This Windows x64 executable includes .NET, native SQLite, HTML/help assets and the fixed WebView2 runtime; users do not install these prerequisites separately. The first HTML window automatically prepares its included browser components in the user's Local AppData. Google authorization and internet access are still needed for analytics.
+
+`tools/publish-standalone.ps1` downloads Microsoft's fixed WebView2 runtime and publishes the single-file application. `tools/build-package.ps1` creates the complete Package Studio Pro setup under `export/PackageStudioPro-2.0-win-x64` and a ready-to-open authoring project under `source distributions`. The installer includes both illustrated guides, license notices and shortcuts. It contains no user settings or credentials.
+
+`Launch Website Analytics.cmd` starts the standalone executable. `bin/Release/net9.0-windows/WebsiteAnalytics.exe` remains the developer-build entry point. An ordinary developer build can use the installed .NET and WebView2 runtimes; the standalone publish profile bundles them for users.
 
 On first launch, v2.0 imports the neighboring `Website Analytics v 1.0/databases/WebsiteAnalytics.sqlite3` using SQLite's backup API with a read-only source connection. All tables, settings, property keys, names, addresses, IDs, colors, enabled states, and order are retained. The destination is `databases/WebsiteAnalytics.sqlite3` in this project. Subsequent changes affect v2.0 only. Keep this database private; it contains OAuth setup values and a Windows-DPAPI-protected refresh token.
 

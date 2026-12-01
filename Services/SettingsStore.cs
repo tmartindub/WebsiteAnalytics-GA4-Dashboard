@@ -1,5 +1,6 @@
 using System.IO;
 using Microsoft.Data.Sqlite;
+using Microsoft.Win32;
 using WebsiteAnalytics.Models;
 
 namespace WebsiteAnalytics.Services;
@@ -65,6 +66,11 @@ public sealed class SettingsStore
             ]);
         }
         Write("v2_properties_initialized", "1");
+        if(root==null)
+        {
+            using var location=Registry.CurrentUser.CreateSubKey(@"Software\WebsiteAnalytics\Configuration");
+            location.SetValue("SettingsRoot",Root,RegistryValueKind.String);
+        }
     }
 
     private SqliteConnection Open() { var connection = new SqliteConnection(ConnectionString); connection.Open(); return connection; }
@@ -109,7 +115,10 @@ public sealed class SettingsStore
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
             if (System.IO.File.Exists(Path.Combine(folder.FullName,"WebsiteAnalytics.csproj"))) return folder.FullName;
-        return AppContext.BaseDirectory;
+        if(File.Exists(Path.Combine(AppContext.BaseDirectory,"databases","WebsiteAnalytics.sqlite3"))) return AppContext.BaseDirectory;
+        using var configuration=Registry.CurrentUser.OpenSubKey(@"Software\WebsiteAnalytics\Configuration");
+        if(configuration?.GetValue("SettingsRoot") is string savedRoot && File.Exists(Path.Combine(savedRoot,"databases","WebsiteAnalytics.sqlite3"))) return savedRoot;
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WebsiteAnalytics");
     }
     private static string? FindLegacyDatabase(string root)
     {

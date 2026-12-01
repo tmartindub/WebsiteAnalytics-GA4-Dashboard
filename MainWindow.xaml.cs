@@ -260,10 +260,6 @@ public partial class MainWindow : Window
             RestoreGridSort(InsightsGrid);
             ActivityCaption.Text=$"{count:N0} rows · Click a column header to sort. Language reflects the browser setting; it does not identify a selected website translation.";
         }
-        EmptyText.Visibility=count==0?Visibility.Visible:Visibility.Collapsed;
-        EmptyText.Text=reports.Count==0?"Connect Google in Settings, then update to see your analytics.":"No rows match this report or filter. Open Data status to check collection or request limitations.";
-        if(tab==0 && activityLocation!=null && count==0)
-            EmptyText.Text=locationActivity==null || locationActivity.Count==0?locationActivityMessage:"No activity matches this location and the current filters.";
         DetailsButton.IsEnabled=tab==0 && ActivityGrid.SelectedItem is ActivityRow;
     }
     private void GridSorting(object sender,DataGridSortingEventArgs e)
@@ -423,6 +419,16 @@ public partial class MainWindow : Window
     {
         var path=Path.Combine(AppContext.BaseDirectory,"help","index.html");
         if(!File.Exists(path)) path=Path.Combine(App.Settings.Root,"help","index.html");
+        if(!File.Exists(path))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(path)!,"assets"));
+            foreach(var (resource,target) in new[]{("WebsiteAnalytics.help.index.html",path),("WebsiteAnalytics.help.assets.translation-selector.js",Path.Combine(Path.GetDirectoryName(path)!,"assets","translation-selector.js")),("WebsiteAnalytics.help.ThirdPartyNotices.txt",Path.Combine(Path.GetDirectoryName(path)!,"ThirdPartyNotices.txt"))})
+            {
+                using var source=typeof(App).Assembly.GetManifestResourceStream(resource)!;
+                using var destination=File.Create(target); source.CopyTo(destination);
+            }
+        }
         Process.Start(new ProcessStartInfo(path) { UseShellExecute=true });
     }
     private List<string> AllNotices() => reports.SelectMany(report=>report.Notices).Concat(refreshNotices).Distinct().ToList();

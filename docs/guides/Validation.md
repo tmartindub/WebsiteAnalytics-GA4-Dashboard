@@ -2,6 +2,18 @@
 
 Last changed: November 30, 2026
 
+## Standalone executable and Package Studio Pro distribution
+
+The current distribution is a Windows x64 self-contained single EXE. The publish profile embeds .NET, native dependencies, local HTML, Help and the fixed WebView2 runtime, with trimming disabled for WPF. No separate .NET or WebView2 installation is required. The launch script now opens `bin\Standalone\win-x64\WebsiteAnalytics.exe`. The earlier framework-dependent build section below records a historical milestone.
+
+The final publish completed without compiler warnings or errors, and all 22 offline regression checks passed. Host tracing confirmed self-contained execution with installed .NET lookup disabled. An EXE-only copy outside the project started successfully, displayed HTML using its included browser and reused the existing project settings database. Configuration discovery preserves project and executable-adjacent databases, then uses the current user's recorded settings path before creating a new LocalAppData database. The registry value stores only that path. The empty Activity overlay was removed and the updated Realtime illustration was reviewed.
+
+Package Studio Pro built an embedded-payload setup containing the executable, four guide files, license, third-party notices and distribution instructions. Its safety report passed. A separate test destination exercised installation, verification of every payload file, comparison of the installed executable hash, and uninstallation. The final setup's embedded executable and the setup inside the complete export ZIP were compared by SHA-256. No user database or authorization token is included in the package. The installer is unsigned.
+
+The User and Engineering Guides were updated, exported with LibreOffice and visually reviewed. Editable contents fields and PDF heading pagination were checked. `Documentation_Validation.json` records the guide checks; `Distribution_Validation.json` records final distribution hashes and validation limits. Testing used this Windows 11 computer, rather than a separate clean Windows virtual machine; the Windows 10 browser permission branch was reviewed against Microsoft's deployment instructions but was not executed here.
+
+The pre-change ZIP is `H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreSelfContained_20261130_184004.zip`. No post-change backup was created.
+
 ## Location toggle and full documentation
 
 The current revision handles a second left click on the selected geography row before the normal DataGrid selection handler. The click clears the location context, cancels a pending location request and restores the full Activity report. Header and scrollbar interactions do not resolve to a DataGridRow. Live review selected Flint Hill, verified the location-specific results, then clicked the same highlighted row and verified that the broad activity list returned without a new full report request.

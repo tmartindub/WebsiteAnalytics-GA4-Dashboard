@@ -37,7 +37,9 @@ Screenshots in this guide were taken from the running application using the Warm
 
 # Starting and selecting a report
 ## Opening the application
-Use Launch Website Analytics.cmd in the project folder to open the Release build. The launcher starts bin\Release\net9.0-windows\WebsiteAnalytics.exe. Keep the application with its accompanying files and folders; copying the executable alone does not create a complete installation. The current build uses the Windows .NET desktop runtime, and the HTML dialogs also require Microsoft Edge WebView2 Runtime.
+For the standalone distribution, run WebsiteAnalytics.exe from the supplied portable output or use the application shortcut after running the Package Studio Pro setup. The standalone executable includes the .NET desktop runtime, SQLite library, dialog and help files, and a fixed Microsoft WebView2 runtime. You do not need to install .NET or WebView2 separately. Windows 10 or later on a 64-bit Windows system is required.
+
+The first HTML window automatically prepares its included browser components under Local AppData and displays a preparation message while it works. Later launches reuse those versioned files. The Package Studio Pro installer includes the application, both guides in Word and PDF formats, license information and shortcuts. Launch Website Analytics.cmd in the project folder starts the standalone executable.
 
 When startup retrieval is enabled, the application attempts to reuse its saved Google authorization and load the selected report automatically. A saved authorization can work without opening a browser, provided that the encrypted token is available under the same Windows profile. If the connection cannot be established, the dashboard displays a status message and keeps your saved application definitions.
 
@@ -215,7 +217,7 @@ One application is absent~Its local definition may be disabled or invalid~Review
 No download details~The website may not have collected file_download or the relevant filename~Check the recorded event configuration; a page visit alone does not establish a download.
 An em dash appears~The requested measure is unavailable~Inspect Data status instead of treating the value as zero.
 No activity after selecting a city~The location request or current filters may return no rows~Read the location message and clear search or category filters.
-The HTML dialog cannot start~WebView2 or an accompanying file may be unavailable~Close the dialog, verify the full application folder and WebView2 installation, and retry.
+The HTML dialog cannot start~Preparation of the included browser may have failed~Close the dialog and retry; if it persists, check disk space and access to the user runtime cache.
 !endtable
 
 ## What the application cannot establish
@@ -224,7 +226,7 @@ The dashboard does not prove that a download completed, an installer ran, or a p
 The application does not supply a chronological visitor journey or join grouped rows into a particular individual's session. Location activity narrows the report by geography and application, but it remains an aggregate view. Browser language, approximate geography and device category should be used as reporting dimensions rather than personal identification.
 
 # Storage, backups and further help
-Settings and application definitions are kept in databases\WebsiteAnalytics.sqlite3 beneath the project root when the executable is launched from the normal project layout. Report results are held in memory and discarded when the application closes. This design keeps historical analytics out of the persistent settings database; it also means that reopening the application requires another retrieval to display reports.
+Settings and application definitions are kept in databases\WebsiteAnalytics.sqlite3 beneath the project root when the executable is launched from the normal project layout. A standalone copy preserves an existing executable-adjacent database or reuses the settings location previously registered for your Windows account. A fresh account uses Local AppData\WebsiteAnalytics. The included browser runtime uses a separate versioned cache beneath Local AppData. Report results are held in memory and discarded when the application closes, so reopening requires another retrieval to display reports.
 
 The saved Google refresh token is encrypted for the current Windows user with Windows Data Protection API. Moving the database to a different Windows profile or computer may preserve ordinary settings while making the authorization unreadable. Reconnecting Google is the expected recovery in that situation. Treat the settings database and its backups as private because OAuth configuration and encrypted authorization material are present even though report results are not stored there.
 
@@ -247,7 +249,7 @@ Saved sort~The column and ascending or descending direction remembered separatel
 
 ENGINEERING=r'''
 # Scope, baseline and design intent
-Website Analytics 2.0 is a framework-dependent Windows desktop application written in C# with Windows Presentation Foundation. Its purpose is to retrieve Google Analytics 4 reports for locally configured application properties and present them in a compact dashboard. The implementation preserves v1.0 settings through a database-level import while providing a revised layout, HTML dialogs, configurable color palettes, saved grid sorting and location-specific activity.
+Website Analytics 2.0 is a Windows desktop application written in C# with Windows Presentation Foundation. Its Windows x64 distribution is self-contained and includes the .NET desktop runtime, SQLite native library, embedded HTML/help assets and a fixed WebView2 runtime. Its purpose is to retrieve Google Analytics 4 reports for locally configured application properties and present them in a compact dashboard. The implementation preserves v1.0 settings through a database-level import while providing a revised layout, HTML dialogs, configurable color palettes, saved grid sorting and location-specific activity.
 
 This guide describes the source as reviewed on November 30, 2026, including the second-click location-selection toggle. It is an implementation guide rather than a proposed architecture. Statements about behavior are tied to the current source files and observed application operation. Potential improvements are explicitly identified as maintenance considerations so that they are not confused with capabilities already present.
 
@@ -260,13 +262,13 @@ The accompanying User Guide explains the reporting controls without requiring C#
 ## Project and dependency baseline
 The project targets net9.0-windows with UseWPF enabled, nullable reference types and implicit usings. WebsiteAnalytics.csproj declares Microsoft.Data.Sqlite 9.0.8 and Microsoft.Web.WebView2 1.0.4370.26. Its Version remains 2.0.0 and its assembly name is WebsiteAnalytics. These are source declarations, not a guarantee that a future restored package set or runtime environment will remain identical without review.
 
-The solution and launcher use the Release output under bin\Release\net9.0-windows. The project is not configured as a self-contained published installation. The machine needs a compatible .NET Windows Desktop Runtime, and the local HTML dialogs need WebView2 Runtime. The reviewed development environment uses the .NET 9 SDK; the source does not depend on the Delphi compiler for a normal C# build.
+The solution's ordinary developer build uses bin\Release\net9.0-windows. Properties\PublishProfiles\Standalone.pubxml instead publishes a self-contained, single-file win-x64 executable under bin\Standalone\win-x64. It includes native libraries for extraction, embeds debug information and leaves trimming disabled for WPF compatibility. The reviewed development environment uses the .NET 9 SDK; the source does not depend on the Delphi compiler for a normal C# build.
 
 # Source organization and responsibilities
 ## Application layers
 App.xaml merges Views/Theme.xaml into the WPF resource dictionary. App.xaml.cs establishes global exception handling, creates the settings store, applies the saved appearance, creates GoogleAuthentication and shows MainWindow. MainWindow.xaml defines the dashboard layout, bindings and event wiring, while MainWindow.xaml.cs coordinates selectors, retrieval, rendering, sorting and location interaction.
 
-The service classes separate persistence, authentication, analytics requests and appearance. The model records carry report values without a separate database mapping layer for analytics. Views contains the custom chart and HTML dialog classes. The common HTML stylesheet and message script are copied to the executable's output directory, together with the local help files.
+The service classes separate persistence, authentication, analytics requests and appearance. The model records carry report values without a separate database mapping layer for analytics. Views contains the custom chart and HTML dialog classes. The common HTML stylesheet, message script and local help files are embedded in the application so the standalone executable needs no asset sidecars.
 
 !table File or area~Primary responsibility~Important maintenance boundary
 App.xaml and App.xaml.cs~Resource initialization, startup and top-level failure handling~Preserve startup ordering because window initialization reads global services.
@@ -294,7 +296,7 @@ App.OnStartup registers DispatcherUnhandledException before initializing the mai
 
 MainWindow.WindowLoaded populates the date-range names and enabled application choices, sets the local report controls to their initial tabs and filters, restores the supported column widths, and restores the upper and Activity sorts. It marks initialization complete before configuring the timer. If refresh_at_startup is enabled and startup authentication was not deliberately skipped, it awaits a normal refresh.
 
-FindRoot walks upward from AppContext.BaseDirectory until it finds WebsiteAnalytics.csproj. If no such ancestor exists, the executable's base directory is used. This supports the normal project checkout and a copied output folder, but it also means that relocating only part of a build can change where the settings database is discovered. Deployment instructions should therefore identify the intended root rather than assuming a machine-wide AppData location.
+FindRoot walks upward from AppContext.BaseDirectory until it finds WebsiteAnalytics.csproj. Outside a checkout, an existing database next to the executable is preserved; otherwise an existing SettingsRoot recorded under HKCU\Software\WebsiteAnalytics\Configuration is reused. The normal settings constructor records the active root there, while explicitly supplied test roots do not. A fresh account falls back to Local AppData\WebsiteAnalytics. The registry stores only the location, not credentials or analytics; the database remains authoritative for settings. The bundled browser cache is separate and contains no Google credentials.
 
 ## Special startup arguments
 The --no-startup-auth argument creates a dashboard without automatically authenticating or enabling timer-driven retrieval. It is useful for controlled UI inspection, but it does not inject sample data or replace a properly configured settings database. The --self-test argument enters Services/Validation.cs and uses an explicit application shutdown path instead of showing the normal dashboard.
@@ -470,7 +472,9 @@ Location request failed~The location label remains and an error message explains
 
 # HTML dialogs and local presentation security
 ## WebView2 host
-HtmlDialog is a WPF Window hosting WebView2. It creates a shared CoreWebView2Environment using the project's databases\WebView2 directory and requests an InPrivate controller. The dialog builds its document from encoded data, the common dialog.css and dialog.js files, and a per-document script nonce. It does not write the report HTML to a file.
+HtmlDialog is a WPF Window hosting WebView2. It awaits BundledBrowser.GetFolderAsync, then creates a shared CoreWebView2Environment using the included fixed runtime and the settings root's databases\WebView2 directory, with an InPrivate controller. The dialog builds its document from encoded data, embedded dialog.css and dialog.js resources, and a per-document script nonce. It does not write the report HTML to a file. Developer builds without the embedded CAB can still use an installed WebView2 runtime.
+
+BundledBrowser serializes first-use preparation with a named mutex, extracts the embedded Microsoft CAB with the Windows expand utility and marks the versioned cache ready only after the browser executable exists. On Windows 10 it grants the documented read/execute permissions to the two application-package SIDs on the runtime directory. The first HTML window displays a preparation label rather than requiring a runtime installer. Future fixed-runtime updates require a new application build; they are not downloaded during ordinary application use.
 
 The document's content security policy disallows default external resources, limits scripts to the nonce, allows the necessary inline styles and data images, and disables base and form navigation. Host objects, default script dialogs, developer tools, password autosave and general autofill are disabled. Frame navigation, extra navigation and new windows are blocked, and permission requests are denied by the host.
 
@@ -497,7 +501,7 @@ TrendChart is a custom FrameworkElement drawn with DrawingContext. It orders poi
 The chart is recalculated when its size changes and invalidated when new points arrive. It uses dynamic application resources for the palette colors and culture-aware formatting for displayed labels. The data preparation fills absent dates, so a blank day is represented consistently rather than compressing the horizontal sequence.
 
 ## Help assets
-HelpClick opens help\index.html from the executable's output when available and otherwise falls back to the project root. The page is normal HTML and includes the GTranslate floating widget, product-name translation protection and the local translation-selector.js helper. That helper provides bilingual labels and alphabetical ordering of the language list. Translation requires network access even though the English help file is local.
+HelpClick uses an available output or settings-root help file. If no file exists, it writes the embedded help resources to the settings root before opening the page. The page includes the GTranslate floating widget, product-name translation protection and the local translation-selector.js helper. That helper provides bilingual labels and alphabetical ordering of the language list. Translation requires network access even though the English help file is included in the executable.
 
 # Building and distributing the application
 ## Development build
@@ -508,9 +512,9 @@ The current build succeeded with no compiler errors. NuGet reported NU1900 becau
 If the project's own executable locks a rebuilt file, close that application instance and retry. Do not close an IDE, browser or unrelated editor as a build shortcut. Before replacing a running copy, check that no settings or property edits are waiting to be saved. The existing project instructions require approval for actions outside the authorized scope and a pre-change ZIP before implementation.
 
 ## Output and deployment boundaries
-The launcher points to bin\Release\net9.0-windows\WebsiteAnalytics.exe. Keep the full output folder because the build includes dependency assemblies, runtime configuration, HTML assets and help content. The current project does not produce an MSI installer or declare a single-file, self-contained publish configuration. A clean-machine deployment should therefore be validated separately rather than inferred from a successful developer-machine build.
+tools\publish-standalone.ps1 obtains the pinned Microsoft fixed runtime and publishes using Standalone.pubxml. The resulting bin\Standalone\win-x64\WebsiteAnalytics.exe is the portable deliverable and does not require separate .NET or WebView2 installation. The fixed browser is prepared automatically on first use, while .NET's bundled native components are extracted by the application host. The ordinary Release output remains a developer build and should not be confused with this distribution.
 
-For a copied output without the project file above it, FindRoot falls back to the output directory, creating a different local settings root. Plan deliberately whether the deployment is intended to reuse an existing database or start a new one. Do not copy a user's credential-bearing database into a public distribution, and do not assume that its DPAPI token will work for a different Windows user.
+tools\build-package.ps1 stages the portable executable, both guides and license material, then invokes Package Studio Pro's WIPBuild.exe. It writes a ready-to-open .wiproj under source distributions and an embedded-payload setup under export\PackageStudioPro-2.0-win-x64. The package installs per user, creates application and guide shortcuts, and has operating-system/architecture checks rather than .NET or WebView2 prerequisites. It does not include the live settings database or credentials. DPAPI authorization remains specific to the Windows user who created it.
 
 # Validation evidence and review limits
 ## Tests already exercised for the current feature set
@@ -544,7 +548,7 @@ Regenerate the Word documents, update their tables of contents in LibreOffice, a
 ## Future changes that need deliberate design
 Adding a report dimension requires checking GA4 metric compatibility, preserving pagination, mapping returned values and deciding whether the field belongs in a total or a detail view. Adding user-level journeys would be a different data design because the existing grouped report API responses contain no visitor identity to join. Expanding sorting to several primary keys would likewise require a richer preference format and a clear user interaction.
 
-Installation packaging, automated long-duration monitoring, structured diagnostic logs and a dedicated test project are possible future improvements, but they are not implemented by this documentation revision. Any such change should be evaluated against the owner's preference for simple code, preserved settings and explicit authorization before modifying the application.
+An MSI-specific deployment, automated long-duration monitoring, structured diagnostic logs and a dedicated test project are possible future improvements. The current installer is built with Package Studio Pro and embeds the standalone payload. Any further change should be evaluated against the owner's preference for simple code, preserved settings and explicit authorization before modifying the application.
 
 # Source reference index
 The source references below identify the implementation locations used to prepare this guide. They refer to the current project files and function names, rather than a hosted API description that might differ from the checked-out code. Use them as the starting point for a focused review when a user-visible behavior changes.
@@ -563,6 +567,7 @@ HTML presentation~Views/HtmlDialog.cs; Views/Html/dialog.css and dialog.js; View
 Settings and property forms~Views/SettingsWindow.cs and Views/PropertiesWindow.cs.
 Palette and chart~Services/Appearance.cs; Views/Theme.xaml; Views/TrendChart.cs.
 Build and launch~WebsiteAnalytics.csproj; WebsiteAnalytics.sln; tools/build.ps1; Launch Website Analytics.cmd.
+Standalone deployment~Services/BundledBrowser.cs; Properties/PublishProfiles/Standalone.pubxml; tools/publish-standalone.ps1; tools/build-package.ps1.
 Validation and help~Services/Validation.cs; docs/guides/Validation.md; help/index.html; help/assets/translation-selector.js.
 !endtable
 '''

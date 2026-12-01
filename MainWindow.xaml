@@ -267,7 +267,6 @@
                 <DataGridTextColumn Header="Active users" Binding="{Binding Users, StringFormat=N0}" Width="140" ElementStyle="{StaticResource GridNumber}" />
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock x:Name="EmptyText" Text="Your analytics will appear here after connecting Google and updating." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" MaxWidth="650" TextAlignment="Center" Margin="20" />
           </Grid>
           <TextBlock x:Name="ActivityCaption" Grid.Row="3" Margin="0,8,0,0" Text="Click an activity row to view its full details. Counts represent grouped GA4 activity." Style="{StaticResource MutedText}" FontSize="11" />
         </Grid>

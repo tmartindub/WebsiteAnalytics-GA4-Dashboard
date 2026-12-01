@@ -1,0 +1,19 @@
+﻿Package Studio Pro build report
+Product: Website Analytics 2.0
+Version: 2.0.0
+Publisher: Tommy Martin
+Install folder: {localappdata}\Programs\Website Analytics 2.0
+Files: 8
+Shortcuts: 3
+Registry entries: 0
+Environment variables: 0
+PATH entries: 0
+File associations: 0
+Prerequisites: 2
+Features: 2
+Runtime: C:\New Delphi Projects\Website Analytics v 2.0\export\PackageStudioPro-2.0-win-x64\WebsiteAnalytics2.0Setup.exe
+Console runtime: C:\New Delphi Projects\Website Analytics v 2.0\export\PackageStudioPro-2.0-win-x64\WipRuntime.exe
+Setup EXE: self-contained
+Setup payload policy: embedded only
+Embedded manifest: included inside setup EXE
+Payload: included inside setup EXE

@@ -1,0 +1,45 @@
+{
+  "last_changed": "2026-11-30",
+  "architecture": "win-x64",
+  "configuration": "Self-contained single EXE, native extraction, trimming disabled",
+  "webview2_fixed_version": "158.0.4370.45",
+  "standalone": {
+    "path": "bin\\Standalone\\win-x64\\WebsiteAnalytics.exe",
+    "bytes": 502760359,
+    "sha256": "b85f9583c12ebc3dfd3564f7093c44dbe4a671a3ca2d083767f6129d3766d710"
+  },
+  "installer": {
+    "path": "export\\PackageStudioPro-2.0-win-x64\\WebsiteAnalytics2.0Setup.exe",
+    "bytes": 509796010,
+    "sha256": "a311f71d9e2a3f755af34324304f16a9c7967c4906d7f69680f80a244bd1120e",
+    "payload_files": 8,
+    "shortcuts": 3,
+    "signing_enabled": false
+  },
+  "export_zip": {
+    "path": "export\\PackageStudioPro-2.0-win-x64\\Website Analytics 2.0 Export.zip",
+    "bytes": 1002524252
+  },
+  "checks": [
+    "Publish succeeded without compiler warnings or errors",
+    "Existing 22 offline regression checks passed",
+    "App host trace reports self-contained execution with DOTNET_ROOT and DOTNET_ROOT_X64 set to nonexistent paths and multilevel lookup disabled",
+    "Only the EXE was copied outside the project and started successfully",
+    "Isolated EXE Data status showed the existing project settings database, confirming configuration reuse",
+    "HTML Settings opened with the fixed WebView2 executable under the user runtime cache",
+    "Empty-grid overlay is absent",
+    "Embedded setup payload EXE SHA-256 matches standalone output",
+    "Four illustrated guides and license/readme/notices are embedded in setup",
+    "Installer has Windows/architecture checks only; no .NET or WebView2 prerequisite entries",
+    "Isolated installation, all payload-file verification, executable hash comparison and uninstallation passed",
+    "Export ZIP contains the matching standalone setup and no validation manifest"
+  ],
+  "review_limits": [
+    "Validated on the current Windows computer; no separate clean Windows VM was available.",
+    "Fixed WebView2 cache permissions for Windows 10 are implemented according to Microsoft documentation; this machine is Windows 11."
+  ],
+  "references": [
+    "https://learn.microsoft.com/dotnet/core/deploying/single-file",
+    "https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution"
+  ]
+}
