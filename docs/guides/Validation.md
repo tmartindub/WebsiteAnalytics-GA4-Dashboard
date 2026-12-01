@@ -2,6 +2,14 @@
 
 Last changed: November 30, 2026
 
+## User Guide redesign and Quick Start
+
+The User Guide was rewritten for everyday operation, with a welcome, guided first session, introductions to each reporting task and practical explanations of results. Programming, framework, storage, authorization internals and developer backup procedures were removed. Necessary setup field labels are retained with plain-language instructions. Application source and the existing Engineering Guide are unchanged.
+
+The revised User Guide has 17 pages and ten figures. The separate Quick Start Guide has seven pages, including its cover and contents, and two figures. It follows installation, Google access, sign-in, application setup, the first report and common controls. Initial Google setup instructions were checked against current official Google documentation. Both guides have editable contents fields, heading bookmarks, verified page references and companion PDFs exported with LibreOffice. Every rendered page was visually reviewed. Packaging now includes all three guides in both formats and a Quick Start shortcut.
+
+The refreshed Package Studio Pro setup passed isolated installation, verification of all ten payload files and uninstallation. Its six guide files match the final deliverables, the embedded executable retains its prior hash, and the complete export ZIP contains the matching setup. The package defines four shortcuts, including Quick Start. The pre-change full-project ZIP is `H:\Website Analytics v 2.0 Backups\WebsiteAnalytics_PreUserGuideRewrite_20261130_191437.zip`. Application regression tests were not rerun for this documentation-only revision; the existing executable is unchanged.
+
 ## Standalone executable and Package Studio Pro distribution
 
 The current distribution is a Windows x64 self-contained single EXE. The publish profile embeds .NET, native dependencies, local HTML, Help and the fixed WebView2 runtime, with trimming disabled for WPF. No separate .NET or WebView2 installation is required. The launch script now opens `bin\Standalone\win-x64\WebsiteAnalytics.exe`. The earlier framework-dependent build section below records a historical milestone.

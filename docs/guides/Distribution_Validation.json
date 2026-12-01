@@ -10,15 +10,15 @@
   },
   "installer": {
     "path": "export\\PackageStudioPro-2.0-win-x64\\WebsiteAnalytics2.0Setup.exe",
-    "bytes": 509796010,
-    "sha256": "a311f71d9e2a3f755af34324304f16a9c7967c4906d7f69680f80a244bd1120e",
-    "payload_files": 8,
-    "shortcuts": 3,
+    "bytes": 510341947,
+    "sha256": "882c5ddd1a670756875048da0309a9923b48ced4dca6ff63021a5275cd048835",
+    "payload_files": 10,
+    "shortcuts": 4,
     "signing_enabled": false
   },
   "export_zip": {
     "path": "export\\PackageStudioPro-2.0-win-x64\\Website Analytics 2.0 Export.zip",
-    "bytes": 1002524252
+    "bytes": 1003616154
   },
   "checks": [
     "Publish succeeded without compiler warnings or errors",
@@ -29,7 +29,7 @@
     "HTML Settings opened with the fixed WebView2 executable under the user runtime cache",
     "Empty-grid overlay is absent",
     "Embedded setup payload EXE SHA-256 matches standalone output",
-    "Four illustrated guides and license/readme/notices are embedded in setup",
+    "Six guide files and license/readme/notices are embedded in setup",
     "Installer has Windows/architecture checks only; no .NET or WebView2 prerequisite entries",
     "Isolated installation, all payload-file verification, executable hash comparison and uninstallation passed",
     "Export ZIP contains the matching standalone setup and no validation manifest"
@@ -41,5 +41,6 @@
   "references": [
     "https://learn.microsoft.com/dotnet/core/deploying/single-file",
     "https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution"
-  ]
+  ],
+  "documentation_revision": "User Guide redesigned for everyday operation and Quick Start added; executable unchanged. Refreshed setup verified against all ten staged files and the six final guide deliverables."
 }

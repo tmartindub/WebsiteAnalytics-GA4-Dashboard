@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Path (Join-Path $payload 'Documentation') -Force |
 Copy-Item -LiteralPath $executable -Destination (Join-Path $payload 'WebsiteAnalytics.exe') -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination (Join-Path $payload 'LICENSE.txt') -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'help\ThirdPartyNotices.txt') -Destination (Join-Path $payload 'Third-party notices.txt') -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\guides\Website_Analytics_2_0_User_Guide.docx'),(Join-Path $projectRoot 'docs\guides\Website_Analytics_2_0_Engineering_Guide.docx'),(Join-Path $projectRoot 'docs\pdf\Website_Analytics_2_0_User_Guide.pdf'),(Join-Path $projectRoot 'docs\pdf\Website_Analytics_2_0_Engineering_Guide.pdf') -Destination (Join-Path $payload 'Documentation') -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\guides\Website_Analytics_2_0_User_Guide.docx'),(Join-Path $projectRoot 'docs\guides\Website_Analytics_2_0_Engineering_Guide.docx'),(Join-Path $projectRoot 'docs\guides\Website_Analytics_2_0_Quick_Start_Guide.docx'),(Join-Path $projectRoot 'docs\pdf\Website_Analytics_2_0_User_Guide.pdf'),(Join-Path $projectRoot 'docs\pdf\Website_Analytics_2_0_Engineering_Guide.pdf'),(Join-Path $projectRoot 'docs\pdf\Website_Analytics_2_0_Quick_Start_Guide.pdf') -Destination (Join-Path $payload 'Documentation') -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\guides\Standalone_Distribution.txt') -Destination (Join-Path $payload 'Read me.txt') -Force
 $projectFile=Join-Path $projectRoot 'source distributions\WebsiteAnalytics-2.0-win-x64.wiproj'
 $package=[ordered]@{
@@ -21,10 +21,10 @@ $package=[ordered]@{
     licenseText=[System.IO.File]::ReadAllText((Join-Path $projectRoot 'LICENSE'))
     signingEnabled=$false;signToolPath='signtool.exe';signingCertificatePath='';timestampUrl='http://timestamp.digicert.com'
     files=@(Get-ChildItem -LiteralPath $payload -Recurse -File | Sort-Object FullName | ForEach-Object FullName)
-    shortcuts=@('StartMenu|Website Analytics 2.0|WebsiteAnalytics.exe','Desktop|Website Analytics 2.0|WebsiteAnalytics.exe','StartMenu|Website Analytics User Guide|Documentation\Website_Analytics_2_0_User_Guide.pdf')
+    shortcuts=@('StartMenu|Website Analytics 2.0|WebsiteAnalytics.exe','Desktop|Website Analytics 2.0|WebsiteAnalytics.exe','StartMenu|Website Analytics User Guide|Documentation\Website_Analytics_2_0_User_Guide.pdf','StartMenu|Website Analytics Quick Start|Documentation\Website_Analytics_2_0_Quick_Start_Guide.pdf')
     registry=@();environment=@();pathEntries=@();fileAssociations=@()
     prerequisites=@('Windows 10 or later|Windows10|https://www.microsoft.com/windows','64-bit Windows|Windows-x64|https://www.microsoft.com/windows')
-    features=@('Core|Required|Standalone application with included .NET and WebView2 runtimes','Documentation|Required|Illustrated User and Engineering Guides')
+    features=@('Core|Required|Standalone application with included .NET and WebView2 runtimes','Documentation|Required|Illustrated User, Quick Start and Engineering Guides')
 }
 $package | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $projectFile -Encoding UTF8
 $output=Join-Path $projectRoot 'export\PackageStudioPro-2.0-win-x64'

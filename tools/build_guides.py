@@ -6,6 +6,7 @@ Screenshots under docs/guides/screenshots are captured from the application.
 from pathlib import Path
 import json
 import re
+import argparse
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -13,6 +14,7 @@ from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parent.parent
@@ -20,232 +22,8 @@ OUT=ROOT/'docs'/'guides'
 SHOTS=OUT/'screenshots'
 DATE='November 30, 2026'
 
-USER=r'''
-# Using Website Analytics 2.0
-Website Analytics 2.0 brings the Google Analytics 4 reports for your configured applications and websites into one Windows dashboard. It helps you see which products attract attention, where activity originates, which pages people view, and which download or outbound links they click. The application reads reports from Google; it does not install tracking on your websites or reconstruct information that was never collected.
-
-This guide describes the C# and Windows Presentation Foundation version as reviewed on November 30, 2026. It includes the lighter grid highlights, remembered sorting for every report tab, and location-linked activity. Clicking an already highlighted location now clears that selection and returns the lower Activity grid to its normal, all-location view. The separate All locations button remains available for the same purpose.
-
-Read the next two chapters when starting the application for the first time. The reporting chapters explain what each number means and how the different controls affect the view. The troubleshooting chapter is organized around visible symptoms so that you can find a useful next step without needing to understand the implementation.
-
-## What the numbers represent
-The reports contain grouped analytics, rather than a list of identifiable people or a chronological record of individual visits. A location row combines activity for one configured application and one country, region and city. An Activity row combines an application, action and related page or link information. The same person can contribute to several rows, which means that adding row-level user counts does not reliably produce a distinct visitor total.
-
-Screenshots in this guide were taken from the running application using the Warm Parchment palette. The reporting examples use Carillon Bells and a seven-day period so that the different controls can be illustrated with readable data. Your current totals, palette, selected application and reporting dates may differ. Connection fields are deliberately excluded from the Settings illustration.
-
-!figure dashboard.png|The main dashboard places location information on the left, compact summary cards and a users chart on the right, and the report tabs below.
-
-# Starting and selecting a report
-## Opening the application
-For the standalone distribution, run WebsiteAnalytics.exe from the supplied portable output or use the application shortcut after running the Package Studio Pro setup. The standalone executable includes the .NET desktop runtime, SQLite library, dialog and help files, and a fixed Microsoft WebView2 runtime. You do not need to install .NET or WebView2 separately. Windows 10 or later on a 64-bit Windows system is required.
-
-The first HTML window automatically prepares its included browser components under Local AppData and displays a preparation message while it works. Later launches reuse those versioned files. The Package Studio Pro installer includes the application, both guides in Word and PDF formats, license information and shortcuts. Launch Website Analytics.cmd in the project folder starts the standalone executable.
-
-When startup retrieval is enabled, the application attempts to reuse its saved Google authorization and load the selected report automatically. A saved authorization can work without opening a browser, provided that the encrypted token is available under the same Windows profile. If the connection cannot be established, the dashboard displays a status message and keeps your saved application definitions.
-
-The first launch of a new v2 settings database can import the neighboring v1.0 database. Existing v2 settings take precedence once that database has been created. This prevents ordinary startup from replacing later v2 choices with the older configuration. The original v1.0 database is opened read-only during import and is not used as the destination for v2 changes.
-
-## Choosing the application and period
-The Application / website selector lists enabled application definitions, along with All applications. Choose a single product when you need to understand its audience in detail. Choose All applications when comparing overall activity across the configured properties. Each grid retains the originating application name so that identical page paths from different products remain distinguishable.
-
-The Reporting period selector offers Today, Last 7 days, Last 28 days, Last 90 days and This year. The multi-day rolling periods include today: Last 7 days covers today and the preceding six dates. This year begins on January 1. Historical reporting follows the property's timezone when Google supplies it, so properties in different timezones can have different local dates near midnight.
-
-Changing the application or reporting period requests a new set of reports and saves those selector choices. It also invalidates the previous report selection so that old results are not presented as if they belonged to the newly chosen scope. If a previous update is still finishing, the application cancels it and checks that its results are still relevant before displaying them.
-
-## Updating, waiting and cancelling
-Choose Update to request fresh data immediately. The button displays Getting data with a rotating icon while retrieval is in progress. The Cancel button becomes available during the main update and allows you to stop that request sequence. A cancelled or failed update can leave previously loaded results on screen, so read the status message and report timestamps before treating the view as newly refreshed.
-
-Auto-update uses the saved interval, shown beside its checkbox. The timer can refresh the rolling realtime window more frequently than the historical reports. Historical retrieval is limited to at least five minutes between automatic full updates, or longer when your chosen interval exceeds five minutes. Clicking Update explicitly requests a full retrieval rather than waiting for that schedule.
-
-# Reading the dashboard cards and chart
-## Understanding the summary cards
-The six cards summarize the selected application scope. The historical cards follow the Reporting period selector, while the realtime card always describes the last 30 minutes. Users today is a separate measure for the property's local date. It can differ from Users - selected period whenever the selected period covers more than today.
-
-!table Measure~Meaning in the application~How to interpret it
-Users today~Active users for today, taken from the daily trend~Use this to monitor today's recorded audience; it may be incomplete while Google processes data.
-Users - selected period~Active users returned for the selected historical range~Treat this as the period measure, rather than adding daily chart values.
-Sessions~Sessions returned for the selected historical range~One person may start more than one session.
-Page views~screenPageViews returned by GA4~Repeated page views can contribute more than once.
-Download clicks~Count of file_download events~A click does not prove that a transfer completed or software was installed.
-Active users - last 30 min~Active users from the realtime report~This is independent of the historical period selector.
-!endtable
-
-An em dash indicates that the application does not have a successful value for that measure. A zero indicates that a successful report returned no counted activity. These are different situations: replacing an unavailable value with zero would imply a result that Google did not provide. When some configured applications are unavailable, an all-applications total may therefore be shown as unavailable rather than silently omitting a property.
-
-When comparison is enabled, the historical cards compare their totals with the immediately preceding period of equal length. Today compares with yesterday. A positive percentage indicates an increase from the earlier period, while a negative percentage indicates a decrease. When the earlier total is zero, the application uses explanatory wording such as New vs prior instead of dividing by zero.
-
-## Reading the users chart
-The chart shows daily active users over the selected period. Shorter series use bars, while series containing more than 60 daily points use a line to keep the longer history readable. Hover over a point or bar to see its date and active-user count. Axis labels use whole numbers because a fraction of a user is not a meaningful displayed count.
-
-Daily users should not be added together to estimate unique users over a multi-day period. Someone who returns on several days can appear in several daily values but only once in a distinct-user calculation for the full reporting range. Similarly, All applications adds the counts returned for separate properties; it does not deduplicate a person who uses more than one product.
-
-!figure summary-cards.png|The summary area separates historical totals from the rolling realtime measure and shows the users-over-time chart beneath the cards.
-
-# Exploring locations and related activity
-## Reading and filtering the location grid
-The upper grid lists Application, Country, Region / state, City, Users and Sessions. Country, region and city have flexible widths so that location names receive more room than the smaller numeric fields. If a name still needs additional space, resize a column boundary or adjust the divider between the locations and the cards. The selected row's footer also supplies its complete location and engagement rate.
-
-The country filter offers All countries, United States and Outside USA. It changes the visible location rows rather than changing the overall summary cards. A row whose location was not supplied by Google is displayed as Not supplied. That wording describes unavailable geographic detail and should not be interpreted as a known physical place.
-
-## Showing activity for one location
-Click a location row once to highlight it. The application changes the lower section to the Activity tab and asks Google for the selected application's activity from that country, region and city. A loading message appears while the request is running. Once results arrive, the first row in the currently selected Activity sort is highlighted and brought into view.
-
-The label above the lower grid identifies both the application and the selected location. This label is the clearest indication that you are looking at a location-specific Activity view. Existing Activity filters and search text still apply, so a location can have recorded activity even when no rows match your current filter. Clear the search or choose All activity when you want to see every returned activity category for that location.
-
-!figure location-detail.png|Selecting Flint Hill loads that application's activity for the selected country, state and city. The label and All locations button identify the narrower scope.
-
-The location detail remains grouped event information. It does not reveal an individual visitor's identity, an exact address, or a complete sequence of actions by a particular person. Google can also restrict detailed reporting through thresholds, sampling or other limitations. Read any notice shown with the location results rather than assuming that a short list necessarily contains every recorded event.
-
-## Turning the location view off
-Click the highlighted upper location row again when you are finished. The highlight clears, the location label disappears, and the lower Activity grid returns to its full, all-location report. You can also choose All locations beside the label. Both actions cancel a pending location request so that a late response cannot reopen a location view that you have already cleared.
-
-Clicking a different location loads that new location instead. If a normal report update finishes while a location is selected, the application attempts to retain the matching application and geographic combination and reload its activity. If that location disappears from the visible location list, including after a country-filter change, the location context is cleared. Location selection itself is not saved as a preference for the next application session.
-
-# Understanding the Activity report
-## Interpreting the columns
-The Activity tab combines page views, download clicks, outbound clicks and other recorded events. Application identifies the configured product or website whose GA4 property returned the row. Action is a readable label derived from the event name. Page title describes the originating page, while Path / originating page provides its path within the site.
-
-File / link text and Destination are especially useful for investigating downloads. A file_download row uses its filename when one is available and otherwise falls back to the recorded link text. Destination shows the reported link URL. An outbound click uses its link text and URL. Page and other-event rows can legitimately leave those fields empty because those events do not necessarily describe a file or outbound destination.
-
-Users and Count measure different things. Users reflects the active-user metric for that grouped row, while Count reflects eventCount. Several clicks by the same person can increase Count without producing the same increase in Users. Long titles, filenames and URLs wrap within their cells, and the Destination column fills the remaining space at the right edge of the grid.
-
-## Filtering and searching activity
-The Activity filter offers All activity, Page views, Download clicks, Outbound clicks, Software files, Archives, Documents / other and Other events. The file categories are based on the extension of the recorded filename or fallback text. Installers such as EXE or MSI are classified as software, while ZIP and similar containers are classified as archives. A container may hold software or source code; the application does not inspect its contents.
-
-Search applies to the selected report and is not case-sensitive. In Activity it searches the assembled details, including application, website, action, page, path, file and destination. Search and the category filter work together. Neither control changes the summary-card totals, so it is normal for the visible subset to be smaller than the historical totals above it.
-
-## Opening full details and expanded tables
-Click an Activity row to open its HTML details window. The compact layout wraps long values and provides a Close button; Escape also closes the dialog. Row details provides another way to open the selected row. Opening a location-specific Activity view selects its first row automatically, but that selection alone does not open a popup.
-
-Choose Expand table when the dashboard is too narrow for a detailed comparison. The selected lower report opens as a larger HTML table with its own search box and clickable column headings. Search and sorting in that expanded window are local to the window. They do not replace the remembered sort preference of the dashboard grid.
-
-!figure activity-details.png|The Activity details window presents the recorded page, event, counts and related links in a wrapping HTML layout.
-
-# Sorting, search and layout preferences
-## Remembered sorting
-Every underlined column header can be clicked to sort. A small upward arrow indicates ascending order and a downward arrow indicates descending order. Clicking the same header again reverses the direction. Text columns use alphabetical ordering, while numeric columns sort by their numeric values rather than the formatted text displayed in the cell.
-
-The upper locations grid and each of the five lower report tabs have their own saved sort column and direction. A choice on Traffic sources therefore does not alter Devices or Languages, even though those tabs use a similar grid layout. The preference is saved when you click the header and is reapplied after data updates, after filtering and when the application reopens.
-
-!table Report~Default before a different sort is chosen
-Locations~Users descending, then Application ascending for ties.
-Activity~Count descending, then Application ascending for ties.
-Traffic sources~Sessions descending, then Application ascending for ties.
-Devices~Sessions descending, then Application ascending for ties.
-Languages~Sessions descending, then Application ascending for ties.
-Realtime~Minutes ago ascending, then Active users descending, then Application ascending for ties.
-!endtable
-
-Choosing another column normally starts that column in ascending order. Choosing the currently sorted column reverses its displayed direction, so clicking a default descending Users or Count column changes it to ascending. If a saved column is no longer available in a future build, the current implementation falls back to the corresponding default rather than attempting to sort by a missing field.
-
-## Adjusting the available space
-Drag column boundaries to resize individual fields. Drag the divider between the locations and the cards to rebalance the upper section. A second divider between the upper and lower reporting areas lets you allocate more height to the grid you are studying. The main window starts maximized and enforces a minimum size so that the reporting controls retain usable space.
-
-The application restores saved Activity column widths where supported, while keeping Destination flexible. The revised location layout intentionally uses its newer flexible geographic widths rather than reapplying the older narrow layout from v1. Location and Activity widths are recorded at closing, but not every drag operation or pane size is restored in the current version. Search text, tab choice and location selection should be treated as session controls rather than saved startup preferences.
-
-# Traffic sources, devices and languages
-## Traffic sources
-Traffic sources groups sessions by session source, medium and campaign. Source / medium identifies how the session was attributed, while Campaign shows the associated campaign value. Values such as direct, organic and referral come from Google's reporting. They can help you distinguish search traffic, known referring sites and traffic without an identifiable referring source.
-
-Use the Sessions column to compare traffic volume and Engagement to compare the engagement rate returned for each group. A high percentage based on one session has a different practical significance from the same percentage based on a large audience. Read the counts alongside the rate, and avoid interpreting a small sample as a stable pattern.
-
-!figure sources-detail.png|Traffic sources separates source and medium from campaign and keeps users, sessions and engagement visible.
-
-## Devices
-Devices combines device category and browser in one column and shows the operating system in the next. This view helps you decide which combinations deserve attention when reviewing site usability or planning compatibility checks. It describes the environment that produced the reported website activity; it is not a list of operating systems on which a downloaded application was installed.
-
-For example, a mobile browser can visit a Windows application's download page without installing the application. Compare device and browser groups with the relevant page or download information before drawing a product-support conclusion. The grid's search and remembered sort work independently of the other report tabs.
-
-!figure devices-detail.png|The Devices view combines device category and browser and separates the operating system for comparison.
-
-## Languages
-Languages reports the browser-language dimension supplied by GA4. It can help you understand the language environment of the audience and decide where translated instructions or website content might be useful. It does not identify a translation selected from a website widget, prove a person's nationality, or show that the desktop application itself has a language-selection feature.
-
-The Description column deliberately says Browser language to make that distinction visible. The current source does not convert this report into a log of website translation choices. Any such requirement would need a suitable event or custom dimension collected on the website before it could be reported reliably.
-
-!figure languages-detail.png|The Languages tab describes the browser language and explicitly labels the interpretation.
-
-# Working with Realtime
-Realtime shows activity within Google's rolling 30-minute reporting window. Its columns are Application, Country, City, Minutes ago and Active users. This is a separate report from the historical Activity tab, and it remains a rolling 30-minute view even when the Reporting period selector is set to a week, 90 days or the current year.
-
-Minutes ago is approximate and the default order places the more recent groups first. A person can contribute to more than one minute or geographic group, so adding the visible row-level user counts can overstate a distinct-user total. The realtime card is queried separately and should not be replaced by a manual sum of the detail grid.
-
-An empty Realtime grid can be a normal result when there has been no counted activity in the current window. Check the status message to distinguish an empty successful report from an unavailable report. Sorting, searching and expanding work in the same way as on the other lower tabs, and Realtime has its own saved sort preference.
-
-!figure realtime-detail.png|The Realtime report can legitimately contain no rows while the historical location and Activity reports still contain data.
-
-# Settings, appearance and Google connection
-## Dashboard preferences and color palettes
-Open Settings to change the default application, reporting period, update interval and appearance. The checkboxes control startup retrieval, previous-period comparison and automatic updates. The current interval is constrained to 30 through 3,600 seconds. The live dashboard's Auto-update checkbox also saves its enabled state when you change it.
-
-The palette selector offers Orange & Blue and thirteen Carillon Bells v9 palettes. The palette preview changes the appearance of the Settings dialog so that you can judge the colors before saving. Save and close applies the chosen palette to the dashboard and later dialogs. Cancel closes the dialog without saving an ordinary appearance preview.
-
-!figure settings-appearance.png|The appearance section contains the application and period defaults, palette selector, update interval and three behavior options. Connection fields are excluded from this illustration.
-
-The lighter row highlight follows the selected palette, rather than imposing one fixed highlight color on every theme. Some native Windows controls can still differ slightly from the surrounding HTML controls. If a palette is unfamiliar, compare text readability and selected-row visibility before choosing it for everyday use.
-
-## Connecting and disconnecting Google
-The Google connection section accepts an OAuth desktop client ID, an optional client secret when required by that client, and a local redirect port. The default redirect port is 53682. These values belong to the Google authorization setup; a GA4 property ID is entered in Properties instead. A measurement ID beginning with G- is not a substitute for a numeric GA4 property ID.
-
-Choose Connect Google when authorization is needed, complete the Google sign-in and consent in your browser, and return to the application. The default scope is read-only analytics access. Google sign-in has a timeout and can be cancelled from Settings. The browser callback uses the local computer and is checked against a generated state value before the application exchanges the returned code.
-
-Connect Google saves the form values before starting sign-in. Disconnect also takes effect immediately by removing the saved refresh token. Consequently, Cancel is not a general undo for a connection or disconnection action already taken. After a successful connection, use Save and close and then Update if reports have not yet loaded.
-
-# Managing application properties
-Open Properties to review the configured applications and their GA4 properties. Each row contains an enabled flag, application name, website address, numeric property ID, display color and order value. The enabled definitions populate the application selector and determine which properties are included when All applications is selected.
-
-To add a product, choose Add application and enter its name, complete HTTP or HTTPS website address and numeric GA4 property ID. Keep the enabled flag selected only when you want the product to appear in reporting. Use Order to control its position in the application list. The color is stored as an eight-digit ARGB value, and the color picker provides a convenient way to choose an opaque color.
-
-Enabled applications must use different GA4 property IDs. This prevents the same property's totals from being counted twice under different application names. A disabled definition may retain an incomplete property ID while it is being prepared, but its name and website address still need to be valid. Save properties validates the complete list and reports any problem before committing it.
-
-Removing a row requires a second confirmation click within the editor. The change becomes permanent only when the edited list is saved. Cancel closes the property editor without saving ordinary row edits. Property changes affect v2.0's local database and do not modify the original v1.0 database or change Google's tracking configuration on your websites.
-
-!figure properties.png|The Properties editor manages local application definitions. Its save action validates the complete list before updating the settings database.
-
-# Troubleshooting and careful interpretation
-## When data is missing or unexpected
-Start with the selected application and reporting period. A successful Today report may be empty even when a seven-day report contains activity. Google can still be processing historical data, and a realtime report describes a different window. Check the Reports and Live timestamps before comparing screenshots taken at different times.
-
-Next, clear search text and check the Activity category filter. If a location label is visible, click the highlighted location again or choose All locations to return to the broad Activity report. A filter can hide relevant rows without changing the cards, which is why card totals and a filtered table do not always appear to agree.
-
-Open Data status when the dashboard reports data notices or an unavailable section. The status window records the settings location, property timezones, report times and the notices collected during report retrieval. It can distinguish a missing authorization, rejected request, delayed section or Google reporting limitation from a simple lack of recorded events.
-
-!table Symptom~What to check~Useful next action
-Getting data continues~Several properties or retries may still be running~Read the status line, wait for completion, or use Cancel during the main update.
-Google connection needed~Authorization may be missing, expired or inaccessible under this Windows profile~Reconnect through Settings using the correct Google account.
-One application is absent~Its local definition may be disabled or invalid~Review Properties and verify the enabled flag and numeric property ID.
-No download details~The website may not have collected file_download or the relevant filename~Check the recorded event configuration; a page visit alone does not establish a download.
-An em dash appears~The requested measure is unavailable~Inspect Data status instead of treating the value as zero.
-No activity after selecting a city~The location request or current filters may return no rows~Read the location message and clear search or category filters.
-The HTML dialog cannot start~Preparation of the included browser may have failed~Close the dialog and retry; if it persists, check disk space and access to the user runtime cache.
-!endtable
-
-## What the application cannot establish
-The dashboard does not prove that a download completed, an installer ran, or a person used the downloaded desktop product. Its application identity comes from the configured property that recorded the event. A cross-product link can therefore originate on one application's site and point to another product; inspect Destination before treating the originating application as the download's target.
-
-The application does not supply a chronological visitor journey or join grouped rows into a particular individual's session. Location activity narrows the report by geography and application, but it remains an aggregate view. Browser language, approximate geography and device category should be used as reporting dimensions rather than personal identification.
-
-# Storage, backups and further help
-Settings and application definitions are kept in databases\WebsiteAnalytics.sqlite3 beneath the project root when the executable is launched from the normal project layout. A standalone copy preserves an existing executable-adjacent database or reuses the settings location previously registered for your Windows account. A fresh account uses Local AppData\WebsiteAnalytics. The included browser runtime uses a separate versioned cache beneath Local AppData. Report results are held in memory and discarded when the application closes, so reopening requires another retrieval to display reports.
-
-The saved Google refresh token is encrypted for the current Windows user with Windows Data Protection API. Moving the database to a different Windows profile or computer may preserve ordinary settings while making the authorization unreadable. Reconnecting Google is the expected recovery in that situation. Treat the settings database and its backups as private because OAuth configuration and encrypted authorization material are present even though report results are not stored there.
-
-Git and both configured GitHub repositories preserve the committed application source and documentation. The live settings database and WebView2 working files are excluded from those commits. A complete pre-change ZIP on the designated H: drive serves a different purpose because it can include local project data that Git excludes. Allow the USB drive time to wake before interpreting a slow backup as a failure.
-
-Use Help to open the local HTML help in your browser. The English help remains readable offline, while its GTranslate selector requires an internet connection. This User Guide and the companion Engineering Guide are supplied as editable Word documents with corresponding PDFs. Their tables of contents use document fields and should be updated after edits that change headings or pagination.
-
-## Reference terms
-!table Term~Meaning in this application
-GA4 property~The Google Analytics reporting property identified by a numeric property ID.
-Active users~The activeUsers metric returned by Google for the requested range and dimensions.
-Event count~The number of recorded events in a grouped report row.
-Engagement~The engagementRate metric returned for the relevant group.
-Source / medium~The session attribution dimensions used by the Traffic sources report.
-DPAPI~Windows encryption tied here to the current user profile for the saved refresh token.
-Location activity~An application-specific report filtered to a selected country, region and city.
-Saved sort~The column and ascending or descending direction remembered separately for each dashboard report.
-!endtable
-'''
+USER=(ROOT/'tools'/'guide-content'/'User_Guide.txt').read_text(encoding='utf-8')
+QUICK=(ROOT/'tools'/'guide-content'/'Quick_Start_Guide.txt').read_text(encoding='utf-8')
 
 ENGINEERING=r'''
 # Scope, baseline and design intent
@@ -613,17 +391,25 @@ def setup(kind,headings):
     footer.add_run(kind+', page ');field(footer,'PAGE','1')
     for r in footer.runs:r.font.size=Pt(10)
     doc.core_properties.title='Website Analytics 2.0 '+kind
-    doc.core_properties.subject='C# and WPF application documentation'
+    technical=kind=='Engineering Guide'
+    doc.core_properties.subject='C# and WPF application documentation' if technical else 'Using Website Analytics to understand your audience'
     doc.core_properties.author='Website Analytics project'
-    doc.core_properties.keywords='Website Analytics, GA4, C#, WPF, '+kind
+    doc.core_properties.keywords='Website Analytics, reports, '+kind
     p=doc.add_paragraph();p.paragraph_format.space_before=Pt(96)
     r=p.add_run('WEBSITE ANALYTICS 2.0');r.bold=True;r.font.size=Pt(13);r.font.color.rgb=RGBColor.from_string('123353')
     doc.add_paragraph(kind,'Title')
-    doc.add_paragraph('C# and Windows Presentation Foundation','Subtitle')
+    doc.add_paragraph('C# and Windows Presentation Foundation' if technical else ('Set up the program and read your first report' if kind=='Quick Start Guide' else 'Understand your audience and explore your reports'),'Subtitle')
     doc.add_paragraph('Last changed: '+DATE)
-    doc.add_paragraph('Current application behavior, configuration and operation' if kind=='User Guide' else 'Architecture, implementation, persistence and maintenance')
-    doc.add_paragraph('Includes remembered sorting for all report tabs, location-specific activity, lighter selection colors and the second-click location toggle.')
-    doc.add_paragraph('Prepared from the current project source and the running application. Screenshots are illustrative reporting snapshots, rather than fixed expected totals.')
+    if technical:
+        doc.add_paragraph('Architecture, implementation, persistence and maintenance')
+        doc.add_paragraph('Includes remembered sorting for all report tabs, location-specific activity, lighter selection colors and the second-click location toggle.')
+        doc.add_paragraph('Prepared from the current project source and the running application. Screenshots are illustrative reporting snapshots, rather than fixed expected totals.')
+    elif kind=='User Guide':
+        doc.add_paragraph('A practical guide to choosing reports, exploring visitor activity and making the dashboard work for you.')
+        doc.add_paragraph('Begin with Your first session, or use the contents page to find the task you need. For a shorter setup walkthrough, see the separate Quick Start Guide.')
+    else:
+        doc.add_paragraph('Follow the steps from your first setup to everyday use. If your connection and application list are already prepared, begin with Load your first report.')
+        doc.add_paragraph('Keep the full User Guide nearby for detailed explanations of reports, controls and common problems.')
     doc.add_page_break()
     p=doc.add_paragraph('Contents','Title')
     cachePath=OUT/'guide-pagination.json'
@@ -680,14 +466,33 @@ def figure(doc,spec,index):
 
 def build(kind,text):
     headings=[(len(m.group(1)),m.group(2)) for m in re.finditer(r'(?m)^(#{1,2}) (.+)$',text)]
-    doc=setup(kind,headings);text=re.sub(r'(?m)^(#{1,2} .+)$',r'\n\n\1\n\n',text);blocks=text.strip().split('\n\n');figures=0;headingIndex=0
+    doc=setup(kind,headings);text=re.sub(r'(?m)^(#{1,2} .+)$',r'\n\n\1\n\n',text);blocks=text.strip().split('\n\n');figures=0;headingIndex=0;step_numbering=None
     for block in blocks:
         block=block.strip()
         if not block:continue
-        if block.startswith('# '):p=doc.add_paragraph(block[2:],'Heading 1')
+        if block.startswith('# '):p=doc.add_paragraph(block[2:],'Heading 1');step_numbering=None
         elif block.startswith('## '):p=doc.add_paragraph(block[3:],'Heading 2')
         elif block.startswith('!figure '):figures+=1;figure(doc,block[8:],figures)
         elif block.startswith('!table '):table(doc,block[7:].splitlines())
+        elif block.startswith('!step '):
+            if step_numbering is None:
+                numbering=doc.part.numbering_part.element
+                abstract_id=max(int(n.get(qn('w:abstractNumId'))) for n in numbering.findall(qn('w:abstractNum')))+1
+                abstract=OxmlElement('w:abstractNum');abstract.set(qn('w:abstractNumId'),str(abstract_id))
+                level=OxmlElement('w:lvl');level.set(qn('w:ilvl'),'0')
+                for name,value in [('start','1'),('numFmt','decimal'),('lvlText','%1.'),('lvlJc','left')]:
+                    node=OxmlElement('w:'+name);node.set(qn('w:val'),value);level.append(node)
+                abstract.append(level);numbering.append(abstract)
+                step_numbering=numbering.add_num(abstract_id).numId
+            p=doc.add_paragraph(block[6:]);props=p._p.get_or_add_pPr().get_or_add_numPr()
+            props.get_or_add_ilvl().val=0;props.get_or_add_numId().val=step_numbering
+            p.paragraph_format.left_indent=Inches(.25);p.paragraph_format.first_line_indent=Inches(-.25)
+        elif block.startswith('!link '):
+            label,url=block[6:].split('|',1);p=doc.add_paragraph()
+            link=OxmlElement('w:hyperlink');link.set(qn('r:id'),doc.part.relate_to(url,RT.HYPERLINK,is_external=True))
+            run=OxmlElement('w:r');props=OxmlElement('w:rPr');color=OxmlElement('w:color');color.set(qn('w:val'),'123353');props.append(color)
+            underline=OxmlElement('w:u');underline.set(qn('w:val'),'single');props.append(underline);run.append(props)
+            value=OxmlElement('w:t');value.text=label;run.append(value);link.append(run);p._p.append(link)
         else:doc.add_paragraph(' '.join(block.splitlines()))
         if block.startswith('#'):
             headingIndex+=1
@@ -708,5 +513,8 @@ def crops():
     for name,(source,box) in specs.items():Image.open(SHOTS/source).crop(box).save(SHOTS/name)
 
 if __name__=='__main__':
-    OUT.mkdir(parents=True,exist_ok=True);crops()
-    build('User Guide',USER);build('Engineering Guide',ENGINEERING)
+    parser=argparse.ArgumentParser();parser.add_argument('--guide',choices=['all','user','engineering','quick'],default='all');args=parser.parse_args()
+    OUT.mkdir(parents=True,exist_ok=True)
+    if args.guide in ['all','user']:build('User Guide',USER)
+    if args.guide in ['all','engineering']:build('Engineering Guide',ENGINEERING)
+    if args.guide in ['all','quick']:build('Quick Start Guide',QUICK)

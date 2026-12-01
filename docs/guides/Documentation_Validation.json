@@ -4,17 +4,6 @@
   "rendered_with": "LibreOffice Writer PDF export; Poppler page review",
   "guides": [
     {
-      "guide": "User Guide",
-      "pages": 18,
-      "embedded_figures": 10,
-      "contents_entries": 34,
-      "editable_toc": true,
-      "contents_page_numbers_verified": true,
-      "all_pages_visually_reviewed": true,
-      "docx_sha256": "45e22cd8efb183f6fc2bd7c31d96cf79c51423034da09afea1d4eef18aa14b5b",
-      "pdf_sha256": "e89d9f2ea71e90e42f83a5384b64359db14938e96cf44ed56041afc532db6099"
-    },
-    {
       "guide": "Engineering Guide",
       "pages": 23,
       "embedded_figures": 4,
@@ -24,6 +13,28 @@
       "all_pages_visually_reviewed": true,
       "docx_sha256": "5ccd8424c93a8dd1833cbeb19688262761b8070738f7b7d6521550b7d0d3e5ea",
       "pdf_sha256": "821cfab2ee11b4877e43efe9e36d17757d6360d276279fd995455a3b705b1a24"
+    },
+    {
+      "guide": "User Guide",
+      "pages": 17,
+      "embedded_figures": 10,
+      "contents_entries": 34,
+      "editable_toc": true,
+      "contents_page_numbers_verified": true,
+      "all_pages_visually_reviewed": true,
+      "docx_sha256": "9f99a75244a6618a09880eb45b8238bc3fdd23e68dcc5b4ec3b29b8647d7bbe3",
+      "pdf_sha256": "0db0c61a1f80c2d440b4cd90bea2bd99fb664533a6b1d862be77d498608e83a5"
+    },
+    {
+      "guide": "Quick Start Guide",
+      "pages": 7,
+      "embedded_figures": 2,
+      "contents_entries": 9,
+      "editable_toc": true,
+      "contents_page_numbers_verified": true,
+      "all_pages_visually_reviewed": true,
+      "docx_sha256": "49f64bc25c22f035f571dbf91fa661fc2b7edb51f807253f4d5a4d3709fecf16",
+      "pdf_sha256": "725a1c60eee105faa26a0c131b504b18aef667be2ad3c7adc593126813c512a4"
     }
   ],
   "source_sha256": {
@@ -46,5 +57,6 @@
     "Views\\Theme.xaml": "839ea885eb792534c3e30422a910f8055c387b01c1fbd7eeac681640de4c128b",
     "Views\\TrendChart.cs": "3c76fcb0c53697f02004f24b1dc6ab5ba921798b3a09cd72dbf260b76d4f7747",
     "WebsiteAnalytics.csproj": "0041e9d6573e31210fb2401c560df33233fbcbf229193d82315a50bca1e9d3b2"
-  }
+  },
+  "editorial_revision": "User Guide rewritten for everyday operation; separate setup and first-use Quick Start added. Application code and Engineering Guide unchanged."
 }

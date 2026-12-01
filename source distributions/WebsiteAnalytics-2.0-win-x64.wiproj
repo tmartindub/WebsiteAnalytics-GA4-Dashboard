@@ -12,6 +12,8 @@
     "files":  [
                   "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\Documentation\\Website_Analytics_2_0_Engineering_Guide.docx",
                   "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\Documentation\\Website_Analytics_2_0_Engineering_Guide.pdf",
+                  "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\Documentation\\Website_Analytics_2_0_Quick_Start_Guide.docx",
+                  "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\Documentation\\Website_Analytics_2_0_Quick_Start_Guide.pdf",
                   "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\Documentation\\Website_Analytics_2_0_User_Guide.docx",
                   "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\Documentation\\Website_Analytics_2_0_User_Guide.pdf",
                   "C:\\New Delphi Projects\\Website Analytics v 2.0\\bin\\PackagePayload\\LICENSE.txt",
@@ -22,7 +24,8 @@
     "shortcuts":  [
                       "StartMenu|Website Analytics 2.0|WebsiteAnalytics.exe",
                       "Desktop|Website Analytics 2.0|WebsiteAnalytics.exe",
-                      "StartMenu|Website Analytics User Guide|Documentation\\Website_Analytics_2_0_User_Guide.pdf"
+                      "StartMenu|Website Analytics User Guide|Documentation\\Website_Analytics_2_0_User_Guide.pdf",
+                      "StartMenu|Website Analytics Quick Start|Documentation\\Website_Analytics_2_0_Quick_Start_Guide.pdf"
                   ],
     "registry":  [
 
@@ -42,6 +45,6 @@
                       ],
     "features":  [
                      "Core|Required|Standalone application with included .NET and WebView2 runtimes",
-                     "Documentation|Required|Illustrated User and Engineering Guides"
+                     "Documentation|Required|Illustrated User, Quick Start and Engineering Guides"
                  ]
 }

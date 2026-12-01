@@ -8,9 +8,11 @@ The first HTML window automatically prepares the included browser files under
 the current user's Local AppData. Later launches reuse those versioned files.
 
 The Package Studio Pro setup executable contains the standalone application,
-both illustrated guides in Word and PDF formats, this note, and the MIT license.
+the illustrated User, Quick Start and Engineering Guides in Word and PDF
+formats, this note, and the MIT license.
 The setup targets the current user's Local AppData Programs folder and creates
-application shortcuts and a User Guide shortcut. It does not download runtimes.
+application shortcuts, a User Guide shortcut and a Quick Start shortcut. It does
+not download runtimes.
 
 Windows 10 or later and a 64-bit Windows installation are required. An internet
 connection and authorized Google Analytics properties are needed to retrieve

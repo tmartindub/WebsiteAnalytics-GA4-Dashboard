@@ -6,7 +6,7 @@ Experimental C# / WPF desktop dashboard for Google Analytics 4. Uses the establi
 
 For distribution, run `bin/Standalone/win-x64/WebsiteAnalytics.exe`. This Windows x64 executable includes .NET, native SQLite, HTML/help assets and the fixed WebView2 runtime; users do not install these prerequisites separately. The first HTML window automatically prepares its included browser components in the user's Local AppData. Google authorization and internet access are still needed for analytics.
 
-`tools/publish-standalone.ps1` downloads Microsoft's fixed WebView2 runtime and publishes the single-file application. `tools/build-package.ps1` creates the complete Package Studio Pro setup under `export/PackageStudioPro-2.0-win-x64` and a ready-to-open authoring project under `source distributions`. The installer includes both illustrated guides, license notices and shortcuts. It contains no user settings or credentials.
+`tools/publish-standalone.ps1` downloads Microsoft's fixed WebView2 runtime and publishes the single-file application. `tools/build-package.ps1` creates the complete Package Studio Pro setup under `export/PackageStudioPro-2.0-win-x64` and a ready-to-open authoring project under `source distributions`. The installer includes the illustrated User Guide, Quick Start Guide and Engineering Guide in DOCX and PDF, license notices and shortcuts. It contains no user settings or credentials.
 
 `Launch Website Analytics.cmd` starts the standalone executable. `bin/Release/net9.0-windows/WebsiteAnalytics.exe` remains the developer-build entry point. An ordinary developer build can use the installed .NET and WebView2 runtimes; the standalone publish profile bundles them for users.
 

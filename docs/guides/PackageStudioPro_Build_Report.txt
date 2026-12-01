@@ -3,8 +3,8 @@ Product: Website Analytics 2.0
 Version: 2.0.0
 Publisher: Tommy Martin
 Install folder: {localappdata}\Programs\Website Analytics 2.0
-Files: 8
-Shortcuts: 3
+Files: 10
+Shortcuts: 4
 Registry entries: 0
 Environment variables: 0
 PATH entries: 0
