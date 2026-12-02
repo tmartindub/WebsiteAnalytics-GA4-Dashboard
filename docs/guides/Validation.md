@@ -1,6 +1,16 @@
 # Website Analytics 2.0 validation
 
-Last changed: December 1, 2026
+Last changed: December 2, 2026
+
+## Public website and Build 2 release
+
+On December 2, 2026, website-analytics.github.io was published from the website-analytics/website-analytics.github.io repository, main branch and root folder, with HTTPS enforced. The public v2.0-build2 release contains the validated 32-bit and 64-bit installers, both standalone executables and checksums. Portable download filenames now identify x86 or x64; their file content and hashes are unchanged. No application or guide rebuild was performed for publication.
+
+All 19 published page, image, script, stylesheet, guide, license, checksum and sitemap/robots files were retrieved anonymously and matched against the prepared files. Both page navigation paths and fragment targets resolve. All six guide downloads match the reviewed Build 2 documents. Each of the four executable links was checked anonymously for success, matching byte length, Windows executable header and GitHub server SHA256 digest. The release and website checksum copies match.
+
+Live browser review covered both pages, the FAQ and Engineering Guide disclosures, navigation and the floating bilingual language selector. A Hebrew native-name defect was corrected in the existing website selector and verified live. The third-party translation CDN rejects the Python checker with HTTP 403, while the actual live browser loads and opens its language menu correctly. No browser translation selection or application settings were changed. The successful Pages build and complete verification details are recorded in Publication_Validation.json.
+
+The v2.0-csharp-wpf branch was pushed to both the private and public source repositories and selected as their default branch, retaining the historical main branches. The required pre-change ZIP was verified on H: before changes. Its name is WebsiteAnalytics_PrePublication_20261202_142937.zip, with 11,046,642,973 bytes and 1,633 entries. No post-change ZIP was created.
 
 ## Build 2 guide and distribution refresh
 

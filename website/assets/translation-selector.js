@@ -27,7 +27,7 @@
         if (link.dataset.bilingualLabel) return;
 
         const english = englishName(link.dataset.gtLang);
-        const native = link.textContent.trim();
+        const native = ['he', 'iw'].includes(link.dataset.gtLang) ? 'עברית' : link.textContent.trim();
         const label = native && native.toLocaleLowerCase('en') !== english.toLocaleLowerCase('en')
           ? `${english} (${native})`
           : english;

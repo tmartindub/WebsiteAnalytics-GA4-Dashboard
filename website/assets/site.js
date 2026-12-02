@@ -23,7 +23,7 @@
   };
 
   const labels = document.createElement('script');
-  labels.src = new URL('translation-selector.js', document.currentScript.src).href;
+  labels.src = new URL('translation-selector.js?v=20261202', document.currentScript.src).href;
   document.head.append(labels);
 
   const widget = document.createElement('script');

@@ -2,6 +2,8 @@
 
 Experimental C# / WPF desktop dashboard for Google Analytics 4. Uses the established orange and blue palette and preserves the v1.0 settings and application/property definitions.
 
+The public website is [website-analytics.github.io](https://website-analytics.github.io/). The [Downloads page](https://website-analytics.github.io/downloads.html) provides both self-contained Windows editions and the illustrated guides. Build 2 executable downloads are hosted as [GitHub Release assets](https://github.com/website-analytics/website-analytics.github.io/releases/tag/v2.0-build2).
+
 ## Run
 
 For distribution, run `bin/Standalone/win-x86/WebsiteAnalytics.exe` for 32-bit Windows or `bin/Standalone/win-x64/WebsiteAnalytics.exe` for 64-bit Windows. Both executables include matching .NET, native SQLite, HTML/help assets and fixed WebView2 runtimes; users do not install these prerequisites separately. The first HTML window automatically prepares its included browser components in an architecture-specific Local AppData cache. Google authorization and internet access are still needed for analytics.

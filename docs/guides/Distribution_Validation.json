@@ -1,5 +1,5 @@
 {
-  "last_changed": "2026-12-01",
+  "last_changed": "2026-12-02",
   "version": "2.0",
   "build_number": 2,
   "file_version": "2.0.0.2",
@@ -413,6 +413,16 @@
     "date": "2026-12-01",
     "scope": "Increase six summary card labels and notes from 10 to 13, totals from 18 to 20, and enlarge the version/build badge. Layout remains in editable XAML. Build counter incremented to 2. Both local developer build and standalone editions refreshed.",
     "guide_baseline": "December 1, 2026, all three guides updated with live Build 2 screenshots.",
-    "github_push_or_publication": false
+    "github_push_or_publication": true
+  },
+  "publication": {
+    "date": "2026-12-02",
+    "website": "https://website-analytics.github.io/",
+    "release": "https://github.com/website-analytics/website-analytics.github.io/releases/tag/v2.0-build2",
+    "validation_record": "docs/guides/Publication_Validation.json",
+    "all_four_executable_links_verified": true,
+    "server_sha256_digests_match": true,
+    "application_or_guide_rebuild": false,
+    "private_and_public_source_branch": "v2.0-csharp-wpf"
   }
 }

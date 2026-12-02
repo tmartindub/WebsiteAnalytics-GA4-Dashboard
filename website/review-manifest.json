@@ -2,7 +2,7 @@
   "version": "2.0",
   "build": 2,
   "date": "2026-12-02",
-  "status": "Prepared for authorized GitHub Pages publication",
+  "status": "Published and verified over HTTPS on December 2, 2026",
   "checks": [
     "All six guide copies match the final documents",
     "Both installer export archives contain all six matching guide payloads",
@@ -82,7 +82,11 @@
     "No horizontal overflow at narrow viewport",
     "Navigation anchor and FAQ expand verified",
     "GTranslate English selector visible",
-    "Temporary viewport reset"
+    "Temporary viewport reset",
+    "Live homepage and Downloads page reviewed after publication",
+    "Home FAQ and Engineering Guide sections expand",
+    "Floating translation selector opens with sorted bilingual labels",
+    "Hebrew native label corrected in existing website selector and verified live"
   ],
   "documentation_revision": "All three guides retain their reviewed December 1 Build 2 editions. No guide or application binary changed during publication.",
   "application_revision": "Build 2: larger summary-card labels, notes and totals; enlarged version/build badge. Both standalone executables passed 30 existing checks and live UI review; package payload hashes verified.",
@@ -92,6 +96,14 @@
     "repository": "website-analytics/website-analytics.github.io",
     "tag": "v2.0-build2",
     "large_downloads": "GitHub Release assets; portable filenames distinguish architecture without changing file content",
-    "search_indexing_enabled": true
+    "search_indexing_enabled": true,
+    "website_commit": "f111ecc3483e9d6f11f1d405ed3eb9bde2e1ec44",
+    "github_pages_built": true,
+    "https_enforced": true,
+    "all_19_published_files_verified": true,
+    "all_four_release_downloads_verified": true,
+    "all_six_guide_copies_verified": true,
+    "live_language_menu_verified": true,
+    "validation_record": "docs/guides/Publication_Validation.json"
   }
 }
