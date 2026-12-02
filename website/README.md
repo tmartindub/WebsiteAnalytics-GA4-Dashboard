@@ -1,11 +1,9 @@
-# Website Analytics 2.0 local website review
+# Website Analytics 2.0 website
 
-Open index.html or downloads.html from this folder to review the pages. They use the established Carillon Bells v9 navy, blue, orange and white design, with responsive layouts and the shared GTranslate floating selector. The site is static and needs no build step.
+The production address is https://website-analytics.github.io/. The public website repository is website-analytics/website-analytics.github.io, with GitHub Pages serving its main branch from the repository root. The project copy in this folder is the source for future website updates.
 
-This folder is for local review only. Do not push, upload, deploy or publish it without an explicit new instruction from the owner. No Site registration, public deployment, Google Analytics tracking or assumed production domain has been added. Both pages have noindex metadata until publication is approved.
+Publish only index.html, downloads.html, assets, guides, downloads/License.txt, downloads/SHA256SUMS.txt, robots.txt, sitemap.xml and .nojekyll. Keep internal validation records, local executable copies, settings and credentials out of the published site tree. The executable downloads are GitHub Release assets under v2.0-build2, because they exceed the normal Git file limit. Their checksums match the validated Build 2 binaries; only the portable filenames carry architecture labels.
 
-The downloads folder holds the two Build 2 installers and two matching portable EXEs. These large distribution files are intentionally ignored by Git and must remain with this folder for functional local downloads. SHA256SUMS.txt records their hashes. Guides contains the reviewed DOCX and PDF editions; all three guides and the installer copies include the reviewed December 1 Build 2 screenshots.
+The website includes the reviewed Build 2 User, Quick Start and Engineering Guides in DOCX and PDF. GTranslate uses the established floating selector, protected product names and local translation-selector.js helper. English content remains readable without translation.
 
-The download buttons and all guide links are local. GTranslate requires internet access, and mail links open the user's email application. The pages remain readable in English if translation is unavailable.
-
-The Quick Start names the actual setup files and explains Continue, the installation options, the license checkbox, Install and Close from Package Studio Pro's current installer interface. Website copy and download sizes must be refreshed if the executable or packages change.
+For a future approved release, upload and verify its release assets before changing the website links, sizes, version labels or checksums. Publish the matching site files and verify both pages, navigation anchors, six guide links, license, checksums and all executable downloads over HTTPS. Do not include local settings databases or credential captures in a release.

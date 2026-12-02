@@ -1,8 +1,8 @@
 {
   "version": "2.0",
   "build": 2,
-  "date": "2026-12-01",
-  "status": "Local review only; nothing uploaded or published",
+  "date": "2026-12-02",
+  "status": "Prepared for authorized GitHub Pages publication",
   "checks": [
     "All six guide copies match the final documents",
     "Both installer export archives contain all six matching guide payloads",
@@ -15,52 +15,66 @@
     {
       "path": "downloads/win-x86/WebsiteAnalytics.exe",
       "bytes": 423487143,
-      "sha256": "1ea63b4cbf255789f5d20cd2bf981a9c21af44012756e799f84c17739f9eee52"
+      "sha256": "1ea63b4cbf255789f5d20cd2bf981a9c21af44012756e799f84c17739f9eee52",
+      "url": "https://github.com/website-analytics/website-analytics.github.io/releases/download/v2.0-build2/WebsiteAnalytics-win-x86.exe",
+      "release_asset": "WebsiteAnalytics-win-x86.exe"
     },
     {
       "path": "downloads/WebsiteAnalytics2.032-bitSetup.exe",
       "bytes": 432878905,
-      "sha256": "658bc0cbd4dd8272de9dc7da297a7ba2eb82d7618bdd86e0f89554c29c9ee5c2"
+      "sha256": "658bc0cbd4dd8272de9dc7da297a7ba2eb82d7618bdd86e0f89554c29c9ee5c2",
+      "url": "https://github.com/website-analytics/website-analytics.github.io/releases/download/v2.0-build2/WebsiteAnalytics2.032-bitSetup.exe",
+      "release_asset": "WebsiteAnalytics2.032-bitSetup.exe"
     },
     {
       "path": "downloads/win-x64/WebsiteAnalytics.exe",
       "bytes": 502768551,
-      "sha256": "938d5c341fcfd8eb9a852129a8d127b1cb6bb8df835e2e6e20c613c4455a42dd"
+      "sha256": "938d5c341fcfd8eb9a852129a8d127b1cb6bb8df835e2e6e20c613c4455a42dd",
+      "url": "https://github.com/website-analytics/website-analytics.github.io/releases/download/v2.0-build2/WebsiteAnalytics-win-x64.exe",
+      "release_asset": "WebsiteAnalytics-win-x64.exe"
     },
     {
       "path": "downloads/WebsiteAnalytics2.064-bitSetup.exe",
       "bytes": 510651665,
-      "sha256": "a76925cfb4685ccfcb5cdfab9a736be9f4db03780545cefafe768188a89b7e57"
+      "sha256": "a76925cfb4685ccfcb5cdfab9a736be9f4db03780545cefafe768188a89b7e57",
+      "url": "https://github.com/website-analytics/website-analytics.github.io/releases/download/v2.0-build2/WebsiteAnalytics2.064-bitSetup.exe",
+      "release_asset": "WebsiteAnalytics2.064-bitSetup.exe"
     },
     {
       "path": "guides/engineering-guide.docx",
       "bytes": 562542,
-      "sha256": "5938b878d68c5cb94f4cefe1c18f4c9409789f03a6bd9980da0b8fb0f8fc3d50"
+      "sha256": "5938b878d68c5cb94f4cefe1c18f4c9409789f03a6bd9980da0b8fb0f8fc3d50",
+      "url": "https://website-analytics.github.io/guides/engineering-guide.docx"
     },
     {
       "path": "guides/engineering-guide.pdf",
       "bytes": 679684,
-      "sha256": "943e50881b875c4448d578fbe5a9e1bde49ca5048972ce801f680b0863c05bd7"
+      "sha256": "943e50881b875c4448d578fbe5a9e1bde49ca5048972ce801f680b0863c05bd7",
+      "url": "https://website-analytics.github.io/guides/engineering-guide.pdf"
     },
     {
       "path": "guides/quick-start.docx",
       "bytes": 382158,
-      "sha256": "7151a05d7d984fb36e882a3d6fbe1a5917235f4fefaa07c7ee61435b5a7cc1c9"
+      "sha256": "7151a05d7d984fb36e882a3d6fbe1a5917235f4fefaa07c7ee61435b5a7cc1c9",
+      "url": "https://website-analytics.github.io/guides/quick-start.docx"
     },
     {
       "path": "guides/quick-start.pdf",
       "bytes": 703911,
-      "sha256": "c0e81095e591444d248db609b135f2f3f63689a08e815cebb029df27d08133f4"
+      "sha256": "c0e81095e591444d248db609b135f2f3f63689a08e815cebb029df27d08133f4",
+      "url": "https://website-analytics.github.io/guides/quick-start.pdf"
     },
     {
       "path": "guides/user-guide.docx",
       "bytes": 1236992,
-      "sha256": "a889f99d5683f2c561542b45fc7aeae4f807a084d63138acca60cc278fd14225"
+      "sha256": "a889f99d5683f2c561542b45fc7aeae4f807a084d63138acca60cc278fd14225",
+      "url": "https://website-analytics.github.io/guides/user-guide.docx"
     },
     {
       "path": "guides/user-guide.pdf",
       "bytes": 913097,
-      "sha256": "a226dd1999a188e7a87c53a14408aa1d2fb47e853677e68254fec078a7c1c8fa"
+      "sha256": "a226dd1999a188e7a87c53a14408aa1d2fb47e853677e68254fec078a7c1c8fa",
+      "url": "https://website-analytics.github.io/guides/user-guide.pdf"
     }
   ],
   "browser_review": [
@@ -70,6 +84,14 @@
     "GTranslate English selector visible",
     "Temporary viewport reset"
   ],
-  "documentation_revision": "Complete GA4 and OAuth setup tutorial; 24 pages, 52 contents entries, three application screenshots. Website layout and wording retained for owner review; only installer file-size labels refreshed.",
-  "application_revision": "Build 2: larger summary-card labels, notes and totals; enlarged version/build badge. Both standalone executables passed 30 existing checks and live UI review; package payload hashes verified."
+  "documentation_revision": "All three guides retain their reviewed December 1 Build 2 editions. No guide or application binary changed during publication.",
+  "application_revision": "Build 2: larger summary-card labels, notes and totals; enlarged version/build badge. Both standalone executables passed 30 existing checks and live UI review; package payload hashes verified.",
+  "site_url": "https://website-analytics.github.io/",
+  "release_url": "https://github.com/website-analytics/website-analytics.github.io/releases/tag/v2.0-build2",
+  "publication": {
+    "repository": "website-analytics/website-analytics.github.io",
+    "tag": "v2.0-build2",
+    "large_downloads": "GitHub Release assets; portable filenames distinguish architecture without changing file content",
+    "search_indexing_enabled": true
+  }
 }
