@@ -9,3 +9,5 @@ The website includes the reviewed Build 2 User, Quick Start and Engineering Guid
 Both public pages include one standard Google tag for measurement ID G-3EXLYTNN9G, associated with the owner's GA4 property 566864486. Keep that tag on both pages during future publication. Download-click collection uses GA4's Enhanced measurement settings; no duplicate custom download-event listener is added. The homepage privacy section describes website measurement.
 
 For a future approved release, upload and verify its release assets before changing the website links, sizes, version labels or checksums. Publish the matching site files and verify both pages, navigation anchors, six guide links, license, checksums and all executable downloads over HTTPS. Do not include local settings databases or credential captures in a release.
+
+The Downloads page includes a C# / WPF application source section at downloads.html#source. Its source ZIP is the explicitly named WebsiteAnalytics-2.0-Build2-CSharp-Source.zip release asset, produced from the application repository rather than the website repository. Keep both the ZIP and public C# branch links when publishing future website updates.
