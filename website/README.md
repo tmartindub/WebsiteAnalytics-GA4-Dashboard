@@ -6,4 +6,6 @@ Publish only index.html, downloads.html, assets, guides, downloads/License.txt, 
 
 The website includes the reviewed Build 2 User, Quick Start and Engineering Guides in DOCX and PDF. GTranslate uses the established floating selector, protected product names and local translation-selector.js helper. English content remains readable without translation.
 
+Both public pages include one standard Google tag for measurement ID G-3EXLYTNN9G, associated with the owner's GA4 property 566864486. Keep that tag on both pages during future publication. Download-click collection uses GA4's Enhanced measurement settings; no duplicate custom download-event listener is added. The homepage privacy section describes website measurement.
+
 For a future approved release, upload and verify its release assets before changing the website links, sizes, version labels or checksums. Publish the matching site files and verify both pages, navigation anchors, six guide links, license, checksums and all executable downloads over HTTPS. Do not include local settings databases or credential captures in a release.

@@ -2,7 +2,7 @@
   "date": "2026-12-02",
   "site_url": "https://website-analytics.github.io/",
   "repository": "website-analytics/website-analytics.github.io",
-  "website_commit": "f111ecc3483e9d6f11f1d405ed3eb9bde2e1ec44",
+  "website_commit": "292353652b9e501a6ecde1bf8274b3b5a4cd28df",
   "release_url": "https://github.com/website-analytics/website-analytics.github.io/releases/tag/v2.0-build2",
   "release_tag": "v2.0-build2",
   "release_assets": [
@@ -218,5 +218,44 @@
       "Scope": "Complete committed source, website and guides before Google verification; unchanged binary distributions remain in the prior full pre-publication ZIP."
     },
     "google_search_console_verify_button_submitted": false
+  },
+  "analytics_installation": {
+    "date": "2026-12-02",
+    "measurement_id": "G-3EXLYTNN9G",
+    "property_id_supplied_by_owner": "566864486",
+    "website_commit": "292353652b9e501a6ecde1bf8274b3b5a4cd28df",
+    "pages": [
+      {
+        "url": "https://website-analytics.github.io/",
+        "http_status": 200,
+        "loader_count": 1,
+        "config_count": 1,
+        "tag_assistant_detected_measurement_id": "G-3EXLYTNN9G",
+        "tag_assistant_page_view_sent": true
+      },
+      {
+        "url": "https://website-analytics.github.io/downloads.html",
+        "http_status": 200,
+        "loader_count": 1,
+        "config_count": 1,
+        "tag_assistant_detected_measurement_id": "G-3EXLYTNN9G",
+        "tag_assistant_page_view_sent": true
+      }
+    ],
+    "tag_loader_http_status": 200,
+    "downloads_user_engagement_event_observed": true,
+    "privacy_notice_updated": true,
+    "custom_download_event_listener_added": false,
+    "enhanced_measurement_settings_changed": false,
+    "pre_change_backup": {
+      "path": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreGA4Tracking_20261202_151353.zip",
+      "bytes": 10036927,
+      "entries": 122,
+      "sha256": "1e80a35491dce32149bf8ffe577c9de5fffa50e6549a1a1fdf1ab807794350e9",
+      "scope": "Complete committed project source, website and guides; unchanged binaries retained in the earlier full pre-publication ZIP."
+    },
+    "backup_initial_usb_timeout_recovered_on_retry": true,
+    "application_or_guide_rebuild": false,
+    "review_limits": "Tag Assistant, without account sign-in, confirmed the measurement ID and events sent from both pages. GA4 report processing and Google-side Enhanced measurement settings were not inspected or changed."
   }
 }
