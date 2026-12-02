@@ -2,7 +2,7 @@
 
 The production address is https://website-analytics.github.io/. The public website repository is website-analytics/website-analytics.github.io, with GitHub Pages serving its main branch from the repository root. The project copy in this folder is the source for future website updates.
 
-Publish only index.html, downloads.html, assets, guides, downloads/License.txt, downloads/SHA256SUMS.txt, robots.txt, sitemap.xml and .nojekyll. Keep internal validation records, local executable copies, settings and credentials out of the published site tree. The executable downloads are GitHub Release assets under v2.0-build2, because they exceed the normal Git file limit. Their checksums match the validated Build 2 binaries; only the portable filenames carry architecture labels.
+Publish only index.html, downloads.html, assets, guides, downloads/License.txt, downloads/SHA256SUMS.txt, robots.txt, sitemap.xml, googled7b46486c107c0d4.html and .nojekyll. Keep Google's verification file at the site root during future updates. Keep internal validation records, local executable copies, settings and credentials out of the published site tree. The executable downloads are GitHub Release assets under v2.0-build2, because they exceed the normal Git file limit. Their checksums match the validated Build 2 binaries; only the portable filenames carry architecture labels.
 
 The website includes the reviewed Build 2 User, Quick Start and Engineering Guides in DOCX and PDF. GTranslate uses the established floating selector, protected product names and local translation-selector.js helper. English content remains readable without translation.
 

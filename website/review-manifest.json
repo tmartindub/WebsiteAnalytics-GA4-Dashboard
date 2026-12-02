@@ -97,13 +97,14 @@
     "tag": "v2.0-build2",
     "large_downloads": "GitHub Release assets; portable filenames distinguish architecture without changing file content",
     "search_indexing_enabled": true,
-    "website_commit": "f111ecc3483e9d6f11f1d405ed3eb9bde2e1ec44",
+    "website_commit": "e7d2c239d34ff37fe3d4a47c9258311d6bade5ba",
     "github_pages_built": true,
     "https_enforced": true,
     "all_19_published_files_verified": true,
     "all_four_release_downloads_verified": true,
     "all_six_guide_copies_verified": true,
     "live_language_menu_verified": true,
-    "validation_record": "docs/guides/Publication_Validation.json"
+    "validation_record": "docs/guides/Publication_Validation.json",
+    "google_site_verification": "https://website-analytics.github.io/googled7b46486c107c0d4.html"
   }
 }

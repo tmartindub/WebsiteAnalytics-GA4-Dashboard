@@ -202,5 +202,21 @@
       "initial_publication_commit": "67e218a904a1557809c3166db3ac75381f9b6a1a"
     }
   ],
-  "application_and_guides_unchanged": true
+  "application_and_guides_unchanged": true,
+  "google_site_verification": {
+    "date": "2026-12-02",
+    "file": "googled7b46486c107c0d4.html",
+    "url": "https://website-analytics.github.io/googled7b46486c107c0d4.html",
+    "http_status": 200,
+    "exact_google_content_verified": true,
+    "sha256": "9d072d6a7daab8879a06754ffb85d9e6a8af7613ee67f04d171d65146850ecf3",
+    "website_commit": "e7d2c239d34ff37fe3d4a47c9258311d6bade5ba",
+    "pre_change_backup": {
+      "Path": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreGoogleVerification_20261202_145923.zip",
+      "Bytes": 10036319,
+      "Entries": 121,
+      "Scope": "Complete committed source, website and guides before Google verification; unchanged binary distributions remain in the prior full pre-publication ZIP."
+    },
+    "google_search_console_verify_button_submitted": false
+  }
 }
