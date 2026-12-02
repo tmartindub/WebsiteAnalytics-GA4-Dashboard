@@ -2,7 +2,7 @@
   "date": "2026-12-02",
   "site_url": "https://website-analytics.github.io/",
   "repository": "website-analytics/website-analytics.github.io",
-  "website_commit": "292353652b9e501a6ecde1bf8274b3b5a4cd28df",
+  "website_commit": "124ff918c6a50d2c88d0ed867fafd51ef6e1fd40",
   "release_url": "https://github.com/website-analytics/website-analytics.github.io/releases/tag/v2.0-build2",
   "release_tag": "v2.0-build2",
   "release_assets": [
@@ -257,5 +257,36 @@
     "backup_initial_usb_timeout_recovered_on_retry": true,
     "application_or_guide_rebuild": false,
     "review_limits": "Tag Assistant, without account sign-in, confirmed the measurement ID and events sent from both pages. GA4 report processing and Google-side Enhanced measurement settings were not inspected or changed."
+  },
+  "csharp_source_download": {
+    "date": "2026-12-02",
+    "url": "https://website-analytics.github.io/downloads.html#source",
+    "archive_url": "https://github.com/website-analytics/website-analytics.github.io/releases/download/v2.0-build2/WebsiteAnalytics-2.0-Build2-CSharp-Source.zip",
+    "repository_url": "https://github.com/tmartindub/WebsiteAnalytics-GA4-Dashboard/tree/v2.0-csharp-wpf",
+    "archive": {
+      "file": "source distributions\\WebsiteAnalytics-2.0-Build2-CSharp-Source.zip",
+      "bytes": 10045539,
+      "sha256": "e2caa88aedecf8293d9403f831a1bad1a0e536d76dd0aef481134535fccfca36",
+      "csharp_files": 14,
+      "delphi_project_files": 0,
+      "archive_crc_verified": true
+    },
+    "archive_download_status": 200,
+    "archive_download_sha256_matches": true,
+    "github_release_digest_matches": true,
+    "public_csharp_repository_accessible": true,
+    "all_local_page_links_and_anchors_resolve": true,
+    "source_nav_links_on_both_pages": true,
+    "one_ga4_loader_preserved_per_page": true,
+    "google_verification_file_preserved": true,
+    "website_commit": "124ff918c6a50d2c88d0ed867fafd51ef6e1fd40",
+    "application_source_snapshot": "8ab892d6a4525f41601010a71c85f0c619c3ed31",
+    "pre_change_backup": {
+      "path": "H:\\Website Analytics v 2.0 Backups\\WebsiteAnalytics_PreCSharpSourceDownload_20261202_152228.zip",
+      "bytes": 10038061,
+      "sha256": "30b7be3da25f962ed7537dbfb32819cdc5516f6b2939797895356cf7111eacf5",
+      "scope": "Complete committed project source, website and guides; unchanged binary distributions retained in the earlier full pre-publication backup."
+    },
+    "live_section_and_button_labels_visually_verified": true
   }
 }

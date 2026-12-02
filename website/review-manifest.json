@@ -75,6 +75,13 @@
       "bytes": 913097,
       "sha256": "a226dd1999a188e7a87c53a14408aa1d2fb47e853677e68254fec078a7c1c8fa",
       "url": "https://website-analytics.github.io/guides/user-guide.pdf"
+    },
+    {
+      "path": "downloads/WebsiteAnalytics-2.0-Build2-CSharp-Source.zip",
+      "bytes": 10045539,
+      "sha256": "e2caa88aedecf8293d9403f831a1bad1a0e536d76dd0aef481134535fccfca36",
+      "url": "https://github.com/website-analytics/website-analytics.github.io/releases/download/v2.0-build2/WebsiteAnalytics-2.0-Build2-CSharp-Source.zip",
+      "release_asset": "WebsiteAnalytics-2.0-Build2-CSharp-Source.zip"
     }
   ],
   "browser_review": [
@@ -97,7 +104,7 @@
     "tag": "v2.0-build2",
     "large_downloads": "GitHub Release assets; portable filenames distinguish architecture without changing file content",
     "search_indexing_enabled": true,
-    "website_commit": "292353652b9e501a6ecde1bf8274b3b5a4cd28df",
+    "website_commit": "124ff918c6a50d2c88d0ed867fafd51ef6e1fd40",
     "github_pages_built": true,
     "https_enforced": true,
     "all_19_published_files_verified": true,
@@ -107,6 +114,8 @@
     "validation_record": "docs/guides/Publication_Validation.json",
     "google_site_verification": "https://website-analytics.github.io/googled7b46486c107c0d4.html",
     "ga4_measurement_id": "G-3EXLYTNN9G",
-    "both_pages_verified_sending_page_views": true
+    "both_pages_verified_sending_page_views": true,
+    "csharp_source_section": "https://website-analytics.github.io/downloads.html#source",
+    "csharp_source_zip_verified": true
   }
 }
