@@ -1,0 +1,105 @@
+# Architecture and dependencies
+Website Analytics 2.1 is a C# and WPF desktop application targeting net10.0-windows. This guide describes the source structure, request flow, storage, localization and maintenance procedures.
+
+The application uses separate development and distribution build settings. The distribution build excludes validation code and predefined property settings; its package allowlist excludes databases, preference files, credentials and test outputs. The application uses the MIT License. Third-party dependencies retain their separate notices.
+
+The application uses Microsoft.Data.Sqlite 10.0.15 and Microsoft.Web.WebView2 1.0.4370.26. The fixed browser CABs are architecture-specific and pinned by the existing standalone build script. MainWindow.xaml and Views/Theme.xaml define the editable main form and visual defaults.
+
+# Solution and request flow
+!table Source area~Responsibility
+App.xaml.cs~Load embedded language packs, initialize translation preferences, initialize settings/authentication and open the dashboard.
+MainWindow.xaml and code-behind~Selectors, reports, retrieval gates, filters, chart presentation, sorting, language changes and saved column layouts.
+Models/AnalyticsModels.cs~Property, summary, trend, location, activity, insight and realtime records; stable event-to-label keys.
+Services/SettingsStore.cs~SQLite schema, property list, private configuration, root discovery and legacy import.
+Services/GoogleAuthentication.cs~OAuth desktop sign-in, PKCE, token refresh, cancellation and DPAPI protection.
+Services/GA4Client.cs~Read-only Analytics Data API requests, pagination, retry rules and section-level reporting results.
+Views/HtmlDialog.cs and HTML assets~Restricted local WebView2 forms, settings/property editors, expanded reports and row details.
+Services/HelpServer.cs~Loopback-only serving of embedded public Help and the current desktop language code.
+Translation component projects~Core catalog validation, WPF selector and explicitly keyed WebView2 localization.
+!endtable
+
+Normal startup initializes the translation manager before the dashboard. The private development build also exposes the existing validation CLI paths. The distribution configuration defines PUBLIC_DISTRIBUTION and excludes IntegrationValidation.cs, Validation.cs and SyntheticAnalyticsHandler.cs. The corresponding startup branches are preprocessor-guarded, so distribution executables omit those commands, fixture records and fixture credentials.
+
+MainWindow serializes report retrieval with refreshGate and cancellation tokens. Application or range changes invalidate the selection version so a stale retrieval cannot replace a newer selection. Update requests a refresh, Cancel cancels active report/location work, and a canceled update preserves the previous in-memory report set. UI buttons are restored after the request sequence.
+
+# Storage, migration and privacy boundaries
+## Root discovery and schema
+SettingsStore.FindRoot first looks for a surrounding WebsiteAnalytics.csproj for development, then a database beside a deployed executable, then a configured Software/WebsiteAnalytics2_1/Configuration registry location, then Local AppData/WebsiteAnalytics2_1. The display-language preference is also resolved from the discovered root. These rules are important when constructing isolated test directories: an executable underneath the project can discover the developer's actual root.
+
+The SQLite database is databases/WebsiteAnalytics.sqlite3. app_settings stores named values, their group, description and update time. website_properties stores stable property keys, display names, website addresses, numeric GA4 IDs, colors, enabled states and order. SaveProperties replaces the supplied list transactionally, preserving positive keys and assigning new ones for added rows.
+
+If no destination database exists, SettingsStore can import a neighboring legacy settings database. It opens the source read-only and uses SQLite BackupDatabase into a temporary import file before moving it into place. Existing destinations are not reimported. Existing configuration is reused rather than imported again. The application package does not include a settings database.
+
+The development build supports starter-property settings. The distribution configuration omits predefined properties, so a fresh store has no configured sites and blank Google setup. Properties are entered through the Properties editor. Existing local stores are reused under the normal root rules.
+
+## Important preference groups
+!table Keys or group~Meaning
+v2_selected_property_key and default_date_range_index~Stable application selection and selected period.
+auto_update_enabled and auto_update_seconds~Automatic refresh state and interval, clamped to 30 through 3600 seconds.
+refresh_at_startup, compare_previous_period, theme_name~Startup retrieval, comparisons and the saved palette.
+ga4_oauth_*~Private client configuration, scope, redirect port and DPAPI-protected refresh token.
+v2_sort_*~Report-specific sort member and direction. Shared Insights uses separate tab suffixes.
+v21_columns_*~Per-language native/HTML column identities, order and widths; includes the one-time migration marker.
+display-language.txt~Separate active interface language preference; excluded from application packages.
+!endtable
+
+Report results are retained in memory rather than persisted to SQLite. The refresh token is protected with DataProtectionScope.CurrentUser; other settings, including the client secret, are ordinary database configuration. Excluding the complete private database remains necessary. Do not print credentials in diagnostics or verification reports. Keep configuration backups private.
+
+# OAuth and Analytics request behavior
+GoogleAuthentication serializes token operations with tokenGate. A valid in-memory access token is reused with an expiry margin; otherwise it decrypts the stored refresh token and performs a refresh exchange. Missing or unreadable authorization prompts reconnection. An invalid_grant requires user authorization; transient failures must not be treated as proof that consent was revoked.
+
+Interactive connection uses a random verifier, S256 PKCE challenge and state value, then a local IPv4 callback for the desktop redirect. The callback validates method, route and state, and the sign-in operation is cancellable. Disconnect and Connect are explicit authorization actions rather than ordinary unsaved form fields. A masked secret field does not make its stored value safe to share. Protect the OAuth configuration and DPAPI token.
+
+GA4Client uses analyticsdata.googleapis.com v1beta runReport and runRealtimeReport endpoints with the analytics.readonly authorization scope. Historical requests include a date range and offset, request 10,000 rows at a time and paginate. Realtime requests omit historical-only date/offset fields and return a notice for detail beyond the 10,000-row display limit.
+
+An event filter uses an exact, case-sensitive eventName comparison. Location activity combines that filter with exact country, region and city filters. Not supplied locations account for empty and not-set values. The response parser uses invariant numeric parsing and records timezone, sampling, truncation or thresholding notices. One forced authorization retry follows an unauthorized response, and temporary throttling/server responses use the bounded retry rules in PostAsync.
+
+FetchAsync retrieves separate summary, previous-period, trend, location, page, download, outbound-link, other-event, source, device, browser-language and realtime sections. Separate download totals avoid incorrectly summing overlapping detail groups. Summary figures, distinct users and detail groups must retain their actual reporting semantics. Data status surfaces section failures rather than silently replacing unavailable totals with successful zeros.
+
+# Offline localization and stable business values
+## Catalogs and native UI
+Languages contains 35 interface language packs. Each pack has 213 entries: strings and formatting templates. The source catalog SHA-256 is computed over length-prefixed, ordinally sorted entries. TranslationManager validates catalog identity, checksums, keys, templates and locale metadata before exposing the language list. Unknown saved languages safely resolve through culture fallback to English.
+
+The codes are ar, bg, bn, cs, de, el, en, es, fa, fi, fil, fr, he, hi, hr, hu, id, it, ja, ko, pl, ps, pt-BR, ro, ru, sk, sr, sv, th, tr, uk, ur, vi, zh-Hans and zh-Hant. Canonical Chinese script codes are retained in the app. Native names are initially capitalized where the script has case. The desktop UI uses embedded offline packs; it does not call an online translation provider for report labels.
+
+LanguageChanged updates bound labels and summaries without replacing loaded report collections, row selections or editor values. Technical data remains invariant. The users chart remains left-to-right even when an RTL language mirrors the surrounding dashboard. Arabic labels use one extra font-size step; native data/input baselines remain 13 DIP and HTML data/input baselines remain 14 pixels.
+
+## Activity labels and HTML
+ActivityRow.ActionKey maps fifteen standard identifiers: page_view, file_download, click, session_start, first_visit, user_engagement, scroll, form_start, form_submit, video_start, video_progress, video_complete, view_search_results, first_open and screen_view. Unknown identifiers use Activity.Other. Native XAML triggers bind those keys, while expanded reports and details use the same ActionKey. The original EventName and business fields are not rewritten.
+
+WebViewLocalizer updates only explicitly keyed local DOM text or attributes through the owning UI thread. Its bootstrap uses textContent and skips protected/editable/script/style nodes; it does not replace the whole document or overwrite input values. HtmlDialog retains nonce-authorized scripts, local-document navigation restrictions and disabled host objects. Language changes preserve focus, caret and unsaved forms. Those restrictions must remain when adding new strings or controls.
+
+# Persistent table layouts
+Native layouts are identified by language, grid name and the Insights report-tab suffix. Each column stores its stable SortMemberPath identity, DisplayIndex, width value and width unit. The original XAML widths remain the fallback. Save occurs before a language change, when switching shared Insight identities and on normal close. Existing Activity widths migrate once to the current language through the migration marker; malformed preferences fall back safely.
+
+Visitor locations, Activity, Traffic sources, Devices, Languages and Realtime each retain independent layouts. Report sorting remains report-specific through v2_sort_* keys rather than being moved into per-language layouts. Preserve frozen-column behavior in native grids. Do not use localized headers or current display positions as persistent column IDs.
+
+HTML reports and Properties use the existing dialog.js tableLayouts object. It moves existing cells, preserving values and handlers, uses stable column IDs, and persists order and widths under per-language/title keys. Resize grips are outside the text nodes replaced by localization. Reordered sorting uses the heading's current cell index. New property rows follow the active order, and wide tables remain inside horizontal scrollers.
+
+# Help language synchronization and English reset
+HelpClick lazily creates HelpServer and opens its loopback URL with the desktop language in the lang query parameter. The listener binds only IPv4 loopback on an operating-system-assigned port. It serves a fixed allowlist of embedded public resources and language.json. It checks Host and method, applies bounded header reads, disables response caching and never serves arbitrary filesystem paths, settings or report data.
+
+help/assets/translation-selector.js keeps bilingual, sorted menu labels. Its Help synchronization distinguishes the desktop baseline lang from a manual helpLang override. Initial selection goes through the widget's own option-click handler so code, flag and current menu state agree with translation. English reloads the original manual directly. A later desktop state change removes the manual override and retains the URL section anchor.
+
+The widget target preference is cleared only for that Help origin to prevent a stale translation from being restored over English. Provider aliases map fil to tl, he to iw, pt-BR to pt and the two Chinese scripts to zh-CN and zh-TW. Browser-language detection is disabled. Native interface translation remains offline; Help's free online widget receives only the bundled manual. Changes to the widget should be tested for both visible translated text and selected-menu state, not merely a translation CSS class.
+
+# Build and package workflow
+Use the installed .NET 10 SDK and the project solution. The standalone build script creates the development executable for x64 or x86 with matching native components and fixed browser CAB. The BuildNumber property in WebsiteAnalytics.csproj sets the executable build number. Keep application metadata consistent when rebuilding.
+
+tools/build-package.ps1 creates a portable ZIP for the selected architecture. Its distribution build excludes validation classes and predefined properties. It stages only the executable, current guides, MIT license, third-party notices and package readme. Keep development and distribution build outputs separate.
+
+The portable ZIP uses an explicit member allowlist. Do not package a complete working directory or export tree, because these can contain configuration, validation data and development outputs. Verification applies to a specific ZIP and its exact hash.
+
+## Privacy verification
+The audit checks ZIP members, current document names, version/license hashes and absence of databases, OAuth files, key files, preferences, test outputs, developer repositories and unexpected members. It also reads the .NET single-file manifest, decompresses the bundled application and dependency entries, and scans the embedded payload for actual private credential/property values and complete private-key material without printing those values.
+
+Known validation-fixture markers and test-assembly/type names are checked separately. This catches compiled fixtures that a filename-only ZIP audit would miss. DOCX containers, PDF text and embedded media are reviewed as well as binary payloads. Guide documents contain instructions and product labels rather than reports or test screenshots. The private database is used read-only as a comparison source and is excluded from the payload.
+
+Verification is bounded by its checks and archive hash. Repeat it whenever the executable, documents or file list changes, and retain the result together with a member/hash manifest.
+
+# Validation and maintenance
+The development build retains --self-test, --localization-test, --column-layout-test and --live-validation. Their implementations are in Validation.cs and IntegrationValidation.cs. Use isolated settings for synthetic checks. Real-account output belongs under private-validation and must not enter an application package. Distribution builds omit these command paths and fixture classes.
+
+For a new UI change, test the actual rendered labels, stable rows, focus, unsaved inputs, RTL direction and minimum-size bounds. Validate selectors and table identities, not only catalog completeness. For Help, inspect the visible button code, flag, menu selection and English availability. For documentation, rebuild native DOCX files, refresh the table-of-contents result, export matching PDFs and inspect every final page.
+
+Source references for this guide are the project files and named classes above, WebsiteAnalytics.csproj, Standalone.pubxml, MainWindow.LanguageChanging/LanguageChanged, SaveColumnLayout/RestoreColumnLayout, ReportWindow.TableMarkup, WebViewLocalizer.RefreshAsync, HelpServer.ServeAsync and the existing validation evidence. Guides are regenerated by tools/build_guides.py from tools/guide-content text. Update the guides when application behavior changes.

@@ -1,27 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>WebsiteAnalytics</AssemblyName>
     <RootNamespace>WebsiteAnalytics</RootNamespace>
     <ApplicationIcon>images and icons\WebsiteAnalytics.ico</ApplicationIcon>
-    <Version>2.0.0</Version>
-    <BuildNumber>2</BuildNumber>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.$(BuildNumber)</FileVersion>
-    <InformationalVersion>2.0 Build $(BuildNumber)</InformationalVersion>
+    <Version>2.1.0</Version>
+    <BuildNumber>11</BuildNumber>
+    <PublicDistribution>true</PublicDistribution>
+    <DefineConstants Condition="'$(PublicDistribution)' == 'true'">$(DefineConstants);PUBLIC_DISTRIBUTION</DefineConstants>
+    <AssemblyVersion>2.1.0.0</AssemblyVersion>
+    <FileVersion>2.1.0.$(BuildNumber)</FileVersion>
+    <InformationalVersion>2.1 Build $(BuildNumber)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Description>Website Analytics 2.0 — GA4 desktop dashboard. Experimental software.</Description>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tools\**;samples\**;source distributions\**</DefaultItemExcludes>
+    <Description>Website Analytics 2.1 - GA4 desktop dashboard with 35 interface languages.</Description>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tools\**;source\**;samples\**;source distributions\**</DefaultItemExcludes>
     <BundledWebViewCabinet>tools\vendor\WebView2Runtime.cab</BundledWebViewCabinet>
     <BundledWebViewCabinet Condition="'$(RuntimeIdentifier)' == 'win-x86' Or '$(PlatformTarget)' == 'x86'">tools\vendor\WebView2Runtime.x86.cab</BundledWebViewCabinet>
   </PropertyGroup>
+  <ItemGroup Condition="'$(PublicDistribution)' == 'true'">
+    <Compile Remove="Services\IntegrationValidation.cs;Services\Validation.cs;Services\SyntheticAnalyticsHandler.cs" />
+  </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="source\CSharpTranslationComponent.Wpf\CSharpTranslationComponent.Wpf.csproj" />
+    <ProjectReference Include="source\CSharpTranslationComponent.WebView2\CSharpTranslationComponent.WebView2.csproj" />
+    <EmbeddedResource Include="Languages\*.json" />
     <AssemblyMetadata Include="BuildNumber" Value="$(BuildNumber)" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.8" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <EmbeddedResource Include="help\**\*" />
     <EmbeddedResource Include="Views\Html\**\*" />
     <EmbeddedResource Include="$(BundledWebViewCabinet)" LogicalName="WebsiteAnalytics.WebView2Runtime.cab" Condition="Exists('$(BundledWebViewCabinet)')" />

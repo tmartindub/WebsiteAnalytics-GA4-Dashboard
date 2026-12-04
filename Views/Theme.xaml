@@ -1,4 +1,6 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:core="clr-namespace:CSharpTranslationComponent.Core;assembly=CSharpTranslationComponent.Core" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <core:TranslationManager x:Key="Translations" ApplicationId="WebsiteAnalytics" SourceLanguage="en" FirstRunUsesSystemLanguage="False" />
   <SolidColorBrush x:Key="Blue" Color="#1974DF" />
   <SolidColorBrush x:Key="Orange" Color="#E88824" />
   <SolidColorBrush x:Key="Navy" Color="#123353" />
@@ -12,63 +14,337 @@
   <SolidColorBrush x:Key="Selection" Color="#EAF3FD" />
   <SolidColorBrush x:Key="Header" Color="#123353" />
   <SolidColorBrush x:Key="PrimaryText" Color="White" />
-  <Style TargetType="Window"><Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Canvas}"/></Style>
-  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
-  <Style x:Key="MutedText" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/></Style>
-  <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Navy}"/><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="16"/></Style>
-  <Style x:Key="KpiValue" TargetType="TextBlock"><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Navy}"/><Setter Property="Margin" Value="0,1,0,0"/></Style>
-  <Style TargetType="Button">
-    <Setter Property="Foreground" Value="{DynamicResource Blue}"/><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
-    <Setter Property="Padding" Value="14,8"/><Setter Property="Margin" Value="4,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="36"/>
-    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.78"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.75"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource Orange}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  <Style TargetType="Window">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="Background" Value="{DynamicResource Canvas}" />
   </Style>
-  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/><Setter Property="Background" Value="{DynamicResource Blue}"/><Setter Property="BorderBrush" Value="{DynamicResource Blue}"/></Style>
-  <Style TargetType="ComboBox"><Setter Property="MinHeight" Value="34"/><Setter Property="Padding" Value="8,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
-  <Style TargetType="TextBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="MinHeight" Value="34"/><Setter Property="Padding" Value="8,5"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="SelectionBrush" Value="{DynamicResource Blue}"/></Style>
-  <Style TargetType="PasswordBox"><Setter Property="MinHeight" Value="34"/><Setter Property="Padding" Value="8,5"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
-  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Margin" Value="6,4"/></Style>
+  <Style TargetType="TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="MutedText" TargetType="TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    <Setter Property="FontSize" Value="12" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="13" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="SectionTitle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Navy}" />
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="18" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style x:Key="KpiValue" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Navy}" />
+    <Setter Property="Margin" Value="0,1,0,0" />
+  </Style>
+  <Style TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Blue}" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.78" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.75" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource Orange}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="14" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+    <Setter Property="Background" Value="{DynamicResource Blue}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Blue}" />
+  </Style>
+  <DataTemplate x:Key="SingleLineChoice">
+    <TextBlock Text="{Binding}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+  </DataTemplate>
+  <Style TargetType="ComboBox">
+    <Style.Resources>
+      <Style TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+      </Style>
+    </Style.Resources>
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style TargetType="TextBox">
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Blue}" />
+  </Style>
+  <Style TargetType="PasswordBox">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+  </Style>
+  <Style TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Margin" Value="6,4" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="14" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
   <Style TargetType="DataGrid">
-    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-    <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="CanUserAddRows" Value="False"/><Setter Property="CanUserDeleteRows" Value="False"/>
-    <Setter Property="CanUserReorderColumns" Value="True"/><Setter Property="CanUserResizeRows" Value="False"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
-    <Setter Property="CanUserSortColumns" Value="True"/>
-    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="{DynamicResource Surface}"/>
-    <Setter Property="RowBackground" Value="{DynamicResource Surface}"/><Setter Property="AlternatingRowBackground" Value="{DynamicResource Alternate}"/><Setter Property="HeadersVisibility" Value="Column"/>
-    <Setter Property="RowHeaderWidth" Value="0"/><Setter Property="MinRowHeight" Value="26"/><Setter Property="ColumnHeaderHeight" Value="32"/>
-    <Setter Property="SelectionMode" Value="Single"/><Setter Property="SelectionUnit" Value="FullRow"/><Setter Property="EnableRowVirtualization" Value="True"/>
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="AutoGenerateColumns" Value="False" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="CanUserAddRows" Value="False" />
+    <Setter Property="CanUserDeleteRows" Value="False" />
+    <Setter Property="CanUserReorderColumns" Value="True" />
+    <Setter Property="CanUserResizeRows" Value="False" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="CanUserSortColumns" Value="True" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource Surface}" />
+    <Setter Property="RowBackground" Value="{DynamicResource Surface}" />
+    <Setter Property="AlternatingRowBackground" Value="{DynamicResource Alternate}" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="RowHeaderWidth" Value="0" />
+    <Setter Property="MinRowHeight" Value="26" />
+    <Setter Property="SelectionMode" Value="Single" />
+    <Setter Property="SelectionUnit" Value="FullRow" />
+    <Setter Property="EnableRowVirtualization" Value="True" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
   </Style>
   <Style TargetType="DataGridColumnHeader">
-    <Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="9,6"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,1,1"/>
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Background" Value="{DynamicResource Soft}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="9,6" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="0,0,1,1" />
     <Style.Triggers>
       <Trigger Property="CanUserSort" Value="True">
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="ToolTip" Value="Click to sort ascending; click again to sort descending."/>
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ToolTip" Value="{Binding [Report.SortHint], Source={StaticResource Translations}}" />
         <Setter Property="ContentTemplate">
           <Setter.Value>
             <DataTemplate>
               <DockPanel>
-                <TextBlock x:Name="SortArrow" DockPanel.Dock="Right" Margin="3,0,0,0" FontSize="9" VerticalAlignment="Center" Visibility="Collapsed"/>
-                <TextBlock Text="{Binding}" TextDecorations="Underline" TextWrapping="NoWrap"/>
+                <TextBlock x:Name="SortArrow" DockPanel.Dock="Right" Margin="3,0,0,0" FontSize="9" VerticalAlignment="Center" Visibility="Collapsed" />
+                <TextBlock Text="{Binding}" TextDecorations="Underline" TextWrapping="Wrap" />
               </DockPanel>
               <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding SortDirection, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" Value="Ascending">
-                  <Setter TargetName="SortArrow" Property="Text" Value="▲"/><Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="SortArrow" Property="Text" Value="▲" />
+                  <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding SortDirection, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" Value="Descending">
-                  <Setter TargetName="SortArrow" Property="Text" Value="▼"/><Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                  <Setter TargetName="SortArrow" Property="Text" Value="▼" />
+                  <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
                 </DataTrigger>
               </DataTemplate.Triggers>
             </DataTemplate>
           </Setter.Value>
         </Setter>
-        <Setter Property="Padding" Value="6,6"/>
+        <Setter Property="Padding" Value="6,6" />
+      </Trigger>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="14" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="DataGridCell">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="9,6" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Selection}" />
+        <Setter Property="Foreground" Value="{DynamicResource Navy}" />
       </Trigger>
     </Style.Triggers>
   </Style>
-  <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="9,6"/><Setter Property="VerticalContentAlignment" Value="Center"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Selection}"/><Setter Property="Foreground" Value="{DynamicResource Navy}"/></Trigger></Style.Triggers></Style>
-  <Style x:Key="GridText" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="8,4"/></Style>
-  <Style x:Key="GridNumber" TargetType="TextBlock" BasedOn="{StaticResource GridText}"><Setter Property="TextAlignment" Value="Right"/></Style>
-  <Style TargetType="TabItem"><Setter Property="Padding" Value="14,7"/><Setter Property="Margin" Value="0,0,4,0"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="GridText" TargetType="TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="8,4" />
+    <Setter Property="FlowDirection" Value="LeftToRight" />
+    <Setter Property="TextAlignment" Value="Left" />
+  </Style>
+  <Style x:Key="GridNumber" TargetType="TextBlock" BasedOn="{StaticResource GridText}">
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <Style TargetType="TabItem">
+    <Setter Property="Padding" Value="14,7" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="14" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="ActivityActionCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <TextBlock>
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource GridText}">
+                  <Setter Property="Text" Value="{Binding [Activity.Other], Source={StaticResource Translations}}" />
+                  <Setter Property="ToolTip" Value="{Binding EventName}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.PageView">
+                      <Setter Property="Text" Value="{Binding [Activity.PageView], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.Download">
+                      <Setter Property="Text" Value="{Binding [Activity.Download], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.Outbound">
+                      <Setter Property="Text" Value="{Binding [Activity.Outbound], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.SessionStart">
+                      <Setter Property="Text" Value="{Binding [Activity.SessionStart], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.FirstVisit">
+                      <Setter Property="Text" Value="{Binding [Activity.FirstVisit], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.Engagement">
+                      <Setter Property="Text" Value="{Binding [Activity.Engagement], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.Scroll">
+                      <Setter Property="Text" Value="{Binding [Activity.Scroll], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.FormStart">
+                      <Setter Property="Text" Value="{Binding [Activity.FormStart], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.FormSubmit">
+                      <Setter Property="Text" Value="{Binding [Activity.FormSubmit], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.VideoStart">
+                      <Setter Property="Text" Value="{Binding [Activity.VideoStart], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.VideoProgress">
+                      <Setter Property="Text" Value="{Binding [Activity.VideoProgress], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.VideoComplete">
+                      <Setter Property="Text" Value="{Binding [Activity.VideoComplete], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.SearchResults">
+                      <Setter Property="Text" Value="{Binding [Activity.SearchResults], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.FirstOpen">
+                      <Setter Property="Text" Value="{Binding [Activity.FirstOpen], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActionKey}" Value="Activity.ScreenView">
+                      <Setter Property="Text" Value="{Binding [Activity.ScreenView], Source={StaticResource Translations}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+                      <Setter Property="FontSize" Value="14" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="LabelSize12_Normal" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+    <Setter Property="FontSize" Value="12.0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="13.0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="LabelSize13_Normal" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+    <Setter Property="FontSize" Value="13.0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="14.0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="LabelSize10_Muted" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+    <Setter Property="FontSize" Value="10.0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="11.0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="LabelSize11_Muted" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+    <Setter Property="FontSize" Value="11.0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="12.0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="LabelSize13_Muted" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="FontSize" Value="13.0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="14.0" />
+        <Setter Property="LineHeight" Value="18.0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="LabelSize14_Section" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+    <Setter Property="FontSize" Value="14.0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+        <Setter Property="FontSize" Value="15.0" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
 </ResourceDictionary>

@@ -6,6 +6,8 @@ using System.Windows.Controls;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using WebsiteAnalytics.Services;
+using CSharpTranslationComponent.WebView2;
+using System.Windows.Data;
 
 namespace WebsiteAnalytics.Views;
 
@@ -15,21 +17,28 @@ public class HtmlDialog : Window
     private readonly string body;
     private readonly string script;
     private readonly bool fitContent;
+    private readonly string titleKey;
+    internal WebView2 Browser => browser;
+    internal WebViewLocalizer? Localizer { get; private set; }
+    internal TaskCompletionSource<bool> DocumentReady { get; }=new();
     private static Task<CoreWebView2Environment>? environment;
     private bool closed;
     private readonly TextBlock preparationLabel=new() { Text="Preparing included display components…",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(24),VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center };
-    protected virtual string Footer => "<button data-action='close'>Close</button>";
+    protected virtual string Footer => "<button data-action='close' data-l10n='Action.Close'>Close</button>";
     public static string Encode(string? value) => WebUtility.HtmlEncode(value??"");
 
     public HtmlDialog(string title,string body,string script="",double width=720,double height=440,bool fitContent=true)
     {
-        Title=title+" — Website Analytics"; this.body=body; this.script=script; this.fitContent=fitContent;
+        titleKey=title;
+        SetBinding(TitleProperty,new Binding("["+title+"]") { Source=App.Translations,StringFormat="{0} — Website Analytics 2.1" });
+        preparationLabel.SetBinding(TextBlock.TextProperty,new Binding("[Html.Preparing]") { Source=App.Translations });
+        this.body=body; this.script=script; this.fitContent=fitContent;
         Width=Math.Min(width,SystemParameters.WorkArea.Width-40); Height=Math.Min(height,SystemParameters.WorkArea.Height-40);
         MinWidth=400; MinHeight=180; MaxHeight=SystemParameters.WorkArea.Height-24;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var layout=new Grid();browser.Visibility=Visibility.Hidden;layout.Children.Add(browser);layout.Children.Add(preparationLabel);Content=layout;
         Loaded+=Initialize;
-        Closed+=(_,_)=>{ closed=true; browser.Dispose(); };
+        Closed+=(_,_)=>{ closed=true; Localizer?.Dispose(); browser.Dispose(); DocumentReady.TrySetCanceled(); };
         PreviewKeyDown+=(_,args)=>{ if(args.Key==System.Windows.Input.Key.Escape){Close();args.Handled=true;} };
     }
     private async void Initialize(object sender,RoutedEventArgs args)
@@ -56,6 +65,17 @@ public class HtmlDialog : Window
             core.FrameNavigationStarting+=(_,eventArgs)=>eventArgs.Cancel=true;
             core.NewWindowRequested+=(_,eventArgs)=>eventArgs.Handled=true;
             core.PermissionRequested+=(_,eventArgs)=>eventArgs.State=CoreWebView2PermissionState.Deny;
+            Localizer=new WebViewLocalizer(browser,App.Translations,App.HtmlTextKeys);
+            core.NavigationCompleted+=async (_,navigation)=>
+            {
+                try
+                {
+                    if(!navigation.IsSuccess) throw new InvalidOperationException("Local document navigation failed.");
+                    if(Localizer is not null) await Localizer.RefreshAsync();
+                    DocumentReady.TrySetResult(true);
+                }
+                catch(Exception error) { DocumentReady.TrySetException(error); }
+            };
             core.WebMessageReceived+=async (_,eventArgs)=>
             {
                 if(closed || eventArgs.Source!="about:blank") return;
@@ -63,6 +83,17 @@ public class HtmlDialog : Window
                 {
                     using var message=JsonDocument.Parse(eventArgs.WebMessageAsJson);
                     var action=message.RootElement.GetProperty("action").GetString()??"";
+                    if(action=="column-layout")
+                    {
+                        var values=message.RootElement.GetProperty("values");
+                        var language=values.GetProperty("language").GetString();
+                        if(App.Translations.AvailableLanguages.Any(candidate=>candidate.Code==language))
+                        {
+                            var layout=values.GetProperty("layout").GetRawText();
+                            if(layout.Length<=16384) App.Settings.Write($"v21_columns_{language}_html_{titleKey}",layout);
+                        }
+                        return;
+                    }
                     if(action=="close") {Close();return;}
                     if(action=="resize")
                     {
@@ -83,6 +114,7 @@ public class HtmlDialog : Window
         }
         catch(Exception error)
         {
+            DocumentReady.TrySetException(error);
             // Keep even a browser initialization failure readable without a cascading dialog.
             Content=new TextBlock { Text="The HTML window could not start: "+error.Message+"\nClose this window and retry.",TextWrapping=TextWrapping.Wrap,Margin=new Thickness(24) };
         }
@@ -98,7 +130,18 @@ public class HtmlDialog : Window
         using var scriptReader=new StreamReader(typeof(App).Assembly.GetManifestResourceStream("WebsiteAnalytics.Views.Html.dialog.js")!);
         var css=cssReader.ReadToEnd();
         var common=scriptReader.ReadToEnd();
-        return $"<!doctype html><html><head><meta charset='utf-8'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; img-src data:; base-uri 'none'; form-action 'none'\"><style>:root{{--canvas:{palette.Canvas};--ink:{palette.Ink};--surface:{palette.Surface};--soft:{palette.CardSurface};--accent:{palette.Accent};--accent-ink:{palette.AccentInk};}}{css}</style></head><body class='{(fitContent?"fit":"fixed")}'><header><h1>{Encode(Title.Replace(" — Website Analytics",""))}</h1><button class='icon-close' aria-label='Close window' data-action='close'>&#x2715;</button></header><main>{body}<p id='error' role='alert' hidden></p></main><footer>{Footer}</footer><script nonce='{nonce}'>{common}\n{script}</script></body></html>";
+        var layouts=new Dictionary<string,JsonElement>();
+        foreach(var language in App.Translations.AvailableLanguages)
+        {
+            try
+            {
+                using var saved=JsonDocument.Parse(App.Settings.Read($"v21_columns_{language.Code}_html_{titleKey}","[]"));
+                if(saved.RootElement.ValueKind==JsonValueKind.Array) layouts[language.Code]=saved.RootElement.Clone();
+            }
+            catch(JsonException) { }
+        }
+        var layoutScript="window.tableLayouts.initialize("+JsonSerializer.Serialize(layouts)+");";
+        return $"<!doctype html><html><head><meta charset='utf-8'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; img-src data:; base-uri 'none'; form-action 'none'\"><style>:root{{--canvas:{palette.Canvas};--ink:{palette.Ink};--surface:{palette.Surface};--soft:{palette.CardSurface};--accent:{palette.Accent};--accent-ink:{palette.AccentInk};}}{css} input:not([type=checkbox]):not([type=color]),td[data-value],dd{{direction:ltr;unicode-bidi:plaintext;}}</style></head><body class='{(fitContent?"fit":"fixed")}'><header><h1 data-l10n='{Encode(titleKey)}'>{Encode(App.Translations[titleKey])}</h1><button class='icon-close' aria-label='Close window' data-l10n-aria-label='Html.CloseWindow' data-action='close'>&#x2715;</button></header><main>{body}<p id='error' role='alert' hidden></p></main><footer>{Footer}</footer><script nonce='{nonce}'>{WebViewLocalizer.BootstrapScript}\n{common}\n{script}\n{layoutScript}</script></body></html>";
     }
     public static void Notify(Window? owner,string title,string text)
     { new HtmlDialog(title,"<p class='message'>"+Encode(text).Replace("\n","<br>")+"</p>") { Owner=owner }.ShowDialog(); }

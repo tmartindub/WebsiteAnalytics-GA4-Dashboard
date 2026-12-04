@@ -1,5 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Window x:Class="WebsiteAnalytics.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:WebsiteAnalytics.Views" Title="Website Analytics 2.0" Style="{StaticResource {x:Type Window}}" Width="1500" Height="960" MinWidth="1150" MinHeight="824" WindowState="Maximized" Loaded="WindowLoaded" Closing="WindowClosing">
+<?xml version='1.0' encoding='utf-8'?>
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:loc="clr-namespace:CSharpTranslationComponent.Wpf;assembly=CSharpTranslationComponent.Wpf" xmlns:views="clr-namespace:WebsiteAnalytics.Views" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="WebsiteAnalytics.MainWindow" Title="{Binding [App.Title], Source={StaticResource Translations}}" Width="1500" Height="960" MinWidth="1150" MinHeight="824" WindowState="Maximized" Loaded="WindowLoaded" Closing="WindowClosing" Language="{Binding ActiveLanguage, Source={StaticResource Translations}, ConverterCulture=en-US}">
+  <Window.Style>
+    <Style TargetType="Window" BasedOn="{StaticResource {x:Type Window}}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsRightToLeft, Source={StaticResource Translations}}" Value="True">
+          <Setter Property="FlowDirection" Value="RightToLeft" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Style>
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="58" />
@@ -17,46 +26,100 @@
           <TextBlock Text="WA" FontWeight="Bold" Foreground="White" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="Website Analytics" FontSize="24" FontWeight="SemiBold" Foreground="White" />
-          <TextBlock Text="Your applications. Your audience. Clearer insights." FontSize="12" Foreground="#BCD0E4" />
+          <TextBlock Text="Website Analytics" FontSize="24" FontWeight="SemiBold" Foreground="White" FlowDirection="LeftToRight">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                <Setter Property="TextAlignment" Value="Left" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsRightToLeft, Source={StaticResource Translations}}" Value="True">
+                    <Setter Property="TextAlignment" Value="Right" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock Text="{Binding [App.Tagline], Source={StaticResource Translations}}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="#BCD0E4" Style="{StaticResource LabelSize12_Normal}" />
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
           <Border Background="#214969" CornerRadius="12" Padding="12,3" MinWidth="132" Height="44" Margin="0,0,18,0">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="VERSION 2.0" FontSize="13" FontWeight="Bold" Foreground="#B7D9FF" HorizontalAlignment="Center" />
-              <TextBlock x:Name="BuildLabel" Text="BUILD 2" FontSize="13" FontWeight="SemiBold" Foreground="#B7D9FF" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding [App.Version], Source={StaticResource Translations}}" FontWeight="Bold" Foreground="#B7D9FF" HorizontalAlignment="Center" FlowDirection="LeftToRight" Style="{StaticResource LabelSize13_Normal}" />
+              <TextBlock x:Name="BuildLabel" Text="BUILD" FontWeight="SemiBold" Foreground="#B7D9FF" HorizontalAlignment="Center" FlowDirection="LeftToRight" Style="{StaticResource LabelSize13_Normal}" />
             </StackPanel>
           </Border>
-          <Button Content="Properties" Click="PropertiesClick" />
-          <Button Content="Settings" Click="SettingsClick" />
-          <Button Content="Help" Click="HelpClick" />
+          <Button Content="{Binding [Action.Properties], Source={StaticResource Translations}}" Click="PropertiesClick" />
+          <Button Content="{Binding [Action.Settings], Source={StaticResource Translations}}" Click="SettingsClick" />
+          <Button Content="{Binding [Action.Help], Source={StaticResource Translations}}" Click="HelpClick" />
         </StackPanel>
       </Grid>
     </Border>
     <Grid Grid.Row="1" Margin="16,8">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
-        <RowDefinition Height="0.95*" MinHeight="348" />
+        <RowDefinition Height="0.95*">
+          <RowDefinition.Style>
+            <Style TargetType="RowDefinition">
+              <Setter Property="MinHeight" Value="348" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+                  <Setter Property="MinHeight" Value="365" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </RowDefinition.Style>
+        </RowDefinition>
         <RowDefinition Height="8" />
         <RowDefinition Height="1.05*" MinHeight="260" />
       </Grid.RowDefinitions>
-      <Grid Margin="0,0,0,12">
+      <Grid Margin="0,0,0,12" Grid.IsSharedSizeScope="True">
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="215" />
-          <ColumnDefinition Width="200" />
+          <ColumnDefinition Width="280" />
+          <ColumnDefinition Width="210" />
+          <ColumnDefinition Width="260" />
           <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="160" />
         </Grid.ColumnDefinitions>
-        <StackPanel Margin="0,0,12,0">
-          <TextBlock Text="APPLICATION / WEBSITE" Style="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,4" />
-          <ComboBox x:Name="WebsiteSelector" DisplayMemberPath="Name" SelectionChanged="SelectorChanged" AutomationProperties.Name="Application or website" />
-        </StackPanel>
-        <StackPanel Grid.Column="1" Margin="0,0,12,0">
-          <TextBlock Text="REPORTING PERIOD" Style="{StaticResource MutedText}" FontSize="10" FontWeight="Bold" Margin="0,0,0,4" />
-          <ComboBox x:Name="RangeSelector" SelectionChanged="SelectorChanged" AutomationProperties.Name="Reporting period" />
-        </StackPanel>
-        <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Orientation="Horizontal">
-          <Button x:Name="UpdateButton" Style="{StaticResource PrimaryButton}" Click="UpdateClick" AutomationProperties.Name="Update analytics">
+        <Grid Margin="0,0,12,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" SharedSizeGroup="SelectorLabels" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock x:Name="ApplicationSelectorLabel" Text="{Binding [Label.Application], Source={StaticResource Translations}}" Style="{StaticResource LabelSize10_Muted}" FontWeight="Bold" Margin="0,0,0,4" />
+          <ComboBox x:Name="WebsiteSelector" SelectionChanged="SelectorChanged" AutomationProperties.Name="{Binding [Ui.ApplicationOrWebsite], Source={StaticResource Translations}}" Grid.Row="1">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock>
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Text" Value="{Binding Name}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Key}" Value="0">
+                          <Setter Property="Text" Value="{Binding [Choice.AllApplications], Source={StaticResource Translations}}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+        <Grid Grid.Column="1" Margin="0,0,12,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" SharedSizeGroup="SelectorLabels" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock x:Name="ReportingPeriodLabel" Text="{Binding [Label.Period], Source={StaticResource Translations}}" Style="{StaticResource LabelSize10_Muted}" FontWeight="Bold" Margin="0,0,0,4" />
+          <ComboBox x:Name="RangeSelector" SelectionChanged="SelectorChanged" AutomationProperties.Name="{Binding [Ui.ReportingPeriod], Source={StaticResource Translations}}" Grid.Row="1">
+            <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Period.Today], Source={StaticResource Translations}}" />
+            <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Period.Week], Source={StaticResource Translations}}" />
+            <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Period.Month], Source={StaticResource Translations}}" />
+            <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Period.Quarter], Source={StaticResource Translations}}" />
+            <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Period.Year], Source={StaticResource Translations}}" />
+          </ComboBox>
+        </Grid>
+        <WrapPanel Grid.Column="3" VerticalAlignment="Bottom" Orientation="Horizontal">
+          <Button x:Name="UpdateButton" Style="{StaticResource PrimaryButton}" Click="UpdateClick" AutomationProperties.Name="{Binding [Ui.UpdateAnalytics], Source={StaticResource Translations}}">
             <StackPanel Orientation="Horizontal">
               <TextBlock Foreground="{DynamicResource PrimaryText}" Text="↻" FontSize="17" Margin="0,0,7,0" RenderTransformOrigin="0.5,0.5">
                 <TextBlock.RenderTransform>
@@ -81,16 +144,31 @@
                   </Style>
                 </TextBlock.Style>
               </TextBlock>
-              <TextBlock Foreground="{DynamicResource PrimaryText}" x:Name="UpdateLabel" Text="Update" VerticalAlignment="Center" />
+              <TextBlock Foreground="{DynamicResource PrimaryText}" x:Name="UpdateLabel" Text="{Binding [Action.Update], Source={StaticResource Translations}}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button x:Name="CancelButton" Content="Cancel" Click="CancelClick" IsEnabled="False" />
-          <CheckBox x:Name="AutoUpdate" Content="Auto-update" Checked="AutoUpdateChanged" Unchecked="AutoUpdateChanged" />
+          <Button x:Name="CancelButton" Content="{Binding [Action.Cancel], Source={StaticResource Translations}}" Click="CancelClick" IsEnabled="False" />
+          <CheckBox x:Name="AutoUpdate" Content="{Binding [Label.AutoUpdate], Source={StaticResource Translations}}" Checked="AutoUpdateChanged" Unchecked="AutoUpdateChanged" />
+        </WrapPanel>
+        <StackPanel Grid.Column="4" VerticalAlignment="Center" MaxWidth="240">
+          <TextBlock x:Name="ConnectionText" Text="{Binding [Label.Ready], Source={StaticResource Translations}}" FontWeight="SemiBold" Foreground="{DynamicResource Blue}" TextAlignment="Right" />
+          <TextBlock x:Name="RefreshText" Text="{Binding [Label.Memory], Source={StaticResource Translations}}" Style="{StaticResource MutedText}" TextAlignment="Right" />
         </StackPanel>
-        <StackPanel Grid.Column="3" VerticalAlignment="Center" MaxWidth="240">
-          <TextBlock x:Name="ConnectionText" Text="Ready to connect" FontWeight="SemiBold" Foreground="{DynamicResource Blue}" TextAlignment="Right" />
-          <TextBlock x:Name="RefreshText" Text="Analytics stay in memory" Style="{StaticResource MutedText}" TextAlignment="Right" />
-        </StackPanel>
+        <loc:LanguageSelector x:Name="DisplayLanguageSelector" Grid.Column="2" Manager="{StaticResource Translations}" Label="{Binding [App.DisplayLanguage], Source={StaticResource Translations}}" ErrorText="{Binding [App.LanguageError], Source={StaticResource Translations}}" Margin="0,0,12,0" FontFamily="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="13" LabelFontSize="{Binding FontSize, ElementName=ApplicationSelectorLabel}">
+          <loc:LanguageSelector.Resources>
+            <Style TargetType="Label">
+              <Setter Property="ContentTemplate">
+                <Setter.Value>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" Style="{StaticResource LabelSize10_Muted}" FontWeight="Bold" />
+                  </DataTemplate>
+                </Setter.Value>
+              </Setter>
+              <Setter Property="FontWeight" Value="Bold" />
+              <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+            </Style>
+          </loc:LanguageSelector.Resources>
+        </loc:LanguageSelector>
       </Grid>
       <Grid Grid.Row="1">
         <Grid.ColumnDefinitions>
@@ -98,7 +176,7 @@
           <ColumnDefinition Width="8" />
           <ColumnDefinition Width="509" MinWidth="380" />
         </Grid.ColumnDefinitions>
-        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ShowsPreview="True" ToolTip="Drag to resize the location grid and users chart" />
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ShowsPreview="True" ToolTip="{Binding [Ui.DragToResizeTheLocationGrid], Source={StaticResource Translations}}" />
         <Border Style="{StaticResource Card}" Padding="10,8">
           <Grid>
             <Grid.RowDefinitions>
@@ -107,78 +185,88 @@
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <DockPanel Margin="0,0,0,5">
-              <ComboBox x:Name="LocationFilter" DockPanel.Dock="Right" Width="140" MinHeight="28" SelectionChanged="LocationFilterChanged" AutomationProperties.Name="Location filter">
-                <ComboBoxItem Content="All countries" />
-                <ComboBoxItem Content="United States" />
-                <ComboBoxItem Content="Outside USA" />
+              <ComboBox x:Name="LocationFilter" DockPanel.Dock="Right" Width="140" MinHeight="28" SelectionChanged="LocationFilterChanged" AutomationProperties.Name="{Binding [Ui.LocationFilter], Source={StaticResource Translations}}">
+                <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Location.All], Source={StaticResource Translations}}" />
+                <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Location.Usa], Source={StaticResource Translations}}" />
+                <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Location.Outside], Source={StaticResource Translations}}" />
               </ComboBox>
               <StackPanel>
-                <TextBlock Text="Where your visitors are" Style="{StaticResource SectionTitle}" />
-                <TextBlock x:Name="LocationCaption" Text="Application, country, region and city" Style="{StaticResource MutedText}" />
+                <TextBlock Text="{Binding [Location.Heading], Source={StaticResource Translations}}" Style="{StaticResource SectionTitle}" />
+                <TextBlock x:Name="LocationCaption" Text="{Binding [Location.Initial], Source={StaticResource Translations}}" Style="{StaticResource MutedText}" />
               </StackPanel>
             </DockPanel>
-            <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" Sorting="GridSorting" SelectionChanged="GeographySelected" PreviewMouseLeftButtonDown="LocationRowClick" AutomationProperties.Name="Visitor locations">
+            <DataGrid x:Name="GeographyGrid" Grid.Row="1" FrozenColumnCount="1" Sorting="GridSorting" SelectionChanged="GeographySelected" PreviewMouseLeftButtonDown="LocationRowClick" AutomationProperties.Name="{Binding [Ui.VisitorLocations], Source={StaticResource Translations}}">
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="150" MinWidth="120" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="1.1*" MinWidth="170" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Region / state" Binding="{Binding Region}" Width="1.2*" MinWidth="180" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="City" Binding="{Binding City}" Width="1.2*" MinWidth="180" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Users" Binding="{Binding Users, StringFormat=N0}" Width="55" ElementStyle="{StaticResource GridNumber}" MinWidth="55" />
-                <DataGridTextColumn Header="Sessions" Binding="{Binding Sessions, StringFormat=N0}" Width="75" MinWidth="75" ElementStyle="{StaticResource GridNumber}" />
+                <DataGridTextColumn Header="{Binding [Column.Application], Source={StaticResource Translations}}" Binding="{Binding Application}" Width="150" MinWidth="120" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Country], Source={StaticResource Translations}}" Binding="{Binding Country}" Width="1.1*" MinWidth="170" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Region], Source={StaticResource Translations}}" Binding="{Binding Region}" Width="1.2*" MinWidth="180" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.City], Source={StaticResource Translations}}" Binding="{Binding City}" Width="1.2*" MinWidth="180" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Users], Source={StaticResource Translations}}" Binding="{Binding Users, StringFormat=N0}" Width="Auto" ElementStyle="{StaticResource GridNumber}" MinWidth="70" MaxWidth="170" />
+                <DataGridTextColumn Header="{Binding [Column.Sessions], Source={StaticResource Translations}}" Binding="{Binding Sessions, StringFormat=N0}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource GridNumber}" MaxWidth="170" />
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="Select a location to show its activity below; click it again to show all locations." Style="{StaticResource MutedText}" FontSize="11" Margin="0,7,0,0" />
+            <TextBlock x:Name="LocationFootnote" Grid.Row="2" Text="{Binding [Location.Footnote], Source={StaticResource Translations}}" Style="{StaticResource LabelSize11_Muted}" Margin="0,7,0,0" />
           </Grid>
         </Border>
         <Grid Grid.Column="2">
           <Grid.RowDefinitions>
-            <RowDefinition Height="210" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="6" />
             <RowDefinition Height="*" MinHeight="132" />
           </Grid.RowDefinitions>
-          <UniformGrid Grid.Row="0" Columns="2" Rows="3" Height="210">
+          <UniformGrid Grid.Row="0" Columns="2" Rows="3">
             <Border Style="{StaticResource Card}" Margin="0,0,5,5" Padding="8,3">
               <StackPanel>
-                <TextBlock Text="Users today" Style="{StaticResource MutedText}" LineStackingStrategy="BlockLineHeight" LineHeight="16" FontSize="13" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Kpi.Today], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 <TextBlock x:Name="TodayValue" Text="—" Style="{StaticResource KpiValue}" LineStackingStrategy="BlockLineHeight" LineHeight="24" />
-                <TextBlock x:Name="TodayNote" Text="Property local date" Style="{StaticResource MutedText}" FontSize="13" LineStackingStrategy="BlockLineHeight" LineHeight="16" TextWrapping="NoWrap" />
+                <TextBlock x:Name="TodayNote" Text="{Binding [Kpi.LocalDate], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,5,5" Padding="8,3">
               <StackPanel>
-                <TextBlock Text="Users · selected period" Style="{StaticResource MutedText}" LineStackingStrategy="BlockLineHeight" LineHeight="16" FontSize="13" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Kpi.Period], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 <TextBlock x:Name="UsersValue" Text="—" Style="{StaticResource KpiValue}" LineStackingStrategy="BlockLineHeight" LineHeight="24" />
-                <TextBlock x:Name="UsersNote" Text="Active users" Style="{StaticResource MutedText}" FontSize="13" LineStackingStrategy="BlockLineHeight" LineHeight="16" TextWrapping="NoWrap" />
+                <TextBlock x:Name="UsersNote" Text="{Binding [Column.ActiveUsers], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,5,5" Padding="8,3">
               <StackPanel>
-                <TextBlock Text="Sessions" Style="{StaticResource MutedText}" LineStackingStrategy="BlockLineHeight" LineHeight="16" FontSize="13" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Column.Sessions], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 <TextBlock x:Name="SessionsValue" Text="—" Style="{StaticResource KpiValue}" LineStackingStrategy="BlockLineHeight" LineHeight="24" />
-                <TextBlock x:Name="SessionsNote" Text="Selected period" Style="{StaticResource MutedText}" FontSize="13" LineStackingStrategy="BlockLineHeight" LineHeight="16" TextWrapping="NoWrap" />
+                <TextBlock x:Name="SessionsNote" Text="{Binding [Kpi.SelectedPeriod], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,5,5" Padding="8,3">
               <StackPanel>
-                <TextBlock Text="Page views" Style="{StaticResource MutedText}" LineStackingStrategy="BlockLineHeight" LineHeight="16" FontSize="13" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Kpi.Views], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 <TextBlock x:Name="ViewsValue" Text="—" Style="{StaticResource KpiValue}" LineStackingStrategy="BlockLineHeight" LineHeight="24" />
-                <TextBlock x:Name="ViewsNote" Text="Selected period" Style="{StaticResource MutedText}" FontSize="13" LineStackingStrategy="BlockLineHeight" LineHeight="16" TextWrapping="NoWrap" />
+                <TextBlock x:Name="ViewsNote" Text="{Binding [Kpi.SelectedPeriod], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,5,5" Padding="8,3" BorderBrush="#F2D2AB">
               <StackPanel>
-                <TextBlock Text="Download clicks" Style="{StaticResource MutedText}" LineStackingStrategy="BlockLineHeight" LineHeight="16" FontSize="13" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Kpi.Downloads], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 <TextBlock x:Name="DownloadsValue" Text="—" Style="{StaticResource KpiValue}" Foreground="{DynamicResource Orange}" LineStackingStrategy="BlockLineHeight" LineHeight="24" />
-                <TextBlock Text="Clicks, not installs" Style="{StaticResource MutedText}" FontSize="13" LineStackingStrategy="BlockLineHeight" LineHeight="16" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Kpi.ClicksHint], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Padding="8,3" Margin="0,0,5,5">
               <StackPanel>
-                <TextBlock Text="Active users · last 30 min" Style="{StaticResource MutedText}" LineStackingStrategy="BlockLineHeight" LineHeight="16" FontSize="13" TextWrapping="NoWrap" />
+                <TextBlock Text="{Binding [Kpi.Realtime], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 <TextBlock x:Name="RealtimeValue" Text="—" Style="{StaticResource KpiValue}" Foreground="{DynamicResource Blue}" LineStackingStrategy="BlockLineHeight" LineHeight="24" />
-                <TextBlock x:Name="RealtimeNote" Text="GA4 realtime window" Style="{StaticResource MutedText}" FontSize="13" LineStackingStrategy="BlockLineHeight" LineHeight="16" TextWrapping="NoWrap" />
+                <TextBlock x:Name="RealtimeNote" Text="{Binding [Kpi.RealtimeHint], Source={StaticResource Translations}}" Style="{StaticResource LabelSize13_Muted}" LineStackingStrategy="BlockLineHeight" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </StackPanel>
             </Border>
+            <UniformGrid.Style>
+              <Style TargetType="UniformGrid">
+                <Setter Property="Height" Value="210" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding ActiveLanguage, Source={StaticResource Translations}}" Value="ar">
+                    <Setter Property="Height" Value="225" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </UniformGrid.Style>
           </UniformGrid>
           <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8,6" Grid.Row="2">
             <Grid>
@@ -188,16 +276,16 @@
                 <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
               <StackPanel>
-                <TextBlock x:Name="TrendTitle" Text="Users over the last 28 days" Style="{StaticResource SectionTitle}" FontSize="14" />
-                <TextBlock Text="Daily active users" Style="{StaticResource MutedText}" Visibility="Collapsed" />
+                <TextBlock x:Name="TrendTitle" Text="{Binding [Ui.UsersOverTheLast28Days], Source={StaticResource Translations}}" Style="{StaticResource LabelSize14_Section}" />
+                <TextBlock Text="{Binding [Chart.Daily], Source={StaticResource Translations}}" Style="{StaticResource MutedText}" Visibility="Collapsed" />
               </StackPanel>
-              <views:TrendChart x:Name="UsersChart" Grid.Row="1" Margin="0,8,0,0" AutomationProperties.Name="Users over time chart" />
-              <TextBlock Text="Daily users are not additive across days." Grid.Row="2" Style="{StaticResource MutedText}" FontSize="11" Visibility="Collapsed" />
+              <views:TrendChart x:Name="UsersChart" Grid.Row="1" Margin="0,8,0,0" AutomationProperties.Name="{Binding [Ui.UsersOverTimeChart], Source={StaticResource Translations}}" FlowDirection="LeftToRight" />
+              <TextBlock Text="{Binding [Chart.DailyHint], Source={StaticResource Translations}}" Grid.Row="2" Style="{StaticResource LabelSize11_Muted}" Visibility="Collapsed" />
             </Grid>
           </Border>
         </Grid>
       </Grid>
-      <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" ResizeDirection="Rows" ShowsPreview="True" ToolTip="Drag to resize the report areas" />
+      <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent" ResizeDirection="Rows" ShowsPreview="True" ToolTip="{Binding [Ui.DragToResizeTheReportAreas], Source={StaticResource Translations}}" />
       <Border Grid.Row="3" Style="{StaticResource Card}" Padding="10,8">
         <Grid>
           <Grid.RowDefinitions>
@@ -206,34 +294,34 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
-          <DockPanel Margin="0,0,0,8">
-            <Button Content="Expand table" DockPanel.Dock="Right" Click="ExpandClick" MinHeight="28" Padding="10,4" />
-            <Button x:Name="DetailsButton" Content="Row details" DockPanel.Dock="Right" Click="DetailsClick" IsEnabled="False" MinHeight="28" Padding="10,4" />
-            <TextBox x:Name="SearchBox" DockPanel.Dock="Right" Width="180" Margin="10,0" MinHeight="28" TextChanged="SearchChanged" ToolTip="Search the selected report" AutomationProperties.Name="Search report" />
-            <ComboBox x:Name="ActivityFilter" DockPanel.Dock="Right" Width="160" MinHeight="28" SelectionChanged="ActivityFilterChanged" AutomationProperties.Name="Activity filter">
-              <ComboBoxItem Content="All activity" />
-              <ComboBoxItem Content="Page views" />
-              <ComboBoxItem Content="Download clicks" />
-              <ComboBoxItem Content="Outbound clicks" />
-              <ComboBoxItem Content="Software files" />
-              <ComboBoxItem Content="Archives" />
-              <ComboBoxItem Content="Documents / other" />
-              <ComboBoxItem Content="Other events" />
-            </ComboBox>
-            <TabControl x:Name="ReportTabs" SelectionChanged="ReportTabChanged" BorderThickness="0" Background="Transparent">
-              <TabItem Header="Activity" />
-              <TabItem Header="Traffic sources" />
-              <TabItem Header="Devices" />
-              <TabItem Header="Languages" />
-              <TabItem Header="Realtime" />
+          <WrapPanel Margin="0,0,0,8">
+            <TabControl x:Name="ReportTabs" SelectionChanged="ReportTabChanged" BorderThickness="0" Background="Transparent" VerticalAlignment="Center">
+              <TabItem Header="{Binding [Tab.Activity], Source={StaticResource Translations}}" />
+              <TabItem Header="{Binding [Tab.Sources], Source={StaticResource Translations}}" />
+              <TabItem Header="{Binding [Tab.Devices], Source={StaticResource Translations}}" />
+              <TabItem Header="{Binding [Tab.Languages], Source={StaticResource Translations}}" />
+              <TabItem Header="{Binding [Tab.Realtime], Source={StaticResource Translations}}" />
             </TabControl>
-          </DockPanel>
+            <ComboBox x:Name="ActivityFilter" Width="160" MinHeight="28" SelectionChanged="ActivityFilterChanged" AutomationProperties.Name="{Binding [Ui.ActivityFilter], Source={StaticResource Translations}}" VerticalAlignment="Center">
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Filter.All], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Kpi.Views], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Kpi.Downloads], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Filter.Outbound], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Filter.Software], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Filter.Archives], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Filter.Documents], Source={StaticResource Translations}}" />
+              <ComboBoxItem ContentTemplate="{StaticResource SingleLineChoice}" Content="{Binding [Filter.Other], Source={StaticResource Translations}}" />
+            </ComboBox>
+            <TextBox x:Name="SearchBox" Width="180" Margin="10,0" MinHeight="28" TextChanged="SearchChanged" ToolTip="{Binding [Ui.SearchTheSelectedReport], Source={StaticResource Translations}}" AutomationProperties.Name="{Binding [Ui.SearchReport], Source={StaticResource Translations}}" VerticalAlignment="Center" />
+            <Button x:Name="DetailsButton" Content="{Binding [Action.Details], Source={StaticResource Translations}}" Click="DetailsClick" IsEnabled="False" MinHeight="28" Padding="10,4" VerticalAlignment="Center" />
+            <Button Content="{Binding [Action.Expand], Source={StaticResource Translations}}" Click="ExpandClick" MinHeight="28" Padding="10,4" VerticalAlignment="Center" />
+          </WrapPanel>
           <DockPanel x:Name="LocationActivityContext" Grid.Row="1" Margin="0,0,0,8" Visibility="Collapsed">
-            <Button Content="All locations" DockPanel.Dock="Right" Click="ClearLocationClick" MinHeight="26" Padding="10,3" ToolTip="Return to activity across all locations"/>
-            <TextBlock x:Name="LocationActivityLabel" VerticalAlignment="Center" Foreground="{DynamicResource Navy}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <Button Content="{Binding [Action.AllLocations], Source={StaticResource Translations}}" DockPanel.Dock="Right" Click="ClearLocationClick" MinHeight="26" Padding="10,3" ToolTip="{Binding [Ui.ReturnToActivityAcrossAllLocations], Source={StaticResource Translations}}" />
+            <TextBlock x:Name="LocationActivityLabel" VerticalAlignment="Center" Foreground="{DynamicResource Navy}" FontWeight="SemiBold" TextWrapping="Wrap" />
           </DockPanel>
           <Grid Grid.Row="2">
-            <DataGrid x:Name="ActivityGrid" FrozenColumnCount="2" Sorting="GridSorting" SelectionChanged="ActivitySelected" PreviewMouseLeftButtonUp="ActivityRowClick" ToolTip="Click an activity row to view its full details" AutomationProperties.Name="Application activity — click a row for details">
+            <DataGrid x:Name="ActivityGrid" FrozenColumnCount="2" Sorting="GridSorting" SelectionChanged="ActivitySelected" PreviewMouseLeftButtonUp="ActivityRowClick" ToolTip="{Binding [Ui.ClickAnActivityRowToView], Source={StaticResource Translations}}" AutomationProperties.Name="{Binding [Ui.ApplicationActivityClickARowFor], Source={StaticResource Translations}}">
               <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow">
                   <Setter Property="Cursor" Value="Hand" />
@@ -241,44 +329,44 @@
                 </Style>
               </DataGrid.RowStyle>
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="170" MinWidth="150" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="125" MinWidth="110" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Page title" Binding="{Binding Page}" Width="1.2*" MinWidth="190" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="File / link text" Binding="{Binding File}" Width="*" MinWidth="190" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Users" Binding="{Binding Users, StringFormat=N0}" Width="70" ElementStyle="{StaticResource GridNumber}" />
-                <DataGridTextColumn Header="Count" Binding="{Binding Count, StringFormat=N0}" Width="70" ElementStyle="{StaticResource GridNumber}" />
-                <DataGridTextColumn Header="Path / originating page" Binding="{Binding Path}" Width="*" MinWidth="180" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Destination" Binding="{Binding Destination}" Width="1.2*" MinWidth="220" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Application], Source={StaticResource Translations}}" Binding="{Binding Application}" Width="170" MinWidth="150" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Action], Source={StaticResource Translations}}" Binding="{Binding Action}" Width="125" MinWidth="110" ElementStyle="{StaticResource GridText}" CellStyle="{StaticResource ActivityActionCell}" />
+                <DataGridTextColumn Header="{Binding [Column.Page], Source={StaticResource Translations}}" Binding="{Binding Page}" Width="1.2*" MinWidth="190" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.File], Source={StaticResource Translations}}" Binding="{Binding File}" Width="*" MinWidth="190" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Users], Source={StaticResource Translations}}" Binding="{Binding Users, StringFormat=N0}" Width="Auto" ElementStyle="{StaticResource GridNumber}" MinWidth="70" MaxWidth="170" />
+                <DataGridTextColumn Header="{Binding [Column.Count], Source={StaticResource Translations}}" Binding="{Binding Count, StringFormat=N0}" Width="Auto" ElementStyle="{StaticResource GridNumber}" MinWidth="70" MaxWidth="170" />
+                <DataGridTextColumn Header="{Binding [Column.Path], Source={StaticResource Translations}}" Binding="{Binding Path}" Width="*" MinWidth="180" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Destination], Source={StaticResource Translations}}" Binding="{Binding Destination}" Width="1.2*" MinWidth="220" ElementStyle="{StaticResource GridText}" />
               </DataGrid.Columns>
             </DataGrid>
-            <DataGrid x:Name="InsightsGrid" Visibility="Collapsed" Sorting="GridSorting" AutomationProperties.Name="Audience insights">
+            <DataGrid x:Name="InsightsGrid" Visibility="Collapsed" Sorting="GridSorting" AutomationProperties.Name="{Binding [Ui.AudienceInsights], Source={StaticResource Translations}}">
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="170" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn x:Name="InsightDimension" Header="Source / medium" Binding="{Binding Dimension}" Width="*" MinWidth="240" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn x:Name="InsightDetail" Header="Campaign" Binding="{Binding Detail}" Width="*" MinWidth="220" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Users" Binding="{Binding Users, StringFormat=N0}" Width="100" ElementStyle="{StaticResource GridNumber}" />
-                <DataGridTextColumn Header="Sessions" Binding="{Binding Sessions, StringFormat=N0}" Width="100" ElementStyle="{StaticResource GridNumber}" />
-                <DataGridTextColumn Header="Engagement" Binding="{Binding Engagement, StringFormat=P1}" Width="120" ElementStyle="{StaticResource GridNumber}" />
+                <DataGridTextColumn Header="{Binding [Column.Application], Source={StaticResource Translations}}" Binding="{Binding Application}" Width="170" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn x:Name="InsightDimension" Header="{Binding [Column.Source], Source={StaticResource Translations}}" Binding="{Binding Dimension}" Width="*" MinWidth="240" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn x:Name="InsightDetail" Header="{Binding [Column.Campaign], Source={StaticResource Translations}}" Binding="{Binding Detail}" Width="*" MinWidth="220" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Users], Source={StaticResource Translations}}" Binding="{Binding Users, StringFormat=N0}" Width="Auto" ElementStyle="{StaticResource GridNumber}" MinWidth="70" MaxWidth="170" />
+                <DataGridTextColumn Header="{Binding [Column.Sessions], Source={StaticResource Translations}}" Binding="{Binding Sessions, StringFormat=N0}" Width="Auto" ElementStyle="{StaticResource GridNumber}" MinWidth="70" MaxWidth="170" />
+                <DataGridTextColumn Header="{Binding [Column.Engagement], Source={StaticResource Translations}}" Binding="{Binding Engagement, StringFormat=P1}" Width="120" ElementStyle="{StaticResource GridNumber}" />
               </DataGrid.Columns>
             </DataGrid>
-            <DataGrid x:Name="RealtimeGrid" Visibility="Collapsed" Sorting="GridSorting" AutomationProperties.Name="Realtime locations">
+            <DataGrid x:Name="RealtimeGrid" Visibility="Collapsed" Sorting="GridSorting" AutomationProperties.Name="{Binding [Ui.RealtimeLocations], Source={StaticResource Translations}}">
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Application" Binding="{Binding Application}" Width="180" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="*" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="City" Binding="{Binding City}" Width="*" ElementStyle="{StaticResource GridText}" />
-                <DataGridTextColumn Header="Minutes ago" Binding="{Binding MinutesAgo}" Width="140" ElementStyle="{StaticResource GridNumber}" />
-                <DataGridTextColumn Header="Active users" Binding="{Binding Users, StringFormat=N0}" Width="140" ElementStyle="{StaticResource GridNumber}" />
+                <DataGridTextColumn Header="{Binding [Column.Application], Source={StaticResource Translations}}" Binding="{Binding Application}" Width="180" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Country], Source={StaticResource Translations}}" Binding="{Binding Country}" Width="*" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.City], Source={StaticResource Translations}}" Binding="{Binding City}" Width="*" ElementStyle="{StaticResource GridText}" />
+                <DataGridTextColumn Header="{Binding [Column.Minutes], Source={StaticResource Translations}}" Binding="{Binding MinutesAgo}" Width="140" ElementStyle="{StaticResource GridNumber}" />
+                <DataGridTextColumn Header="{Binding [Column.ActiveUsers], Source={StaticResource Translations}}" Binding="{Binding Users, StringFormat=N0}" Width="Auto" ElementStyle="{StaticResource GridNumber}" MinWidth="70" MaxWidth="170" />
               </DataGrid.Columns>
             </DataGrid>
           </Grid>
-          <TextBlock x:Name="ActivityCaption" Grid.Row="3" Margin="0,8,0,0" Text="Click an activity row to view its full details. Counts represent grouped GA4 activity." Style="{StaticResource MutedText}" FontSize="11" />
+          <TextBlock x:Name="ActivityCaption" Grid.Row="3" Margin="0,8,0,0" Text="{Binding [Ui.ClickAnActivityRowToView9335a], Source={StaticResource Translations}}" Style="{StaticResource LabelSize11_Muted}" />
         </Grid>
       </Border>
     </Grid>
     <Border Grid.Row="2" Background="{DynamicResource Soft}" Padding="22,8">
       <DockPanel>
-        <Button Content="Data status" DockPanel.Dock="Right" Click="DataStatusClick" Padding="10,2" MinHeight="24" />
-        <TextBlock x:Name="StatusText" Text="Preparing your settings…" VerticalAlignment="Center" FontSize="12" />
+        <Button Content="{Binding [Action.DataStatus], Source={StaticResource Translations}}" DockPanel.Dock="Right" Click="DataStatusClick" Padding="10,2" MinHeight="24" />
+        <TextBlock x:Name="StatusText" Text="{Binding [Status.Preparing], Source={StaticResource Translations}}" VerticalAlignment="Center" Style="{StaticResource LabelSize12_Normal}" />
       </DockPanel>
     </Border>
   </Grid>

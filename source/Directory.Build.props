@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <BaseOutputPath>bin\$(PlatformTarget)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>obj\$(PlatformTarget)\</BaseIntermediateOutputPath>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Version>0.1.0</Version>
+    <Description>Experimental C# / WPF offline translation component.</Description>
+  </PropertyGroup>
+</Project>

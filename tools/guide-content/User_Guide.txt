@@ -1,246 +1,129 @@
-# Welcome to Website Analytics
-Website Analytics helps you understand the audience for your applications and websites. From one window, you can see how many people have visited, where they are, which pages they have viewed, and which download links have attracted attention. You can begin with the overall picture, then follow a location, page or file that interests you.
+# Start with your own analytics
+Website Analytics 2.1 is a Windows desktop dashboard for Google Analytics 4. Use it to see audience totals, visitor locations, activity, traffic sources, devices, browser languages and recent users for the properties you configure. Configure your own Google connection and the GA4 properties you are authorized to read.
 
-This guide takes you through that process in the order you are likely to use the program. It begins with your first report, explains the dashboard, and then shows how to investigate activity and make the view comfortable to work with. Later chapters cover setup, everyday preferences and help with unexpected results. You do not need programming knowledge to use these instructions.
+Control names in this guide are shown in English. Other interface languages provide the same controls. Page titles, addresses, filenames and Google Analytics event identifiers retain their original values.
 
-The separate Quick Start Guide provides the complete installation, Google setup and first-use tutorial. Use this User Guide when you want a fuller explanation of a control, a report or a result. The contents page lets you return directly to the task you need.
+For a shorter setup sequence, use the Quick Start Guide. This guide explains daily reporting, display languages, table layouts and troubleshooting.
 
-## What you can learn
-The dashboard can help you answer practical questions: Which application is attracting visitors? Has interest increased over the previous period? Where are visitors located? Which download link was clicked? How are people finding the website? The report tabs offer different views of that same audience, so you can move between them without leaving the program.
+## Choose and open the correct edition
+Use the x64 edition on 64-bit Windows and the x86 edition when a 32-bit application is required. Both packages include the required .NET, SQLite and fixed WebView2 components; a separate runtime installation is not part of the normal portable setup. Extract the complete ZIP to a folder where your Windows account can write, and open WebsiteAnalytics.exe. Do not run it from inside the ZIP.
 
-The information comes from Google Analytics. Website Analytics displays what Google has recorded for the websites connected to your account. It does not identify individual people, and a download click does not establish that someone installed or used the downloaded program. These distinctions will help you read the reports confidently.
+Keep the Documentation folder, license, notices and readme with the executable.
 
-The illustrations show actual reports captured while the program was running. Their figures are examples, and your own numbers will change as activity is recorded. The colors in the illustrations are one of the available appearance choices; you can select a different palette without changing your reports.
+# Set up Google and your websites
+## Prepare your Google access
+Use a Google account that can read the GA4 properties you want to report. Obtain OAuth desktop-client configuration for your own application through the Google Cloud and Analytics administration tools. Enable access to the Analytics Data API for that setup. The desktop client ID and any supplied client secret belong to your configuration; they must be supplied during setup.
 
-# Your first session
-Begin with one application and a short reporting period. This makes it easier to recognize the pages and files in the results before you compare several applications. If the program has already been set up, you can follow this chapter immediately. If it needs a Google connection or an application has not been added, complete the setup chapter first, or follow the separate Quick Start Guide.
+The app requests read-only access to analytics. It reads reports and does not configure your sites or install website tracking. Existing GA4 collection must already record the relevant visits, links and events. Administrator policies, consent configuration and Google account permissions can affect sign-in independently of the app.
 
-## Open the program and load a report
-Open Website Analytics using its shortcut, or open the supplied WebsiteAnalytics.exe file. You do not need to install additional components before running the supplied standalone edition. Reports require an internet connection and a Google account with access to the relevant analytics.
+## Connect in Settings
+!step Open Settings and enter your OAuth desktop client ID. Enter the client secret if your configuration supplies one.
 
-At the top of the window, choose a product in Application / website. Next, choose Last 7 days in Reporting period. The program requests the selected report when you change these choices; you can also choose Update to request fresh figures. Wait while the button shows Getting data and its icon rotates.
+!step Check the local redirect port. The default is 53682; valid ports are 1 through 65535. Another process must not occupy the port during sign-in.
 
-When the update finishes, read the message along the bottom of the window. The Reports and Live times at the upper right help you see how recently the information was retrieved. If the program reports a connection problem, follow the Google connection instructions later in this guide before interpreting an empty view.
+!step Choose Connect Google. Complete sign-in and consent in your system browser, then return to the app.
 
-## Find your way around the window
-The dashboard has three main areas. The upper-left table shows where visitors are located. The cards and chart to its right summarize the audience and show how it changes over time. The lower area contains the Activity, Traffic sources, Devices, Languages and Realtime tabs.
+!step Choose Save and close to retain the settings. Cancel closes the editor without saving ordinary preference changes. Connection and disconnection actions take effect when performed, so Cancel is not an undo for an authorization action.
 
-Start with the cards to understand the scale of the activity. Then look at the locations table or choose a lower tab to explore a particular question. The application name stays with the report rows, which is useful when you choose All applications and several products appear together.
+Your saved Google sign-in is protected for your Windows account. Connect again after moving to another computer or Windows account, or if Google requests renewed consent. Keep the settings database and its backups private because they also contain your connection details.
 
-!figure dashboard.png|The dashboard brings visitor locations, audience totals and detailed report tabs into one view.
+## Define your properties
+Open Properties and choose Add application. Supply an application name, website address, numeric GA4 property ID, color, enabled state and order. The property ID is the numeric Analytics property identifier, not a measurement ID beginning with G-. Enable the properties you want in the application selector, then choose Save properties.
 
-For a simple first exercise, open Activity and choose Download clicks from its activity filter. Look for a filename or a destination that you recognize, then click that row to see the full details. Close the details window when finished and return the filter to All activity. The Activity chapter explains these controls more fully.
+An enabled property needs a valid numeric ID. Website addresses must be valid HTTP or HTTPS addresses. The editor rejects duplicate enabled property IDs and invalid property keys. Use Remove and its confirmation when deleting an entry. Cancel leaves unsaved row edits out of the database. Save replaces the full edited property list, so review all rows before saving.
 
-## Choose the right period
-Today is useful for checking the current day, while Last 7 days and Last 28 days help you see a broader pattern. Last 90 days gives a longer view, and This year begins on January 1. The rolling periods include today, so Last 7 days means today and the preceding six days.
+# Read the dashboard
+## Select a scope and refresh
+Choose one application or All applications, then a reporting period. Today, Last 7 days, Last 28 days, Last 90 days and This year are available. Rolling periods include today. Changing application or period requests the corresponding reports. Update requests fresh information immediately; Cancel stops an active request sequence and retains the previously loaded reports.
 
-Google reports each website using its own reporting timezone. Near midnight, two websites can therefore show slightly different ideas of today. Recent figures can also change as Google finishes processing them. When comparing results, use the same application and reporting period each time.
+The top status area distinguishes historical Reports time from Live time. Getting data and the rotating update indicator remain active during retrieval. Read the bottom status message after an update. Data status gives request notices and technical details when part of a report is unavailable.
 
-Choose All applications when you want a combined view of the products that are enabled in Properties. This is useful for overall monitoring, but someone who visits more than one product can be counted in more than one product's figures. Use a single application when investigating its individual audience.
-
-# Read the audience summary
-Once a report is loaded, the summary area gives you a quick overview before you examine individual rows. Some cards describe the period you selected, while others answer a more immediate question about today or the last 30 minutes. Read the label above each number so that you compare the same periods.
-
-## Understand the six cards
-Users today shows the audience recorded for the current day. Users - selected period shows the audience for the full period chosen at the top of the window. These figures may be similar when you choose Today, but they answer different questions when you choose a longer period.
-
-The other cards help you distinguish people, visits, page activity and download interest. Use the following explanations when reading them together.
-
-!table Card~What it tells you
-Users today~How many active users have been recorded today. The day is still in progress, so the figure may increase.
-Users - selected period~How many active users Google reports for your chosen reporting period.
-Sessions~How many visits were recorded during the selected period. One person can make more than one visit.
-Page views~How often pages were viewed during the selected period, including repeated views.
-Download clicks~How often recorded download links were clicked. This is a measure of download interest, rather than completed installations.
-Active users - last 30 min~How many active users are reported in the current rolling 30-minute window, regardless of the historical period selected above.
+!table Area~Purpose
+Visitor locations~Application, country, region or state, city, users and sessions, with a country filter.
+Audience cards~Users today, selected-period users, sessions, page views, download clicks and users in the last 30 minutes.
+Users chart~Daily users for the selected period; hover for a date and value.
+Lower report tabs~Activity, Traffic sources, Devices, Languages and Realtime.
 !endtable
 
-When previous-period comparison is enabled in Settings, a small line below the historical totals shows whether activity has increased or decreased. The comparison uses the preceding period of the same length. For example, a seven-day report is compared with the seven days immediately before it. New vs prior means there was activity now but none in the earlier period.
+## Interpret totals carefully
+Users today, selected-period users and the last-30-minutes audience refer to different periods. Previous-period comparison follows the Settings option. An unavailable total is shown differently from a successful zero result. Consult Data status before treating an empty view as proof of no visits.
 
-A zero means that the report returned no counted activity. A dash means a figure is unavailable, which may happen when a report could not be retrieved. If you see a dash, read the status message or open Data status before deciding that the website had no visitors.
+Daily users must not be summed to estimate distinct users over the whole period. All-applications totals add property counts; a person visiting several properties can be counted more than once. Detail rows can overlap and should not be added indiscriminately to reproduce a summary total. Different GA4 property timezones and recent processing can also affect comparisons.
 
-## Follow the users chart
-The users chart shows how the daily audience changed over your selected period. It uses bars for shorter periods and a line for longer ones. Move the pointer over a bar or point to see its date and user count. A noticeable peak can help you choose a day or period to investigate further.
+Download clicks count link events. They do not establish that a transfer completed or that downloaded software was installed or used.
 
-!figure summary-cards.png|The cards provide totals, while the chart shows the daily pattern behind them.
+# Explore the report tables
+## Activity and row details
+Activity lists the application, action, page title, file or link text, users, count, originating path and destination. Search filters the current report. The activity filter can restrict the view to page views, downloads, outbound links, software files, archives, other documents or other events.
 
-Avoid adding the daily user figures to calculate the audience for the whole period. A returning visitor may appear on several days, while the selected-period figure counts that person across the period according to Google's reporting. For the period total, read Users - selected period directly.
+Click an activity row, or select it and choose Row details, to read complete values. Standard actions such as page views, downloads, session starts, first visits and user engagement are shown in the selected interface language in all report views.
 
-# Explore where visitors are located
-The locations table helps you see where interest in an application is coming from. You can use it simply as a geographic overview, or select a place to see related activity in the lower table. Begin with the overview, then narrow the view only when a location interests you.
+Custom events appear as Other activity. Their original GA4 event names remain available in tooltips and details. Search matches both original details and translated action labels.
 
-## Read and filter locations
-Each row shows an application, country, region or state, and city, followed by Users and Sessions. These are combined results for that application and place; a row does not represent one named visitor. Not supplied means that Google did not provide that part of the location.
+## Investigate a location
+Select a location in the upper table to load activity for that application and its country, region and city. The lower location label shows the active scope. The first activity result is selected and scrolled into view. Click the highlighted location again or choose All locations to return to activity across all locations.
 
-Use the country selector above the table to choose All countries, United States or Outside USA. This changes which location rows you see. It does not change the overall totals in the cards. To find the busiest places, click Users or Sessions and use the downward sort arrow to put the largest figures first.
+These rows are grouped event totals, not a list of individual people. A country filter changes which location rows are shown. It does not rewrite the GA4 values returned by Google. Missing locations may appear as Not supplied rather than an invented location.
 
-If a place name is difficult to read, widen its column by dragging the boundary in the heading row. Selecting a location also shows its full name beneath the table, together with an engagement percentage. Read that percentage alongside the number of visits, because a result based on a few visits can change considerably.
-
-## See activity from a selected place
-Click a location row once. It becomes highlighted, and the lower area changes to Activity. Wait for the location's activity to load. The first result is selected and brought into view, and a label above the lower table identifies the application and place you are examining.
-
-You can now read the pages, actions and download information for that place. The activity filter and search box still apply, so choose All activity and clear any search words if you want to see all the available results for the location. Click an Activity row when you need its complete details.
-
-!figure location-detail.png|The location label tells you that the lower table is showing activity for a selected place.
-
-The view combines activity from that location. It does not show the journey of a particular person. A short or empty result may also reflect the filters you have applied or a reporting limitation mentioned in the status message.
-
-## Return to activity from all locations
-When you have finished examining a place, click the highlighted location row again. The highlight clears and the lower Activity table returns to the report for all locations. You can also choose All locations beside the location label to return to the same view.
-
-Click a different location when you want to investigate another place. Before moving on to a broader comparison, check whether the location label is still visible. That label is your reminder that Activity has been narrowed to one place.
-
-# Investigate pages, actions and downloads
-The Activity tab is the place to investigate what attracted attention on a website. It brings together page views, download clicks, outbound links and other recorded actions. Start with a category or search term, then open a row when you need to read a long title, filename or address.
-
-## Understand an activity row
-Application identifies the product or website that recorded the activity. Action tells you what happened, such as Page view, Download click or Session Start. Page title names the page, while Path / originating page shows where it sits on the website. A path such as /downloads.html helps distinguish a download page from the home page.
-
-File / link text identifies a reported file or link, and Destination shows the address to which that link points. These fields may be empty for an ordinary page view. For a download, read both the application and destination: a link on one product's site can lead to a different product's file.
-
-Users and Count describe different aspects of the activity. Users tells you how many active users are associated with that row. Count tells you how often the action was recorded. Several clicks by the same person can increase Count without increasing Users by the same amount.
-
-## Find a page or download
-Use the activity filter to focus the table. Page views helps you examine page interest; Download clicks focuses on recorded download links; Outbound clicks shows links leading away from the site. Other events includes recorded actions that do not belong to those categories.
-
-The file choices offer a more focused view of downloads. Software files includes common installers, Archives includes files such as ZIP downloads, and Documents / other covers the remaining file categories. The category comes from the reported filename, so an archive can contain a program even though it appears under Archives.
-
-Enter a word in the search box to narrow the selected report. In Activity, you can search for an application name, part of a page title, a filename or an address. Search ignores differences between capital and lowercase letters. Clear the search box to restore the rows hidden by that search.
-
-The search and activity filter work together. For example, choose Download clicks and search for a product name to find its recorded links. These controls narrow the table without changing the summary cards. If you were previously investigating a location, return to All locations before looking for downloads from everywhere.
-
-## Read full details or a larger table
-Click an Activity row to open its details window. Long titles and addresses wrap so that you can read them more easily. Choose Close or press Escape to return to the dashboard. Row details offers another way to open the currently selected row.
-
-!figure activity-details.png|The details window makes a row's complete page, action and link information easier to read.
-
-Choose Expand table when you want more room to compare rows in the selected lower report. The larger window has its own search box and clickable column headings. Close it when finished. Its search and sort choices apply within that window, leaving your dashboard's saved sorting choices in place.
-
-# Discover how visitors reach and view your website
-After reviewing activity, the next three tabs help you understand the audience behind it. Traffic sources shows how visits were attributed, Devices shows the browsing environment, and Languages shows the language reported by visitors' browsers. Together, these views can help you decide where to promote a product or improve its website.
-
-## Traffic sources
-Open Traffic sources to compare where visits came from. Source / medium describes the source and type of traffic, while Campaign identifies a campaign when one was recorded. Search traffic, referrals from other websites and direct visits may appear as separate groups.
-
-Start by sorting Sessions from largest to smallest to find the main contributors. Read Users and Engagement alongside Sessions when judging the quality of that traffic. Engagement is Google's measure of engaged visits for the group. A strong percentage based on very few visits deserves more caution than a similar result with a larger audience.
-
-!figure sources-detail.png|Traffic sources lets you compare visit counts and engagement across sources and campaigns.
-
-## Devices
-Open Devices when you want to understand how people browse the website. The report combines the device category and browser, then shows the operating system separately. This can help you decide which phones, browsers or computers deserve attention when checking the website's readability and navigation.
-
-The report describes website visits. It does not tell you which operating systems people used to run a downloaded application. For example, someone can browse a Windows product's website on a phone and download or install the product later on a different computer.
-
-!figure devices-detail.png|The Devices report shows the browsing combinations associated with your website's audience.
-
-## Languages
-Open Languages to see the language reported by visitors' browsers. This can help you decide which translations or instructions might benefit the audience. Read the visit counts as well as the language names before deciding where a translation would be most useful.
-
-The Description column says Browser language to clarify what is being reported. A language here does not mean that the visitor selected a website translation, and it does not identify the person's nationality. This tab is an audience report; it is not a language setting for the desktop program.
-
-!figure languages-detail.png|Languages helps you understand the browser-language preferences represented in the reports.
-
-# Check recent activity with Realtime
-Use Realtime when your question is about what has happened recently, rather than over several days. It shows Google's rolling 30-minute reporting window. The historical Reporting period selector does not change that window, so a seven-day dashboard can appear alongside a Realtime table that covers only the last half hour.
-
-The columns identify the application, country, city, approximate Minutes ago and Active users. The usual starting order puts the most recent groups first. You can sort or search this report in the same way as the other tabs, and Expand table is available when you need a larger view.
-
-!figure realtime-detail.png|Realtime can be empty even when the historical reports show earlier visits.
-
-An empty table can simply mean that no activity was counted in the current 30-minute window. Check the Live time and status message if you are unsure whether the report refreshed successfully. Avoid adding its row counts to calculate a distinct audience, because the same person can contribute to more than one group.
-
-# Make the dashboard comfortable to use
-Once you know which reports matter most to you, arrange the view so that useful information is easy to find. Sorting, column widths and the color palette can make everyday monitoring more convenient. These display choices help you examine the reports without changing what Google has recorded.
-
-## Sort the tables and keep your choices
-Click an underlined column heading to sort by that column. An upward arrow means ascending order, such as alphabetical order or smallest number first. A downward arrow means descending order, such as largest number first. Click the same heading again to reverse the direction.
-
-Each report remembers its own selected column and direction. Your choice remains in place when data updates and when you reopen the program. Sorting Traffic sources therefore does not change the saved sort for Devices, Languages, Realtime or Activity. The upper locations table also keeps its own choice.
-
-Until you choose another sort, the following starting orders apply. You can use these as a reference when first opening a report.
-
-!table Report~Starting order
-Locations~Users, largest first.
-Activity~Count, largest first.
-Traffic sources~Sessions, largest first.
-Devices~Sessions, largest first.
-Languages~Sessions, largest first.
-Realtime~Minutes ago, most recent first.
+## Sources, devices, browser languages and realtime
+!table Tab~What to inspect
+Traffic sources~Source and medium, campaign, users, sessions and engagement.
+Devices~Device category, browser or operating system, users, sessions and engagement.
+Languages~Visitors' browser-language values. This is separate from the app's display-language selector.
+Realtime~Application, country, city, approximate minutes ago and active users in the rolling 30-minute window.
 !endtable
 
-## Give a report more room
-Drag the boundary between two column headings to make a column wider or narrower. You can also drag the divider between the locations table and the summary area to rebalance the upper section. The divider between the upper and lower sections lets you give more height to the table you are studying.
+The same search box filters the selected lower report. Realtime detail has a 10,000-row display limit and reports a notice when Google indicates more rows. Historical report requests paginate rather than treating the first page as a complete result.
 
-Use a maximized window when you want to see more rows and columns at once. If you still need to study long values, open Row details or Expand table instead of repeatedly adjusting the dashboard. Some column widths are remembered, while the available space also depends on the size of the window.
+## Sort, resize and rearrange
+Click a heading to sort. The arrow shows the direction; click again to reverse it. Sort preferences are saved independently for the report tabs. Drag a column boundary to change width and drag a movable heading to change order. Existing frozen-column boundaries still apply in native grids.
 
-## Choose colors and update preferences
-Open Settings and find Dashboard & appearance. Choose an App color palette to preview its colors, then select Save and close to apply it. The choices include Orange & Blue and the Carillon Bells palettes. Cancel closes an ordinary appearance preview without saving it.
+Column order and widths are saved separately for each display language in Visitor locations, Activity, Traffic sources, Devices, Languages and Realtime. Switching languages restores that language's layout; closing and restarting restores it again. Sorting is report-specific rather than a separate per-language setting.
 
-!figure settings-appearance.png|Settings lets you choose a preferred appearance, reporting period and update behavior.
+Expanded reports and the Properties editor each remember their own per-language layouts as well. In those HTML tables, drag the heading to move a column and its edge to resize it. Horizontal overflow stays inside the table scroller. Expanded reports provide their own search and heading sort controls. Close the window to return to the dashboard.
 
-The Application / website and Date range choices establish your preferred reporting view. Connect and retrieve at startup asks the program to load reports when it opens. Compare previous period adds comparison information to the cards. Automatic updates controls whether the program refreshes while you work.
+# Choose an interface language
+Choose one of 35 languages from Display language. Your loaded reports, searches, selected rows and unsaved edits remain in place when you change languages.
 
-Choose an Update interval that suits your monitoring needs. The available interval is between 30 seconds and one hour. Recent activity can refresh more often than the longer historical reports, which refresh automatically no more often than every five minutes. Choose Update whenever you want to request a full refresh immediately.
+Arabic, Hebrew, Persian, Pashto and Urdu use a right-to-left layout. The users chart keeps dates in chronological order from left to right. Hover over shortened values to see their full text.
 
-The Auto-update checkbox on the dashboard provides a convenient way to turn automatic updates on or off. During a main update, Getting data and the rotating icon show that the program is working. Choose Cancel if you need to stop that update. Previously displayed figures may remain after a cancellation, so check the report times before treating them as newly retrieved.
-
-# Set up Google and your applications
-Setup tells the program which websites to report on and which Google account may read their analytics. If those choices are already supplied and reports load successfully, you can leave them as they are. Use this chapter when starting with a new account, adding a product or restoring a connection.
-
-## Connect your Google account
-Open Settings and find Google Analytics connection. If the connection fields are already filled in for your installation, leave them unchanged unless the person responsible for the setup asks you to replace them. Choose Connect Google and complete the sign-in in your browser using an account that can view the required analytics.
-
-After you approve access, return to Website Analytics. Wait for the connection confirmation, then choose Save and close. Choose Update on the dashboard if reports have not loaded. Use Cancel sign-in if you decide to stop the sign-in attempt.
-
-For a new installation with empty connection fields, obtain the values labeled OAuth desktop client ID and, when supplied, OAuth client secret from the person who manages the Google setup. Keep Local redirect port at its supplied value unless that person directs you otherwise. These are connection details, not your Google email password. The separate Quick Start Guide includes the initial setup route for someone who manages their own account.
-
-Connect Google saves the current Settings choices before beginning sign-in. Disconnect takes effect immediately and means you will need to connect again before retrieving reports. Cancel does not undo either of those actions after you have taken it.
-
-## Review or add an application
-Choose Properties to open the application list. An entry gives the program a product name, its website and the Google Analytics property to read. A property is Google's reporting area for a website or app; the GA4 property ID is the numeric identifier for that reporting area.
-
-Review the existing entries before adding anything. Leave Enabled selected for products you want to see in the application selector. Clear it when you want to keep an entry but exclude it from reporting. This is usually more convenient than removing a product you may want to use again.
-
-To add a product, choose Add application. Enter a recognizable Application name and the complete Website address, including https://. Enter the numeric GA4 property ID for that website, choose a color with the color picker and set Order to its desired position in the list. Obtain the property ID from the website's analytics manager if you do not have it.
-
-!figure properties.png|Properties contains the application definitions used by the reporting selector.
-
-Choose Save properties when the list is ready. If a message identifies a missing or invalid value, correct it and save again. Enabled products must use different property IDs so that the same report is not counted twice. A Google tag beginning with G- is a different identifier and does not belong in the property ID field.
-
-To remove an entry, choose Remove and then Confirm remove on that row. Save properties to keep the change, or choose Cancel to discard ordinary unsaved edits. Changing the list controls what this program displays; it does not delete the website's reports from Google.
-
-# Get help with missing or unexpected results
-An unexpected figure often has a simple explanation, such as a different date range or a filter left in place. Start with the visible choices before changing your setup. The following checks move from the quickest corrections to connection and reporting problems.
-
-## Check the view first
-Confirm the application and reporting period at the top of the window. If you expected a week's activity but selected Today, change the period and wait for the report. Read the Reports and Live times to make sure you are comparing results retrieved at similar times.
-
-Next, clear the search box and choose All activity. If a location label is visible, choose All locations or click the highlighted location again. Also check the country selector above the locations table. These controls can hide rows while leaving the summary cards unchanged.
-
-Choose Update and wait for it to finish. If the problem remains, open Data status at the bottom of the window and read the report notices. They can help you distinguish a connection problem from a report that completed but returned no matching activity. If you need assistance, describe the selected application, period and visible message rather than sharing private connection details.
-
-## Resolve common problems
-The table below suggests a next action for common situations. When a problem affects only one application, review that application's entry before changing settings that affect every report.
-
-!table What you see~What to try
-Google connection is needed~Open Settings, choose Connect Google and sign in with the account that can view the required website's analytics.
-An application is missing from the selector~Open Properties and check that its Enabled box is selected and its details are complete.
-Getting data is still displayed~Allow the reports time to finish, especially when several applications are selected. Use Cancel if you need to stop the main update.
-No rows appear after selecting a city~Choose All activity and clear the search box. Check the location message; Google may have returned no matching activity for that place.
-Realtime is empty~Check the Live time and status message. There may simply have been no counted activity during the last 30 minutes.
-A download you expected is absent~Try a wider period and clear filters. Ask the website's analytics manager to check whether download clicks are being recorded.
-A card shows a dash~Open Data status to check why the figure is unavailable. A dash should not be read as zero visitors.
-A window will not open properly~Close that window and retry. If the problem persists, restart the program and report the visible message to the person supporting your installation.
+!table Supported languages~Supported languages
+Arabic, Bulgarian, Bengali, Czech, German, Greek, English~Spanish, Persian, Finnish, Filipino, French, Hebrew, Hindi
+Croatian, Hungarian, Indonesian, Italian, Japanese, Korean, Polish~Pashto, Portuguese (Brazil), Romanian, Russian, Slovak, Serbian, Swedish
+Thai, Turkish, Ukrainian, Urdu, Vietnamese~Chinese (Simplified), Chinese (Traditional)
 !endtable
 
-## Keep the results in perspective
-The reports summarize recorded activity, rather than listing identifiable visitors. One person can view several pages, return on several days or appear in more than one report group. For that reason, adding Users from several rows may produce a larger number than the period's audience total.
+Interface languages work offline. Retrieving analytics requires internet access and a valid Google connection.
 
-Download clicks indicate interest in a file, but do not confirm a completed transfer or installation. Locations are approximate reporting information, and browser language describes a browser preference. Use these reports to recognize trends and decide what to investigate, rather than to identify a particular person.
+# Use Help in the language you want
+Choose Help to open the manual in your browser. Help follows the current display language using online translation. The original English text is available offline while the application is running.
 
-Google may delay recent figures or limit detailed results. Read any notices shown with the reports, and compare a longer period when today's figures appear unusually small. Website Analytics cannot display actions that were never recorded by the website.
+The floating button and flag show the selected Help language. Open its menu and choose English to reload the original English page directly. You do not need to choose an intermediate language. A manual Help choice stays selected while the desktop language is unchanged. A later desktop-language change takes precedence and updates the open Help page, keeping its current section anchor.
 
-## Continue with help or another session
-Choose Help to open the program's help pages in your browser. The included English pages can be read without an internet connection; translating those pages requires a connection. The Quick Start Guide is useful when you want to repeat setup or introduce someone else to the main controls.
+Choosing another language in Help does not change the desktop language or your reports. Only the manual is sent for online translation. Keep the application open while using Help.
 
-You can close Website Analytics normally when finished. Your settings, application definitions and selected sort orders remain available for the next session. Reports are retrieved again when needed, so allow an update to finish after reopening. If you move to a different computer or Windows account, you may need to connect Google again.
+# Settings and everyday operation
+Settings controls the default application and range, comparison with the previous period, refresh at startup, automatic updates, interval and palette. The interval is constrained to 30 through 3600 seconds. Automatic realtime updates follow the chosen interval; historical refreshes are spaced at least five minutes apart. Update requests a fresh retrieval when you need one.
+
+Choose from fourteen color palettes. Settings previews your choice. Save and close applies it; Cancel restores the saved appearance.
+
+Changing the display language while Settings or Properties is open preserves your unsaved edits. Choose Save when you are ready to keep them.
+
+# Privacy, storage and recovery
+Reports are held in memory and discarded when the app closes. Settings, property definitions, sorting and column layouts are stored in a local SQLite database. The display-language choice uses a separate display-language.txt preference. These files are created or reused locally when the application runs.
+
+For a normal new setup, settings are stored under WebsiteAnalytics2_1 in your Windows Local AppData folder. An existing configuration beside the executable or a configured settings location may be used instead.
+
+Keep settings databases, OAuth configuration, private keys, tokens, screenshots and backups private. Your saved sign-in is protected for your Windows account, but connection details still require protection. Back up the configuration separately from the application files. Keep configuration backups in a secure location.
+
+## Diagnose common problems
+!table Symptom~What to do
+No applications available~Open Properties, add your numeric GA4 property IDs and enable the desired rows.
+Google connection required~Check Settings, connect under the current Windows profile and confirm property access.
+Empty or partial report~Check the application, period, filters, website event collection and Data status notices.
+Unexpected totals~Compare matching periods and timezones; do not add overlapping detail groups or daily distinct users.
+Help still in English~Check internet access for free online Help translation. English remains available directly from the menu.
+Column layout looks different~Confirm the current display language and whether you are in the dashboard, an expanded report or Properties; each has independent layouts.
+!endtable
+
+When reporting a problem, describe the failing operation and redact configuration values. Do not attach a settings database, OAuth files, private keys or tokens.

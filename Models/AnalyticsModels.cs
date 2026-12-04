@@ -64,6 +64,26 @@ public record GeographyRow(string Application, string Country, string Region, st
 }
 public record ActivityRow(string Application, string Website, string Action, string Page, string Path, string File, string Destination, double Users, double Count, string EventName)
 {
+    // Localize known event labels while keeping raw GA4 identifiers and values unchanged.
+    public string ActionKey => EventName switch
+    {
+        "page_view"=>"Activity.PageView",
+        "file_download"=>"Activity.Download",
+        "click"=>"Activity.Outbound",
+        "session_start"=>"Activity.SessionStart",
+        "first_visit"=>"Activity.FirstVisit",
+        "user_engagement"=>"Activity.Engagement",
+        "scroll"=>"Activity.Scroll",
+        "form_start"=>"Activity.FormStart",
+        "form_submit"=>"Activity.FormSubmit",
+        "video_start"=>"Activity.VideoStart",
+        "video_progress"=>"Activity.VideoProgress",
+        "video_complete"=>"Activity.VideoComplete",
+        "view_search_results"=>"Activity.SearchResults",
+        "first_open"=>"Activity.FirstOpen",
+        "screen_view"=>"Activity.ScreenView",
+        _=>"Activity.Other"
+    };
     public bool IsDownload => EventName == "file_download";
     public string Category => !IsDownload ? "Page / action" : SoftwareExtensions.Contains(System.IO.Path.GetExtension(File).TrimStart('.').ToLowerInvariant()) ? "Software" :
         ArchiveExtensions.Contains(System.IO.Path.GetExtension(File).TrimStart('.').ToLowerInvariant()) ? "Archive" : "Document / other";

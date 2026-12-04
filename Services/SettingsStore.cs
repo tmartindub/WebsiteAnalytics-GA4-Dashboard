@@ -59,16 +59,11 @@ public sealed class SettingsStore
         }
         if (seedProperties)
         {
-            SaveProperties([
-                new() { Application="Carillon Bells", Website="https://carillon-bells.github.io", PropertyId="545535056", Color=unchecked((int)0xFFB7791F), Order=0 },
-                new() { Application="VCL2FMX", Website="https://vcl2fmx.github.io", PropertyId="545605082", Color=unchecked((int)0xFF1974DF), Order=1 },
-                new() { Application="GPS Sync", Website="https://gpssync.github.io", PropertyId="545990914", Color=unchecked((int)0xFF168C8C), Order=2 }
-            ]);
         }
         Write("v2_properties_initialized", "1");
         if(root==null)
         {
-            using var location=Registry.CurrentUser.CreateSubKey(@"Software\WebsiteAnalytics\Configuration");
+            using var location=Registry.CurrentUser.CreateSubKey(@"Software\WebsiteAnalytics2_1\Configuration");
             location.SetValue("SettingsRoot",Root,RegistryValueKind.String);
         }
     }
@@ -116,9 +111,9 @@ public sealed class SettingsStore
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
             if (System.IO.File.Exists(Path.Combine(folder.FullName,"WebsiteAnalytics.csproj"))) return folder.FullName;
         if(File.Exists(Path.Combine(AppContext.BaseDirectory,"databases","WebsiteAnalytics.sqlite3"))) return AppContext.BaseDirectory;
-        using var configuration=Registry.CurrentUser.OpenSubKey(@"Software\WebsiteAnalytics\Configuration");
+        using var configuration=Registry.CurrentUser.OpenSubKey(@"Software\WebsiteAnalytics2_1\Configuration");
         if(configuration?.GetValue("SettingsRoot") is string savedRoot && File.Exists(Path.Combine(savedRoot,"databases","WebsiteAnalytics.sqlite3"))) return savedRoot;
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WebsiteAnalytics");
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WebsiteAnalytics2_1");
     }
     private static string? FindLegacyDatabase(string root)
     {

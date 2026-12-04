@@ -14,7 +14,7 @@ public sealed class TrendChart : FrameworkElement
     {
         base.OnRender(drawing);
         if(ActualWidth<100 || ActualHeight<75) return;
-        if(Points.Count==0) { DrawText(drawing,"No report loaded",new Point(44,ActualHeight/2),12,(Brush)FindResource("Muted")); return; }
+        if(Points.Count==0) { DrawText(drawing,App.Translations["Chart.NoReport"],new Point(44,ActualHeight/2),12,(Brush)FindResource("Muted")); return; }
         var left=42d; var top=10d; var width=ActualWidth-left-12; var height=ActualHeight-top-27;
         var tickStep=TickStep(Points.Max(point=>point.Users));
         var max=tickStep*4;
@@ -23,7 +23,7 @@ public sealed class TrendChart : FrameworkElement
         {
             var y=top+height-height*tick/4;
             drawing.DrawLine(gridPen,new(left,y),new(left+width,y));
-            DrawText(drawing,(tickStep*tick).ToString("N0",CultureInfo.CurrentCulture),new(0,y-7),10,(Brush)FindResource("Muted"));
+            DrawText(drawing,(tickStep*tick).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)),new(0,y-7),10,(Brush)FindResource("Muted"));
         }
         var brush=(Brush)FindResource("Blue");
         var step=width/Points.Count;
@@ -35,8 +35,8 @@ public sealed class TrendChart : FrameworkElement
             { if(index>0) drawing.DrawLine(new Pen(brush,1.8),previous,point); }
             else if(Points[index].Users>0) drawing.DrawRoundedRectangle(brush,null,new Rect(point.X-Math.Min(30,step*.6)/2,point.Y,Math.Min(30,step*.6),Math.Max(0,top+height-point.Y)),2,2);
             previous=point;
-            if(index==0 || index==Points.Count-1 || index%Math.Max(1,(int)Math.Ceiling(Points.Count/5d))==0)
-                DrawText(drawing,Points[index].Date.ToString("M/d"),new(Math.Clamp(point.X-12,left,ActualWidth-35),top+height+7),10,(Brush)FindResource("Muted"));
+            if(index==0 || index==Points.Count-1 || (index%Math.Max(1,(int)Math.Ceiling(Points.Count/5d))==0 && (Points.Count-1-index)*step>=80))
+                DrawText(drawing,Points[index].Date.ToString("MMM d",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)),new(Math.Clamp(point.X-12,left,ActualWidth-50),top+height+7),10,(Brush)FindResource("Muted"));
         }
     }
     public static double TickStep(double maximum) => Math.Max(1,Math.Ceiling(maximum/4));
@@ -46,7 +46,7 @@ public sealed class TrendChart : FrameworkElement
         base.OnMouseMove(e);
         if(Points.Count==0 || ActualWidth<=54) return;
         var index=Math.Clamp((int)((e.GetPosition(this).X-42)/(ActualWidth-54)*Points.Count),0,Points.Count-1);
-        ToolTip=$"{Points[index].Date:MMMM d, yyyy}\nActive users: {Points[index].Users:N0}";
+        ToolTip=App.Translations.Format("Chart.Tooltip",Points[index].Date,Points[index].Users);
     }
-    private void DrawText(DrawingContext drawing,string text,Point origin,double size,Brush brush) => drawing.DrawText(new FormattedText(text,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),size,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip),origin);
+    private void DrawText(DrawingContext drawing,string text,Point origin,double size,Brush brush) => drawing.DrawText(new FormattedText(text,CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage),FlowDirection.LeftToRight,new Typeface("Segoe UI"),App.Translations.ActiveLanguage=="ar"?size+1:size,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip),origin);
 }

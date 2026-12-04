@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Text.Json;
+using CSharpTranslationComponent.Core;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -15,6 +17,7 @@ namespace WebsiteAnalytics;
 
 public partial class MainWindow : Window
 {
+    private HelpServer? helpServer;
     private readonly bool skipStartup;
     private readonly GA4Client ga4;
     private readonly DispatcherTimer timer=new();
@@ -23,39 +26,60 @@ public partial class MainWindow : Window
     private List<WebsiteProperty> properties=[];
     private List<PropertyReport> reports=[];
     private readonly List<string> refreshNotices=[];
+    private readonly Dictionary<DataGrid,DataGridLength[]> defaultColumnWidths=new();
+    private int insightLayoutTab=1;
     private bool initialized;
     private bool closing;
     private bool populatingLocations;
     private GeographyRow? activityLocation;
     private List<ActivityRow>? locationActivity;
     private string locationActivityMessage="";
+    private string? locationActivityKey;
+    private string locationActivityTechnicalDetails="";
     private CancellationTokenSource? locationCancellation;
     private int selectionVersion;
     private DateTimeOffset lastHistorical=DateTimeOffset.MinValue;
     private DateTimeOffset lastRealtime=DateTimeOffset.MinValue;
+    private string? statusTemplate;
+    private object?[] statusArguments=[];
 
-    public MainWindow(bool skipStartupAuthentication=false)
+    public MainWindow(bool skipStartupAuthentication=false, System.Net.Http.HttpClient? http=null)
     {
         skipStartup=skipStartupAuthentication;
-        ga4=new GA4Client(App.Authentication);
+        ga4=new GA4Client(App.Authentication,http);
         InitializeComponent();
-        BuildLabel.Text="BUILD "+typeof(App).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(attribute=>attribute.Key=="BuildNumber").Value;
+        App.Translations.LanguageChanging+=LanguageChanging;
+        App.Translations.LanguageChanged+=LanguageChanged;
+        Closed+=(_,_)=>
+        {
+            App.Translations.LanguageChanging-=LanguageChanging;
+            App.Translations.LanguageChanged-=LanguageChanged;
+            helpServer?.Dispose();
+        };
     }
 
     private async void WindowLoaded(object sender,RoutedEventArgs e)
     {
-        RangeSelector.ItemsSource=DateRange.Names;
+        // Period choices remain in XAML so localization cannot reset selection.
         RangeSelector.SelectedIndex=Math.Clamp(App.Settings.ReadInt("default_date_range_index",2),0,4);
         ReloadProperties();
         LocationFilter.SelectedIndex=0; ActivityFilter.SelectedIndex=0; ReportTabs.SelectedIndex=0;
         AutoUpdate.IsChecked=App.Settings.ReadBool("auto_update_enabled");
-        RestoreGridWidths();
+        foreach(var grid in LayoutGrids()) defaultColumnWidths[grid]=grid.Columns.Select(column=>column.Width).ToArray();
+        if(App.Settings.Read("v21_columns_migrated")!="1")
+        {
+            RestoreGridWidths();
+            SaveColumnLayout(ActivityGrid,App.Translations.ActiveLanguage);
+            App.Settings.Write("v21_columns_migrated","1");
+        }
+        RestoreColumnLayouts();
         RestoreGridSort(GeographyGrid); RestoreGridSort(ActivityGrid);
         initialized=true;
         ConfigureTimer();
-        StatusText.Text=App.Settings.ImportDescription+". No analytics are stored on disk.";
-        ConnectionText.Text=App.Authentication.HasSavedAuthorization?"Saved Google authorization":"Google setup needed";
+        StatusText.SetBinding(TextBlock.TextProperty,new Binding("[App.Tagline]") { Source=App.Translations });
+        ConnectionText.SetBinding(TextBlock.TextProperty,new Binding(App.Authentication.HasSavedAuthorization?"[Status.SavedAuth]":"[Status.Setup]") { Source=App.Translations });
         TrendTitle.Text=TrendCaption();
+        BuildLabel.Text=App.Translations.Format("App.Build",App.BuildNumber);
         if(!skipStartup && App.Settings.ReadBool("refresh_at_startup"))
             await RefreshAsync();
     }
@@ -101,14 +125,15 @@ public partial class MainWindow : Window
         {
             if(closing || version!=selectionVersion) return;
             var selected=SelectedProperties();
-            if(selected.Count==0) { StatusText.Text="Enable an application in Properties before updating."; return; }
+            if(selected.Count==0) { StatusText.SetBinding(TextBlock.TextProperty,new Binding("[Status.EnableApp]") { Source=App.Translations }); return; }
             if(selected.Any(property=>property.PropertyId.Length==0 || !property.PropertyId.All(char.IsAsciiDigit)))
-            { StatusText.Text="Enter a numeric GA4 property ID for each selected application in Properties."; return; }
+            { StatusText.SetBinding(TextBlock.TextProperty,new Binding("[Status.NumericId]") { Source=App.Translations }); return; }
             refreshCancellation=new CancellationTokenSource();
+            statusTemplate=null;
             var cancellationToken=refreshCancellation.Token;
-            UpdateButton.IsEnabled=false; UpdateLabel.Text="Getting data…"; CancelButton.IsEnabled=true;
-            ConnectionText.Text="Updating…";
-            StatusText.Text=realtimeOnly?"Refreshing the last 30 minutes…":"Retrieving your GA4 reports…";
+            UpdateButton.IsEnabled=false; UpdateLabel.SetBinding(TextBlock.TextProperty,new Binding("[Status.Getting]") { Source=App.Translations }); CancelButton.IsEnabled=true;
+            ConnectionText.SetBinding(TextBlock.TextProperty,new Binding("[Status.Updating]") { Source=App.Translations });
+            StatusText.SetBinding(TextBlock.TextProperty,new Binding(realtimeOnly?"[Status.RefreshLive]":"[Status.Retrieve]") { Source=App.Translations });
             refreshNotices.Clear();
             await App.Authentication.GetAccessTokenAsync(cancellationToken);
             if(realtimeOnly && reports.Count>0)
@@ -149,56 +174,62 @@ public partial class MainWindow : Window
             if(GeographyGrid.SelectedItem is GeographyRow location) await LoadLocationActivityAsync(location,false);
             cancellationToken.ThrowIfCancellationRequested();
             var notices=AllNotices();
-            ConnectionText.Text=notices.Count>0?"Connected · check data status":"Connected to Google";
-            StatusText.Text=notices.Count>0?$"Reports loaded with {notices.Count} data notice(s). Open Data status for details.":$"Updated {selected.Count} application(s). GA4 data can be delayed; analytics remain in memory.";
+            ConnectionText.SetBinding(TextBlock.TextProperty,new Binding(notices.Count>0?"[Status.Notices]":"[Status.Connected]") { Source=App.Translations });
+            statusTemplate=notices.Count>0?"Status.NoticeCount":"Status.Updated";
+            statusArguments=[notices.Count>0?notices.Count:selected.Count];
+            StatusText.Text=App.Translations.Format(statusTemplate,statusArguments);
         }
         catch(OperationCanceledException)
         {
-            if(!closing && version==selectionVersion) { ConnectionText.Text="Update cancelled"; StatusText.Text="Update cancelled. Previously loaded reports have been retained."; }
+            if(!closing && version==selectionVersion) { ConnectionText.SetBinding(TextBlock.TextProperty,new Binding("[Status.Cancelled]") { Source=App.Translations }); StatusText.SetBinding(TextBlock.TextProperty,new Binding("[Status.CancelledHint]") { Source=App.Translations }); }
         }
         catch(GoogleAuthorizationRequiredException error)
         {
-            if(!closing && version==selectionVersion) { ConnectionText.Text="Google connection needed"; StatusText.Text=error.Message; }
+            if(!closing && version==selectionVersion) { ConnectionText.SetBinding(TextBlock.TextProperty,new Binding("[Status.ConnectionNeeded]") { Source=App.Translations }); StatusText.Text=error.Message; }
         }
         catch(Exception error)
         {
-            if(!closing && version==selectionVersion) { ConnectionText.Text="Unable to update"; StatusText.Text=error.Message; refreshNotices.Add(error.Message); }
+            if(!closing && version==selectionVersion) { ConnectionText.SetBinding(TextBlock.TextProperty,new Binding("[Status.Failed]") { Source=App.Translations }); StatusText.Text=error.Message; refreshNotices.Add(error.Message); }
         }
         finally
         {
             refreshCancellation?.Dispose(); refreshCancellation=null;
-            if(!closing) { UpdateButton.IsEnabled=true; UpdateLabel.Text="Update"; CancelButton.IsEnabled=false; }
+            if(!closing) { UpdateButton.IsEnabled=true; UpdateLabel.SetBinding(TextBlock.TextProperty,new Binding("[Action.Update]") { Source=App.Translations }); CancelButton.IsEnabled=false; }
             refreshGate.Release();
         }
     }
 
     private void PresentReports()
     {
+        PresentSummary();
+        PopulateLocations(); PopulateActivity();
+    }
+    private void PresentSummary()
+    {
         var allSummary=reports.Count>0 && reports.All(report=>report.HasSummary);
         var allDownloads=reports.Count>0 && reports.All(report=>report.HasDownloads);
         var allRealtime=reports.Count>0 && reports.All(report=>report.HasRealtime);
-        TodayValue.Text=allSummary && reports.All(report=>report.HasTrend)?reports.Sum(report=>report.TodayUsers).ToString("N0"):"—";
-        UsersValue.Text=allSummary?reports.Sum(report=>report.Summary.Users).ToString("N0"):"—";
-        SessionsValue.Text=allSummary?reports.Sum(report=>report.Summary.Sessions).ToString("N0"):"—";
-        ViewsValue.Text=allSummary?reports.Sum(report=>report.Summary.Views).ToString("N0"):"—";
-        DownloadsValue.Text=allDownloads?reports.Sum(report=>report.DownloadClicks).ToString("N0"):"—";
-        RealtimeValue.Text=allRealtime?reports.Sum(report=>report.RealtimeUsers).ToString("N0"):"—";
-        TodayNote.Text=reports.Count>1?"Across applications":"Property local date";
-        UsersNote.Text=Comparison(report=>report.Summary.Users,report=>report.Previous!.Users,reports.Count>1?"Sum across applications":"Active users");
-        SessionsNote.Text=Comparison(report=>report.Summary.Sessions,report=>report.Previous!.Sessions,"Selected period");
-        ViewsNote.Text=Comparison(report=>report.Summary.Views,report=>report.Previous!.Views,"Selected period");
-        RealtimeNote.Text=allRealtime?$"{reports.Sum(report=>report.RealtimeViews):N0} views in this window":"GA4 realtime window";
-        RefreshText.Text=lastHistorical==DateTimeOffset.MinValue?"No historical report loaded":$"Reports {lastHistorical:t}"+(lastRealtime!=DateTimeOffset.MinValue?$" · Live {lastRealtime:t}":"");
+        TodayValue.Text=allSummary && reports.All(report=>report.HasTrend)?reports.Sum(report=>report.TodayUsers).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)):"—";
+        UsersValue.Text=allSummary?reports.Sum(report=>report.Summary.Users).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)):"—";
+        SessionsValue.Text=allSummary?reports.Sum(report=>report.Summary.Sessions).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)):"—";
+        ViewsValue.Text=allSummary?reports.Sum(report=>report.Summary.Views).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)):"—";
+        DownloadsValue.Text=allDownloads?reports.Sum(report=>report.DownloadClicks).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)):"—";
+        RealtimeValue.Text=allRealtime?reports.Sum(report=>report.RealtimeUsers).ToString("N0",CultureInfo.GetCultureInfo(App.Translations.ActiveLanguage)):"—";
+        TodayNote.Text=reports.Count>1?App.Translations["Kpi.Across"]:App.Translations["Kpi.LocalDate"];
+        UsersNote.Text=Comparison(report=>report.Summary.Users,report=>report.Previous!.Users,reports.Count>1?App.Translations["Kpi.Sum"]:App.Translations["Column.ActiveUsers"]);
+        SessionsNote.Text=Comparison(report=>report.Summary.Sessions,report=>report.Previous!.Sessions,App.Translations["Kpi.SelectedPeriod"]);
+        ViewsNote.Text=Comparison(report=>report.Summary.Views,report=>report.Previous!.Views,App.Translations["Kpi.SelectedPeriod"]);
+        RealtimeNote.Text=allRealtime?App.Translations.Format("Summary.Realtime",reports.Sum(report=>report.RealtimeViews)):App.Translations["Kpi.RealtimeHint"];
+        RefreshText.Text=lastHistorical==DateTimeOffset.MinValue?App.Translations["Status.NoHistorical"]:App.Translations.Format("Summary.Refresh",lastHistorical)+(lastRealtime!=DateTimeOffset.MinValue?App.Translations.Format("Summary.Live",lastRealtime):"");
         TrendTitle.Text=TrendCaption();
         UsersChart.SetPoints(reports.SelectMany(report=>report.Trend).GroupBy(point=>point.Date).Select(group=>new TrendPoint(group.Key,group.Sum(point=>point.Users),group.Sum(point=>point.Views))));
-        PopulateLocations(); PopulateActivity();
     }
-    private string TrendCaption() => RangeSelector.SelectedIndex==0?"Users today":"Users over the "+DateRange.Names[Math.Clamp(RangeSelector.SelectedIndex,0,4)].ToLowerInvariant();
+    private string TrendCaption() => App.Translations.Format("Chart.Period",App.Translations[new[]{"Period.Today","Period.Week","Period.Month","Period.Quarter","Period.Year"}[Math.Clamp(RangeSelector.SelectedIndex,0,4)]]);
     private string Comparison(Func<PropertyReport,double> current,Func<PropertyReport,double> previous,string fallback)
     {
         if(reports.Count==0 || reports.Any(report=>report.Previous==null)) return fallback;
         var value=reports.Sum(current); var baseline=reports.Sum(previous);
-        return baseline==0?(value>0?"New vs prior":"No change vs prior"):$"{(value-baseline)/baseline:+0.0%;-0.0%;0.0%} vs prior";
+        return baseline==0?(value>0?App.Translations["Compare.New"]:App.Translations["Compare.Same"]):App.Translations.Format("Summary.Compare",(value-baseline)/baseline);
     }
     private void PopulateLocations()
     {
@@ -214,7 +245,7 @@ public partial class MainWindow : Window
         }
         finally { populatingLocations=false; }
         if(activityLocation!=null && GeographyGrid.SelectedItem==null) ClearLocationClick(this,new RoutedEventArgs());
-        LocationCaption.Text=$"{rows.Count:N0} locations · users and sessions by application";
+        LocationCaption.Text=App.Translations.Format("Caption.Locations",rows.Count);
     }
     private void PopulateActivity()
     {
@@ -232,14 +263,14 @@ public partial class MainWindow : Window
         {
             var source=activityLocation==null?reports.SelectMany(report=>report.Activity):locationActivity??Enumerable.Empty<ActivityRow>();
             var rows=source.Where(row=>(ActivityFilter.SelectedIndex switch
-            { 1=>row.EventName=="page_view",2=>row.IsDownload,3=>row.EventName=="click",4=>row.IsDownload && row.Category=="Software",5=>row.IsDownload && row.Category=="Archive",6=>row.IsDownload && row.Category=="Document / other",7=>row.EventName is not ("page_view" or "file_download" or "click"),_=>true }) && Match(row.Details)).OrderByDescending(row=>row.Count).ThenBy(row=>row.Application).ToList();
+            { 1=>row.EventName=="page_view",2=>row.IsDownload,3=>row.EventName=="click",4=>row.IsDownload && row.Category=="Software",5=>row.IsDownload && row.Category=="Archive",6=>row.IsDownload && row.Category=="Document / other",7=>row.EventName is not ("page_view" or "file_download" or "click"),_=>true }) && Match(row.Details+" "+App.Translations[row.ActionKey])).OrderByDescending(row=>row.Count).ThenBy(row=>row.Application).ToList();
             ActivityGrid.ItemsSource=rows; count=rows.Count;
             RestoreGridSort(ActivityGrid);
-            ActivityCaption.Text=$"{count:N0} rows · Click an activity row to view its full details. Download counts are link clicks; users can overlap between rows.";
+            ActivityCaption.Text=App.Translations.Format("Caption.Activity",count);
             if(activityLocation is { } location)
             {
                 LocationActivityLabel.Text=$"{location.Application} · {location.City}, {location.Region}, {location.Country}";
-                ActivityCaption.Text=$"{count:N0} rows · Activity for the selected location, not individual visits. "+locationActivityMessage;
+                ActivityCaption.Text=App.Translations.Format("Caption.LocationActivity",count,locationActivityMessage);
                 if(ActivityGrid.Items.Count>0)
                 {
                     ActivityGrid.SelectedIndex=0;
@@ -252,18 +283,43 @@ public partial class MainWindow : Window
             var rows=reports.SelectMany(report=>report.Realtime).Where(row=>Match($"{row.Application} {row.Country} {row.City}")).OrderBy(row=>row.MinutesAgo).ThenByDescending(row=>row.Users).ToList();
             RealtimeGrid.ItemsSource=rows; count=rows.Count;
             RestoreGridSort(RealtimeGrid);
-            ActivityCaption.Text=$"{count:N0} rows · rolling 30-minute window. Minutes ago is approximate; users overlap between rows.";
+            ActivityCaption.Text=App.Translations.Format("Caption.Realtime",count);
         }
         else
         {
             var rows=reports.SelectMany(report=>tab switch { 1=>report.Sources,2=>report.Devices,_=>report.Languages }).Where(row=>Match($"{row.Application} {row.Dimension} {row.Detail}")).OrderByDescending(row=>row.Sessions).ToList();
-            InsightDimension.Header=tab switch { 1=>"Source / medium",2=>"Device / browser",_=>"Language" };
-            InsightDetail.Header=tab switch { 1=>"Campaign",2=>"Operating system",_=>"Description" };
+            BindingOperations.SetBinding(InsightDimension,DataGridColumn.HeaderProperty,new Binding("["+(tab switch { 1=>"Column.Source",2=>"Column.Device",_=>"Column.Language" })+"]") { Source=App.Translations });
+            BindingOperations.SetBinding(InsightDetail,DataGridColumn.HeaderProperty,new Binding("["+(tab switch { 1=>"Column.Campaign",2=>"Column.Os",_=>"Column.Description" })+"]") { Source=App.Translations });
             InsightsGrid.ItemsSource=rows; count=rows.Count;
             RestoreGridSort(InsightsGrid);
-            ActivityCaption.Text=$"{count:N0} rows · Click a column header to sort. Language reflects the browser setting; it does not identify a selected website translation.";
+            ActivityCaption.Text=App.Translations.Format("Caption.Insight",count);
         }
         DetailsButton.IsEnabled=tab==0 && ActivityGrid.SelectedItem is ActivityRow;
+    }
+    private void LanguageChanging(object? sender,LanguageChangingEventArgs e)
+    {
+        if(initialized && !closing) SaveColumnLayouts(e.OldLanguage);
+    }
+    private void LanguageChanged(object? sender,EventArgs e)
+    {
+        if(!initialized || closing) return;
+        BuildLabel.Text=App.Translations.Format("App.Build",App.BuildNumber);
+        if(helpServer is not null) helpServer.Language=App.Translations.ActiveLanguage;
+        RestoreColumnLayouts();
+        PresentSummary();
+        AutoUpdate.Content=App.Translations.Format("Update.Interval",timer.Interval.TotalSeconds);
+        if(statusTemplate is not null && BindingOperations.GetBinding(StatusText,TextBlock.TextProperty) is null)
+            StatusText.Text=App.Translations.Format(statusTemplate,statusArguments);
+        LocationCaption.Text=App.Translations.Format("Caption.Locations",GeographyGrid.Items.Count);
+        var count=ReportTabs.SelectedIndex==0?ActivityGrid.Items.Count:ReportTabs.SelectedIndex==4?RealtimeGrid.Items.Count:InsightsGrid.Items.Count;
+        ActivityCaption.Text=App.Translations.Format(ReportTabs.SelectedIndex==0?"Caption.Activity":ReportTabs.SelectedIndex==4?"Caption.Realtime":"Caption.Insight",count);
+        if(activityLocation is { } location)
+        {
+            if(locationActivityKey is not null) locationActivityMessage=App.Translations[locationActivityKey]+locationActivityTechnicalDetails;
+            ActivityCaption.Text=App.Translations.Format("Caption.LocationActivity",count,locationActivityMessage);
+            LocationFootnote.Text=App.Translations.Format("Location.Selected",location.Application,location.City,location.Region,location.Country,location.Engagement);
+        }
+        else LocationFootnote.SetBinding(TextBlock.TextProperty,new Binding("[Location.Footnote]") { Source=App.Translations });
     }
     private void GridSorting(object sender,DataGridSortingEventArgs e)
     {
@@ -299,27 +355,39 @@ public partial class MainWindow : Window
     }
     private void LocationFilterChanged(object sender,SelectionChangedEventArgs e) { if(initialized) PopulateLocations(); }
     private void ActivityFilterChanged(object sender,SelectionChangedEventArgs e) { if(initialized) PopulateActivity(); }
-    private void ReportTabChanged(object sender,SelectionChangedEventArgs e) { if(initialized && e.Source==ReportTabs) PopulateActivity(); }
+    private void ReportTabChanged(object sender,SelectionChangedEventArgs e)
+    {
+        if(!initialized || e.Source!=ReportTabs) return;
+        if(ReportTabs.SelectedIndex is >=1 and <=3 && insightLayoutTab!=ReportTabs.SelectedIndex)
+        {
+            SaveColumnLayout(InsightsGrid,App.Translations.ActiveLanguage);
+            insightLayoutTab=ReportTabs.SelectedIndex;
+            RestoreColumnLayout(InsightsGrid);
+        }
+        PopulateActivity();
+    }
     private void SearchChanged(object sender,TextChangedEventArgs e) { if(initialized) PopulateActivity(); }
     private void ActivitySelected(object sender,SelectionChangedEventArgs e)
     {
         DetailsButton.IsEnabled=ActivityGrid.SelectedItem is ActivityRow && ReportTabs.SelectedIndex==0;
     }
     private void DetailsClick(object sender,RoutedEventArgs e)
-    { if(ActivityGrid.SelectedItem is ActivityRow row) new ReportWindow("Activity details",row.Details) { Owner=this }.ShowDialog(); }
+    { if(ActivityGrid.SelectedItem is ActivityRow row) new ReportWindow(row) { Owner=this }.ShowDialog(); }
     private void ActivityRowClick(object sender,System.Windows.Input.MouseButtonEventArgs e)
     {
         if(e.ChangedButton!=System.Windows.Input.MouseButton.Left || OwnedWindows.Count>0) return;
         if(ItemsControl.ContainerFromElement(ActivityGrid,e.OriginalSource as DependencyObject) is DataGridRow container && container.Item is ActivityRow row)
         {
             ActivityGrid.SelectedItem=row;
-            Dispatcher.BeginInvoke(()=>{if(!closing && OwnedWindows.Count==0) new ReportWindow("Activity details",row.Details) { Owner=this }.ShowDialog();});
+            Dispatcher.BeginInvoke(()=>{if(!closing && OwnedWindows.Count==0) new ReportWindow(row) { Owner=this }.ShowDialog();});
         }
     }
     private async void GeographySelected(object sender,SelectionChangedEventArgs e)
     {
         if(populatingLocations) return;
-        LocationFootnote.Text=GeographyGrid.SelectedItem is GeographyRow row?$"{row.Application} · {row.City}, {row.Region}, {row.Country} · engagement {row.Engagement:P1} · Click this location again to show all activity.":"Select a location to show its activity below; click it again to show all locations.";
+        if(GeographyGrid.SelectedItem is GeographyRow row)
+            LocationFootnote.Text=App.Translations.Format("Location.Selected",row.Application,row.City,row.Region,row.Country,row.Engagement);
+        else LocationFootnote.SetBinding(TextBlock.TextProperty,new Binding("[Location.Footnote]") { Source=App.Translations });
         if(initialized && GeographyGrid.SelectedItem is GeographyRow location) await LoadLocationActivityAsync(location,true);
         else if(initialized && activityLocation!=null) ClearLocationClick(this,new RoutedEventArgs());
     }
@@ -338,7 +406,7 @@ public partial class MainWindow : Window
         locationCancellation?.Cancel();
         using var cancellation=new CancellationTokenSource();
         locationCancellation=cancellation;
-        activityLocation=location; locationActivity=null; locationActivityMessage="Loading activity for this location…";
+        activityLocation=location; locationActivity=null; locationActivityKey="Location.Loading"; locationActivityTechnicalDetails=""; locationActivityMessage=App.Translations[locationActivityKey];
         if(showActivity) ReportTabs.SelectedIndex=0;
         PopulateActivity();
         try
@@ -348,24 +416,26 @@ public partial class MainWindow : Window
             var rows=await ga4.FetchLocationActivityAsync(report.Property,range,location,notices,cancellation.Token);
             if(cancellation.IsCancellationRequested || closing) return;
             locationActivity=rows;
-            locationActivityMessage=(rows.Count==0?"No activity was returned for this location. ":"Click a row for full details. ")+string.Join(" ",notices);
+            locationActivityKey=rows.Count==0?"Location.Empty":"Location.DetailsHint";
+            locationActivityTechnicalDetails=string.Join(" ",notices);
+            locationActivityMessage=App.Translations[locationActivityKey]+locationActivityTechnicalDetails;
         }
         catch(OperationCanceledException) when(cancellation.IsCancellationRequested)
         {
             if(locationCancellation!=cancellation || closing || activityLocation!=location) return;
-            locationActivity=[]; locationActivityMessage="Location activity update cancelled. Select a location to try again.";
+            locationActivity=[]; locationActivityKey="Location.Cancelled"; locationActivityTechnicalDetails=""; locationActivityMessage=App.Translations[locationActivityKey];
         }
         catch(GoogleAuthorizationRequiredException error)
         {
             if(cancellation.IsCancellationRequested || closing) return;
-            locationActivity=[]; locationActivityMessage=error.Message;
-            ConnectionText.Text="Google connection needed"; StatusText.Text=error.Message;
+            locationActivity=[]; locationActivityKey=null; locationActivityMessage=error.Message;
+            ConnectionText.SetBinding(TextBlock.TextProperty,new Binding("[Status.ConnectionNeeded]") { Source=App.Translations }); StatusText.Text=error.Message;
             if(!showActivity) { PopulateActivity(); throw; }
         }
         catch(Exception error)
         {
             if(cancellation.IsCancellationRequested || closing) return;
-            locationActivity=[]; locationActivityMessage="Unable to load location activity: "+error.Message;
+            locationActivity=[]; locationActivityKey="Location.LoadFailed"; locationActivityTechnicalDetails=error.Message; locationActivityMessage=App.Translations[locationActivityKey]+locationActivityTechnicalDetails;
         }
         finally { if(locationCancellation==cancellation) locationCancellation=null; }
         if(!closing) PopulateActivity();
@@ -373,7 +443,7 @@ public partial class MainWindow : Window
     private void ClearLocationClick(object sender,RoutedEventArgs e)
     {
         locationCancellation?.Cancel();
-        activityLocation=null; locationActivity=null; locationActivityMessage="";
+        activityLocation=null; locationActivity=null; locationActivityMessage=""; locationActivityKey=null; locationActivityTechnicalDetails="";
         GeographyGrid.SelectedItem=null;
         PopulateActivity();
     }
@@ -387,7 +457,7 @@ public partial class MainWindow : Window
         timer.Stop(); timer.Tick-=TimerTick;
         timer.Interval=TimeSpan.FromSeconds(Math.Clamp(App.Settings.ReadInt("auto_update_seconds",60),30,3600));
         timer.Tick+=TimerTick; timer.IsEnabled=AutoUpdate.IsChecked==true && !skipStartup;
-        AutoUpdate.Content=$"Auto-update · {timer.Interval.TotalSeconds:N0}s";
+        AutoUpdate.Content=App.Translations.Format("Update.Interval",timer.Interval.TotalSeconds);
         AutoUpdate.ToolTip="Realtime follows this interval. Historical reports refresh at least every five minutes, or when you click Update.";
     }
     private async void TimerTick(object? sender,EventArgs e)
@@ -397,7 +467,7 @@ public partial class MainWindow : Window
     }
     private async void SettingsClick(object sender,RoutedEventArgs e)
     {
-        if(refreshGate.CurrentCount==0) { StatusText.Text="Cancel or finish the current update before opening Settings."; return; }
+        if(refreshGate.CurrentCount==0) { StatusText.SetBinding(TextBlock.TextProperty,new Binding("[Status.WaitSettings]") { Source=App.Translations }); return; }
         var previousKey=(WebsiteSelector.SelectedItem as WebsiteChoice)?.Key??0;
         var previousRange=RangeSelector.SelectedIndex;
         var previousComparison=App.Settings.ReadBool("compare_previous_period");
@@ -413,12 +483,12 @@ public partial class MainWindow : Window
                 reports=[]; PresentReports();
                 if(App.Authentication.IsConnected || App.Authentication.HasSavedAuthorization) await RefreshAsync();
             }
-            else {PresentReports();StatusText.Text="Settings and appearance saved. Loaded reports retained.";}
+            else {PresentReports();StatusText.SetBinding(TextBlock.TextProperty,new Binding("[Status.SettingsSaved]") { Source=App.Translations });}
         }
     }
     private async void PropertiesClick(object sender,RoutedEventArgs e)
     {
-        if(refreshGate.CurrentCount==0) { StatusText.Text="Cancel or finish the current update before editing properties."; return; }
+        if(refreshGate.CurrentCount==0) { StatusText.SetBinding(TextBlock.TextProperty,new Binding("[Status.WaitProperties]") { Source=App.Translations }); return; }
         if(new PropertiesWindow { Owner=this }.ShowDialog()==true)
         {
             initialized=false; ReloadProperties(); initialized=true; reports=[]; lastHistorical=DateTimeOffset.MinValue; PresentReports();
@@ -427,32 +497,22 @@ public partial class MainWindow : Window
     }
     private void HelpClick(object sender,RoutedEventArgs e)
     {
-        var path=Path.Combine(AppContext.BaseDirectory,"help","index.html");
-        if(!File.Exists(path)) path=Path.Combine(App.Settings.Root,"help","index.html");
-        if(!File.Exists(path))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(path)!,"assets"));
-            foreach(var (resource,target) in new[]{("WebsiteAnalytics.help.index.html",path),("WebsiteAnalytics.help.assets.translation-selector.js",Path.Combine(Path.GetDirectoryName(path)!,"assets","translation-selector.js")),("WebsiteAnalytics.help.ThirdPartyNotices.txt",Path.Combine(Path.GetDirectoryName(path)!,"ThirdPartyNotices.txt"))})
-            {
-                using var source=typeof(App).Assembly.GetManifestResourceStream(resource)!;
-                using var destination=File.Create(target); source.CopyTo(destination);
-            }
-        }
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute=true });
+        helpServer??=new HelpServer(App.Translations.ActiveLanguage);
+        Process.Start(new ProcessStartInfo(helpServer.Url) { UseShellExecute=true });
     }
+
     private List<string> AllNotices() => reports.SelectMany(report=>report.Notices).Concat(refreshNotices).Distinct().ToList();
     private void DataStatusClick(object sender,RoutedEventArgs e)
     {
         var lines=new List<string> { App.Settings.ImportDescription,"Settings: "+App.Settings.DatabasePath,"Analytics results are held in memory only.","" };
         lines.AddRange(reports.Select(report=>$"{report.Property.Application} · timezone: {report.TimeZone}\nHistorical report: {(report.Refreshed?.ToString("g")??"Unavailable")}"));
         lines.Add("\n"+(AllNotices().Count==0?"No request limitations reported.":string.Join("\n\n",AllNotices())));
-        new ReportWindow("Data status",string.Join("\n\n",lines)) { Owner=this }.ShowDialog();
+        new ReportWindow("Action.DataStatus",string.Join("\n\n",lines)) { Owner=this }.ShowDialog();
     }
     private void ExpandClick(object sender,RoutedEventArgs e)
     {
         var grid=ReportTabs.SelectedIndex==0?ActivityGrid:ReportTabs.SelectedIndex==4?RealtimeGrid:InsightsGrid;
-        new ReportWindow(((TabItem)ReportTabs.SelectedItem).Header.ToString()!,grid) { Owner=this }.ShowDialog();
+        new ReportWindow(new[]{"Tab.Activity","Tab.Sources","Tab.Devices","Tab.Languages","Tab.Realtime"}[ReportTabs.SelectedIndex],grid) { Owner=this }.ShowDialog();
     }
     private void RestoreGridWidths()
     {
@@ -469,12 +529,53 @@ public partial class MainWindow : Window
         // Let Destination fill the remaining viewport instead of leaving an empty trailing column.
         ActivityGrid.Columns[^1].Width=new DataGridLength(1.2,DataGridLengthUnitType.Star);
     }
+    private DataGrid[] LayoutGrids() => [GeographyGrid,ActivityGrid,InsightsGrid,RealtimeGrid];
+    private string ColumnLayoutKey(DataGrid grid,string language) => $"v21_columns_{language}_{grid.Name}"+(grid==InsightsGrid?$"_{insightLayoutTab}":"");
+    private sealed record ColumnLayout(string Id,int Order,double Width,DataGridLengthUnitType Unit);
+    private void SaveColumnLayout(DataGrid grid,string language)
+    {
+        var columns=grid.Columns.Select(column=>new ColumnLayout(column.SortMemberPath,column.DisplayIndex,column.Width.Value,column.Width.UnitType));
+        App.Settings.Write(ColumnLayoutKey(grid,language),JsonSerializer.Serialize(columns));
+    }
+    private void SaveColumnLayouts(string language)
+    {
+        foreach(var grid in LayoutGrids()) SaveColumnLayout(grid,language);
+    }
+    private void RestoreColumnLayouts()
+    {
+        foreach(var grid in LayoutGrids()) RestoreColumnLayout(grid);
+    }
+    private void RestoreColumnLayout(DataGrid grid)
+    {
+        ColumnLayout[] saved=[];
+        try { saved=JsonSerializer.Deserialize<ColumnLayout[]>(App.Settings.Read(ColumnLayoutKey(grid,App.Translations.ActiveLanguage),"[]"))??[]; }
+        catch(JsonException) { } // A damaged preference must not prevent the dashboard opening.
+        for(int index=0;index<grid.Columns.Count;index++)
+        {
+            var column=grid.Columns[index];
+            column.DisplayIndex=index;
+            column.Width=defaultColumnWidths[grid][index];
+        }
+        var valid=saved.Where(entry=>entry is not null && entry.Order>=0 && entry.Order<grid.Columns.Count
+            && double.IsFinite(entry.Width) && entry.Width>=0 && Enum.IsDefined(entry.Unit))
+            .DistinctBy(entry=>entry.Id).OrderBy(entry=>entry.Order).ToArray();
+        foreach(var entry in valid)
+        {
+            var column=grid.Columns.FirstOrDefault(candidate=>candidate.SortMemberPath==entry.Id);
+            if(column is null) continue;
+            column.DisplayIndex=entry.Order;
+            column.Width=entry.Unit==DataGridLengthUnitType.Pixel
+                ?new DataGridLength(Math.Clamp(entry.Width,column.MinWidth,column.MaxWidth))
+                :entry.Unit==DataGridLengthUnitType.Star
+                    ?new DataGridLength(Math.Clamp(entry.Width,.01,100),entry.Unit)
+                    :new DataGridLength(1,entry.Unit);
+        }
+    }
     private void WindowClosing(object? sender,CancelEventArgs e)
     {
         closing=true; timer.Stop(); refreshCancellation?.Cancel(); locationCancellation?.Cancel();
         if(!initialized) return;
         SaveSelections();
-        foreach(var grid in new[]{GeographyGrid,ActivityGrid})
-            for(var index=0;index<grid.Columns.Count;index++) App.Settings.Write($"v2_grid_{grid.Name}_{index}",Math.Round(grid.Columns[index].ActualWidth).ToString(CultureInfo.InvariantCulture));
+        SaveColumnLayouts(App.Translations.ActiveLanguage);
     }
 }

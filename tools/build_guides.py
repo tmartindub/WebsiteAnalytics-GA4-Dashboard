@@ -1,530 +1,120 @@
-"""Build the source-based v2 guides. Use the project owner's Python 3.13 runtime.
+"""Rebuild v2.1 guides from reviewed source narratives; Python 3.13 + python-docx.
 
-Requires python-docx and Pillow. Update the live TOC in LibreOffice before PDF export.
-Screenshots under docs/guides/screenshots are captured from the application.
+TOCs are native, updateable fields. --pages supplies their cached page results
+from a LibreOffice PDF render; this makes the saved DOCX and PDF agree before
+the next interactive field update. No Word automation is used.
 """
 from pathlib import Path
-import json
-import re
-import argparse
+import argparse,json,re
 from docx import Document
-from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
-from docx.enum.style import WD_STYLE_TYPE
+from docx.shared import Inches,Pt,RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from PIL import Image
+from docx.enum.text import WD_ALIGN_PARAGRAPH,WD_TAB_ALIGNMENT,WD_TAB_LEADER
+from docx.enum.style import WD_STYLE_TYPE
 
 ROOT=Path(__file__).resolve().parent.parent
-OUT=ROOT/'docs'/'guides'
-SHOTS=OUT/'screenshots'
-DATE='December 1, 2026'
-
-USER=(ROOT/'tools'/'guide-content'/'User_Guide.txt').read_text(encoding='utf-8')
-QUICK=(ROOT/'tools'/'guide-content'/'Quick_Start_Guide.txt').read_text(encoding='utf-8')
-
-ENGINEERING=r'''
-# Scope, baseline and design intent
-Website Analytics 2.0 is a Windows desktop application written in C# with Windows Presentation Foundation. Its Windows x86 and x64 distributions are self-contained and include matching .NET, SQLite, embedded HTML/help assets and fixed WebView2 components. Its purpose is to retrieve Google Analytics 4 reports for locally configured application properties and present them in a compact dashboard. The implementation preserves v1.0 settings while providing a revised layout, HTML dialogs, color palettes, saved grid sorting and location-specific activity.
-
-This guide describes Version 2.0 Build 2 as reviewed on December 1, 2026, including the larger audience-card text and enlarged version/build badge. It is an implementation guide rather than a proposed architecture. Statements about behavior are tied to the current source files and observed application operation. Potential improvements are explicitly identified as maintenance considerations so that they are not confused with capabilities already present.
-
-The application deliberately keeps analytics results in memory and uses SQLite for configuration. It queries separate totals where summing detail rows would be misleading, retains application identity in each record, and surfaces unavailable measures rather than silently substituting zero. The removed top-pages/downloads graph is not part of the current dashboard; the users-over-time chart remains alongside compact summary cards.
-
-The accompanying User Guide explains the reporting controls without requiring C# knowledge. This Engineering Guide is intended for the developer who maintains the code, builds the executable, diagnoses a reporting failure or changes a field without damaging the inherited configuration. Screenshots show the actual application; their values illustrate a captured reporting state and are not test assertions about future analytics totals.
-
-!figure dashboard.png|The implemented dashboard uses a WPF main window, compact cards, a custom users chart and multiple data grids.
-
-## Project and dependency baseline
-The project targets net9.0-windows with UseWPF enabled, nullable reference types and implicit usings. WebsiteAnalytics.csproj declares Microsoft.Data.Sqlite 9.0.8 and Microsoft.Web.WebView2 1.0.4370.26. Its Version remains 2.0.0 and its assembly name is WebsiteAnalytics. These are source declarations, not a guarantee that a future restored package set or runtime environment will remain identical without review.
-
-The solution's ordinary developer build uses bin\Release\net9.0-windows. Standalone.pubxml publishes a self-contained, single-file executable under bin\Standalone\win-x86 or win-x64 according to the selected runtime identifier. It includes native libraries for extraction, embeds debug information and leaves trimming disabled for WPF compatibility. The reviewed development environment uses the .NET 9 SDK; the source does not depend on the Delphi compiler for a normal C# build.
-
-BuildNumber in WebsiteAnalytics.csproj is the shared release counter, currently 2. The badge reads generated assembly metadata, FileVersion is 2.0.0.2 for this release, and the package script checks the executable's version before assigning the same installer version. Increment BuildNumber once for a future approved release, then publish both architectures with that same number; compiling twice does not create two different release numbers.
-
-# Source organization and responsibilities
-## Application layers
-App.xaml merges Views/Theme.xaml into the WPF resource dictionary. App.xaml.cs establishes global exception handling, creates the settings store, applies the saved appearance, creates GoogleAuthentication and shows MainWindow. MainWindow.xaml defines the dashboard layout, bindings and event wiring, while MainWindow.xaml.cs coordinates selectors, retrieval, rendering, sorting and location interaction.
-
-The service classes separate persistence, authentication, analytics requests and appearance. The model records carry report values without a separate database mapping layer for analytics. Views contains the custom chart and HTML dialog classes. The common HTML stylesheet, message script and local help files are embedded in the application so the standalone executable needs no asset sidecars.
-
-!table File or area~Primary responsibility~Important maintenance boundary
-App.xaml and App.xaml.cs~Resource initialization, startup and top-level failure handling~Preserve startup ordering because window initialization reads global services.
-MainWindow.xaml and MainWindow.xaml.cs~Dashboard controls, refresh lifecycle, view selection and saved sorting~Keep selector changes, cancellation and displayed report scope consistent.
-Models/AnalyticsModels.cs~Property definitions, date ranges and report records~Retain numeric types and application identity when extending rows.
-Services/SettingsStore.cs~SQLite persistence and read-only v1 migration~Do not replace complete import with a selected-setting copy.
-Services/GoogleAuthentication.cs~OAuth, token refresh and user-bound token protection~Keep tokens out of logs and shared artifacts.
-Services/GA4Client.cs~Request construction, pagination, retries and row mapping~Separate total measures from overlapping detail groups.
-Services/Appearance.cs and Views/Theme.xaml~Named palettes and WPF styles~Maintain readable foregrounds and palette-relative highlights.
-Views/HtmlDialog.cs and Views/Html~Local WebView2 host and dialog assets~Preserve navigation restrictions, encoding and message validation.
-Views/SettingsWindow.cs and Views/PropertiesWindow.cs~HTML forms and validated persistence~Document immediate connection actions separately from ordinary Cancel behavior.
-Views/ReportWindow.cs and Views/TrendChart.cs~Details, expanded tables and users chart~Avoid presenting a formatted string as the underlying numeric sort value.
-Services/Validation.cs~Existing offline and optional live validation entry point~Use isolated settings and never publish credentials in results.
-help/index.html and help/assets~Local help and translation selector~Retain the established GTranslate approach for the help page.
-!endtable
-
-## Folder conventions
-The project follows the established bin, dcu, docs\guides, docs\pdf, export, help, images and icons, samples, source distributions and tools structure. C# intermediate build output also uses obj. The dcu directory remains a project convention rather than an output requirement of the C# compiler. Documentation screenshots live under docs\guides\screenshots so that the guide sources can reuse the captured figures.
-
-The Git ignore rules exclude bin, obj, dcu, settings databases, the WebView2 data directory, local validation output, ZIP archives and ordinary transient development files. The documentation and the source that describes it belong in Git, whereas credentials, live settings and working browser profiles do not. A ZIP backup and a Git commit therefore preserve different sets of information.
-
-# Startup and configuration discovery
-## Normal startup sequence
-App.OnStartup registers DispatcherUnhandledException before initializing the main services. The handler attempts to display an HTML notification and marks a dispatcher exception as handled. SettingsStore is constructed first because both appearance and authentication read from it. Appearance.Apply resolves the saved theme name, GoogleAuthentication receives the store, and MainWindow is then constructed and shown.
-
-MainWindow.WindowLoaded populates the date-range names and enabled application choices, sets the local report controls to their initial tabs and filters, restores the supported column widths, and restores the upper and Activity sorts. It marks initialization complete before configuring the timer. If refresh_at_startup is enabled and startup authentication was not deliberately skipped, it awaits a normal refresh.
-
-FindRoot walks upward from AppContext.BaseDirectory until it finds WebsiteAnalytics.csproj. Outside a checkout, an existing database next to the executable is preserved; otherwise an existing SettingsRoot recorded under HKCU\Software\WebsiteAnalytics\Configuration is reused. The normal settings constructor records the active root there, while explicitly supplied test roots do not. A fresh account falls back to Local AppData\WebsiteAnalytics. The registry stores only the location, not credentials or analytics; the database remains authoritative for settings. The bundled browser cache is separate and contains no Google credentials.
-
-## Special startup arguments
-The --no-startup-auth argument creates a dashboard without automatically authenticating or enabling timer-driven retrieval. It is useful for controlled UI inspection, but it does not inject sample data or replace a properly configured settings database. The --self-test argument enters Services/Validation.cs and uses an explicit application shutdown path instead of showing the normal dashboard.
-
-Validation accepts --result followed by an output path. The optional --live-test flag permits the existing validator to retrieve actual reports after its offline checks. A maintainer should inspect that validation source before running it because it locates the neighboring v1.0 database and can perform live authenticated requests when requested. It is not a generic test runner that should be invoked blindly in an arbitrary environment.
-
-# SQLite schema and preservation of v1.0
-## Import procedure
-When the v2 database does not exist, SettingsStore searches the neighboring Website Analytics v 1.0 tree for the configured database candidates. These include the root databases folder and the historical Win64 and Win32 Debug database locations. The source connection is opened in read-only mode and SQLite's BackupDatabase API writes to a uniquely named import file in the destination area.
-
-The completed import file is moved into the v2 database path only after the backup succeeds. The temporary import is removed in a finally block if it remains. Using the database backup API preserves committed database content, including tables or settings not explicitly known to the new application. Once a v2 database exists, startup opens it instead of importing again, which protects subsequent v2 edits from being overwritten.
-
-CREATE TABLE IF NOT EXISTS and INSERT OR IGNORE establish any required v2 tables and defaults without replacing existing setting values. If there is no legacy source, a new store seeds the initial example properties. An intentionally empty imported property list remains empty because seeding is tied to a genuinely new database, not to a zero-row check on every startup.
-
-## Settings and property tables
-!table Table~Principal columns~Behavior
-app_settings~setting_name primary key; setting_value; setting_group; description; updated_utc~Read accepts a fallback; Write inserts or updates one named value and records it in group v2.
-website_properties~property_key primary key; display_name; website_address; ga4_property_id; display_color; enabled; display_order; updated_utc~Load orders by display_order and display_name; SaveProperties replaces the full list within a transaction.
-!endtable
-
-WebsiteProperty retains the stable property key, application name, address, GA4 ID, signed color value, enabled flag and display order. ColorHex converts between the signed stored integer and an eight-digit ARGB representation. The property editor rejects unknown nonzero keys and duplicate existing keys before saving, which reduces the chance of applying a stale or malformed editor payload to the current list.
-
-SaveProperties deletes and reinserts the supplied list inside one SQLite transaction. Existing positive keys are explicitly reinserted, while new entries use the database-generated key. The transaction prevents readers from observing a partially replaced list through the normal completed operation, but the editor is still a whole-list save. A future concurrent multi-window property editor would need additional conflict handling rather than assuming row-level merging.
-
-## Important saved settings
-!table Setting or group~Purpose~Compatibility behavior
-default_website_index and v2_selected_property_key~Application selection~The stable v2 key is preferred; legacy index remains available as a fallback.
-default_date_range_index~Today, seven, 28, 90 days or year-to-date~The UI clamps the loaded value to its valid range.
-refresh_at_startup and compare_previous_period~Startup retrieval and historical comparison~Existing values are preserved through import.
-auto_update_enabled and auto_update_seconds~Timer state and interval~The interval is constrained to 30 through 3600 seconds.
-theme_name~Saved palette name~Unknown or legacy names resolve to the default palette.
-ga4_oauth_client_id, secret, redirect port and scope~OAuth setup~The refresh token is separately protected with DPAPI.
-v2_sort_GeographyGrid and v2_sort_ActivityGrid~Upper and Activity sort preferences~Each stores a property path and direction as one value.
-v2_sort_InsightsGrid_1, _2 and _3~Traffic sources, Devices and Languages sorts~Separate keys prevent the shared grid from sharing a report preference.
-v2_sort_RealtimeGrid~Realtime sort preference~Kept separate from historical reports.
-v2_grid_<grid>_<index> and legacy grid_column_width entries~Column widths~Activity widths are restored where valid; the current geography layout intentionally uses its revised widths.
-!endtable
-
-# Google authorization and token lifecycle
-## Saved-token reuse
-GoogleAuthentication.GetAccessTokenAsync uses tokenGate to serialize access-token refreshes. An unexpired in-memory token is reused when it remains valid for more than one additional minute. Otherwise the saved DPAPI-protected refresh token is read and decrypted under DataProtectionScope.CurrentUser before a refresh-token exchange is sent to Google's token endpoint.
-
-Protect converts the refresh token's UTF-8 bytes into a DPAPI-protected Base64 string, and Unprotect reverses that process. This is compatible with the imported authorization material under the reviewed Windows profile. It is not portable encryption for arbitrary computers or users. A different profile can retain the ordinary configuration while being unable to decrypt the authorization, in which case the application requests a new connection.
-
-The OAuth client ID and optional client secret are read from settings. The secret field is masked in the Settings UI, but its stored value is ordinary configuration text rather than a separately DPAPI-protected field. The database, backups and any diagnostic capture containing those fields should therefore remain private. The repository excludes the database rather than relying on the password-style input to provide storage protection.
-
-## Interactive connection
-ConnectAsync constructs a 64-byte random PKCE verifier, an S256 challenge and a separate random state value. It opens the system browser at Google's authorization endpoint, requests offline access and listens on the configured IPv4 loopback port at /oauth2redirect. The overall interactive operation has a three-minute cancellation timeout.
-
-Each incoming callback is checked for a GET request, the expected path and the generated state. The listener limits callback headers and applies a shorter per-request read timeout. An unrelated request receives a local error response rather than being interpreted as a successful authorization. After a valid code arrives, the exchange includes the verifier and uses the token gate before updating in-memory authorization.
-
-The default scope is analytics.readonly. An invalid_grant response clears the in-memory access token and asks the user to reconnect. GetAccessTokenAsync marks authorization-required failures so automatic retries pause; temporary request failures retain the saved authorization and remain eligible for timer-driven recovery. A successful exchange clears that state and retains any replacement refresh token. Disconnect removes authorization; ResetSession clears the in-memory token, expiry and retry-blocked state.
-
-Ordinary renewal and one forced retry after a GA4 authorization failure are automatic. Google can nevertheless require new user consent after revocation or refresh-token expiry. External Google projects in Testing can issue refresh tokens that expire after seven days. The program does not click consent screens or change the Google project's publishing status.
-
-!link Google authorization and refresh-token expiration guidance|https://developers.google.com/identity/protocols/oauth2
-
-## Settings side effects
-SettingsWindow.Save validates the selected application, period, interval, palette and redirect port before writing its fields. A change to client ID or secret resets the in-memory session. Connect invokes Save before starting browser sign-in, and Disconnect acts immediately. Consequently, a later Cancel does not reverse authorization side effects that have already occurred. This distinction belongs in user documentation and in any future automated UI tests.
-
-# GA4 request construction and transport
-## Historical and realtime requests
-BuildRequest creates metric and dimension entries, a 10,000-row limit, property-quota reporting and dimension-based ordering. Historical requests include dateRanges and offset. Realtime requests deliberately omit historical date ranges and offset, and they are sent to runRealtimeReport rather than runReport. Both use the v1beta property endpoint and a bearer access token obtained from GoogleAuthentication.
-
-QueryAsync parses dimensionValues and metricValues into ReportRow records. Numeric parsing uses invariant culture, so an operating-system decimal separator does not change interpretation of Google's numeric text. Historical results are fetched repeatedly until the returned count reaches rowCount or a page is empty. Realtime detail is limited to the returned 10,000 rows, and an explanatory notice is recorded if rowCount indicates more data.
-
-PostAsync retries one authorization failure after forcing an access-token refresh. For rate limiting and server failures it retries while the attempt counter remains below two, using Retry-After when supplied or a short increasing fallback. Delays are capped at 30 seconds and honor cancellation. Other non-success responses extract Google's error message where possible and throw an HttpRequestException containing the status.
-
-## Data-quality metadata
-QueryAsync reads the property timezone and adds notices for thresholding, data loss into an other row, sampling or truncation metadata, and an emptyReason. These notices are retained with the property report and surfaced through Data status. Location-specific requests receive their own notice list and present it with the location Activity results.
-
-These safeguards report limitations rather than correcting unavailable data. The client does not estimate suppressed users, reconstruct truncated rows or infer a completed download from a click. A future metric extension should preserve that separation between returned measurements and inferred business conclusions.
-
-## Location filter expression
-BuildRequest optionally accepts a GeographyRow for location detail. It constructs an AND group for country, region and city and preserves an existing event filter if one was supplied. The values use exact, case-sensitive matching. A displayed Not supplied value matches either Google's (not set) value or an empty string through an OR expression, because both can map to the same cleaned display value.
-
-The geographic fields do not need to become visible activity columns to narrow the request. FetchLocationActivityAsync requests pageTitle, pagePath, eventName, fileName, linkUrl and linkText with activeUsers and eventCount. Its result is mapped to the existing ActivityRow shape, so the lower grid keeps its established columns and sorting behavior while the label supplies the location context.
-
-# Report definitions and model mapping
-## Historical report sections
-FetchAsync creates one PropertyReport and executes its sections through a local Section wrapper. An explicitly requested cancellation and a Google authorization requirement are allowed to propagate. Other section failures become notices so that independent sections can still complete. A successful summary marks HasSummary, and the final successful historical report records its refresh time.
-
-!table Section~Dimensions and metrics~Mapping and purpose
-Summary~No dimensions; activeUsers, sessions, screenPageViews, engagementRate, eventsPerSession, scrolledUsers~Summary record supplies the principal historical cards.
-Users over time~date; activeUsers and screenPageViews~Daily points are expanded across the whole selected range, with missing dates filled as zero.
-Previous period~Same summary metrics over the immediately preceding equal-length range~Previous supports card comparisons and zero-baseline wording.
-Locations~country, region, city; activeUsers, sessions, engagementRate~GeographyRow adds configured Application identity.
-Pages~pageTitle and pagePath; activeUsers and eventCount; exact page_view filter~ActivityRow action becomes Page view.
-Downloads~Independent eventCount total; detailed page, file and link fields; file_download filter~DownloadClicks is separate from the overlapping detail list.
-Outbound links~pageTitle, pagePath, linkUrl and linkText; click filter~ActivityRow action becomes Outbound click.
-Other events~pageTitle, pagePath and eventName~Known page/download/click events are excluded from this added list.
-Traffic sources~sessionSource, sessionMedium, sessionCampaignName~InsightRow combines source and medium and separates campaign.
-Devices~deviceCategory, browser, operatingSystem~InsightRow combines category and browser and separates operating system.
-Languages~language~InsightRow describes browser language rather than selected website translation.
-!endtable
-
-The source uses double for report metrics, even though displayed user and event counts are formatted as whole numbers. Preserving the numeric values behind the formatting is important for sorting. Engagement is formatted as a percentage, but the underlying value remains numeric. The models also keep application identity so that matching paths in different properties are not accidentally merged.
-
-ActivityRow.Category classifies a file_download by extension. Software extensions include exe, msi, msix, pkg, dmg and apk; archive extensions include zip, 7z, rar, gz and tar. Other downloads are described as document or other, while non-download events are described as page or action. This is an extension-based presentation rule, not inspection of file contents or proof of installation.
-
-## Date ranges and timezones
-DateRange.Selected supports today, inclusive seven-day reporting beginning six days ago, 27 days ago, 89 days ago and January 1 for year-to-date. Previous resolves the current boundaries and constructs the immediately preceding period with the same inclusive day count. For a one-day Today range, the previous period is yesterday.
-
-GA4Client.PropertyToday uses the returned property timezone where available and falls back to the local Windows date when the timezone is absent or not found. The initial year-to-date request is corrected if the property's local year differs from the initially selected year. Location-specific detail also resolves its range using the selected property's timezone.
-
-## Realtime mapping
-RefreshRealtimeAsync queries an independent activeUsers and screenPageViews total and then requests country, city and minutesAgo detail. It replaces the report's previous realtime list on success and marks HasRealtime. The realtime detail omits region because that is not part of the current request. Historical location detail remains a separate feature and should not be confused with a person-level join into the rolling realtime rows.
-
-# Refresh orchestration and failure behavior
-## Serializing refreshes
-MainWindow.RefreshAsync acquires refreshGate so that a second main refresh waits rather than running concurrently through the same state. It captures selectionVersion before waiting and checks it after acquiring the gate. SelectorChanged increments that version, cancels the current request, saves the selector choices, clears the report collection and requests the newly selected scope.
-
-The main update creates a CancellationTokenSource, disables Update, displays Getting data, enables Cancel and changes the connection/status text. Historical requests for multiple properties use a second semaphore with capacity two, which bounds property-level concurrency. Results are installed only after the selection version and closing state are checked again, preventing an older selection's response from replacing a newer view.
-
-If a property's newly retrieved report has no summary and an older report for the same property is available, the old report is retained and an explanatory notice is added. This protects the view from becoming empty because of a temporary summary failure. It also means that retained sections may be older than newly successful sections; status notices and timestamps are part of the interpretation, not optional decoration.
-
-## Timer decisions and cleanup
-ConfigureTimer constrains the saved interval to 30 through 3,600 seconds and disables timer operation for --no-startup-auth. TimerTick skips incomplete initialization, closing, active refreshes, owned dialogs and authentication that cannot renew automatically. CanRefreshAutomatically accepts usable saved authorization before the first successful connection, allowing recovery from a temporary startup failure. Explicit authorization-required failures pause automatic attempts. Recent historical results allow realtime-only updates.
-
-The finally block disposes the main refresh cancellation source, restores the Update label and enabled state, disables Cancel and releases refreshGate. WindowClosing stops the timer, cancels main and location retrieval, saves selectors and records location and Activity column widths. When changing this lifecycle, test success, cancellation and exceptions rather than only the normal completed request.
-
-## Presenting totals
-PresentReports requires successful contributing reports before presenting combined summary, download or realtime values. It formats the card values, derives comparison wording, aggregates daily trend points by date and repopulates the visible grids. Combined user counts are sums across properties and should not be described as deduplicated cross-product people.
-
-PopulateLocations applies the geographic filter and retains the selected application/location combination across a refresh where it remains visible. Its populatingLocations guard suppresses selection-side effects while the ItemsSource and selected row are being replaced. If the previous location no longer exists in the filtered rows, ClearLocationClick restores the broad Activity view.
-
-# Dashboard layout and interaction
-## Main-window structure
-The main WPF window starts maximized and has a minimum size of 1150 by 824 device-independent units. Its upper report area uses a flexible left geography column, an eight-unit splitter area and a right cards/chart column whose initial width is 509 and minimum width is 380. The left column minimum is 500. These are WPF device-independent measurements, so the physical width on a particular display depends on scaling and pixel density.
-
-Build 2 gives the upper report area a minimum height of 348. The six cards occupy a 210-high, two-column, three-row UniformGrid. Headings and supporting notes use font size 13 with line height 16, while totals use the KpiValue style at size 20 with line height 24. The users chart retains its minimum height of 132. The two-line version badge has a minimum width of 132, height 44 and font size 13 for both lines. These presentation values are declared in MainWindow.xaml and Views/Theme.xaml.
-
-The lower section contains the report tabs, Activity category filter, shared search box, Row details and Expand table controls. It hosts ActivityGrid, InsightsGrid and RealtimeGrid, with visibility switched according to the selected tab. The location context occupies its own automatic-height row above ActivityGrid only while a location-specific Activity view is active.
-
-Horizontal and vertical GridSplitters let the user adjust the reporting balance during a session. Text columns wrap, numeric columns align their text to the right, and row virtualization is enabled. The Destination column is explicitly restored to a star width after loading Activity widths so that saved pixel widths do not leave a disconnected blank strip at the grid's right edge.
-
-## Activity and location selection
-ActivityGrid's preview mouse-up handler resolves the clicked DataGridRow and opens the corresponding HTML details window through a dispatcher callback. SelectionChanged updates the Row details button. Programmatic selection of the first location-result row therefore enables the button but does not automatically open a popup, because the popup trigger is a mouse-up action in an Activity row.
-
-LocationRowClick handles PreviewMouseLeftButtonDown on GeographyGrid. It resolves the DataGridRow under the original event source and compares its item with SelectedItem. When the selected row is clicked again, it calls ClearLocationClick and marks the event handled so that the standard row-selection logic does not immediately select it again. Header and scrollbar clicks do not resolve to a DataGridRow and therefore do not invoke the toggle.
-
-!figure location-detail.png|A selected geographic row supplies the lower Activity scope, while the same row can be clicked again to clear the scope.
-
-# Sorting persistence and report-specific state
-## Saved representation and event handling
-GridSorting handles sorting for GeographyGrid, ActivityGrid, InsightsGrid and RealtimeGrid. It marks the event handled, determines the next direction from the clicked column's current SortDirection and writes a single value containing SortMemberPath and the enum direction separated by a vertical bar. Using the property path avoids tying a preference to a translated or renamed visible header caption.
-
-Geography, Activity and Realtime each use a key based on their grid name. InsightsGrid is shared by three tabs, so its key also includes the tab index: 1 for Traffic sources, 2 for Devices and 3 for Languages. This is why a Devices sort does not overwrite the Traffic sources preference even though the same WPF grid instance is reused.
-
-RestoreGridSort validates that the saved property path matches an available column and that the direction parses to a defined ListSortDirection. An invalid or missing setting selects the report default. It updates the header arrows, obtains the collection view, and replaces its SortDescriptions inside DeferRefresh so that the view can apply the new ordering as one operation.
-
-## Defaults and tie ordering
-Locations defaults to Users descending, Activity to Count descending, and the three Insight reports to Sessions descending. Realtime defaults to MinutesAgo ascending and adds Users descending as a secondary order. Application ascending is added as a tie order whenever Application is not already the primary field. A default is displayed without being written as a user preference until a header is explicitly chosen.
-
-RestoreGridSort is called after every relevant ItemsSource replacement and during initial restoration of the upper and Activity grids. Lower Insight and Realtime sorts are restored when their report is populated. Changes to search or category filters repopulate the source and then restore the preference, which keeps actual row order synchronized with the arrow displayed in the header.
-
-The expanded HTML table maintains its own client-side ordering and search. It does not write these WPF sort keys. A future requirement to preserve multi-column sorts would need a richer setting representation and corresponding UX; the current feature intentionally stores one selected primary column and direction per dashboard report.
-
-# Location-specific activity lifecycle
-## Request and display state
-LoadLocationActivityAsync locates the PropertyReport containing the selected GeographyRow so that the request uses the originating property's credentials, ID and timezone. It cancels any previous location request, creates a new cancellation source, records activityLocation, clears the old locationActivity list and displays a loading message. A deliberate upper-row selection switches to Activity, while a refresh of an already selected location can leave the user's current lower tab in place.
-
-After FetchLocationActivityAsync completes, the method checks cancellation and closing state before assigning the returned rows. The common Activity filters and search still apply. PopulateActivity labels the location scope, restores the Activity sort, selects the first visible result and calls ScrollIntoView. A zero-row response and a filter that hides existing location results receive different explanatory messages.
-
-The location report is not installed into PropertyReport.Activity, because that collection remains the broad report for the selected application scope. Keeping locationActivity separate allows All locations and the second-click toggle to restore the original report immediately without querying every property again. The geographic row supplies aggregate filter values rather than an individual session or visitor key.
-
-## Cancellation and stale responses
-Each location request owns a cancellation source that is disposed when the operation completes. Cancelling a superseded request does not clear a newer request's field reference. The exception path checks that the cancelled request is still current and that the location is still selected before displaying its cancellation message. A completed response also checks its token before assigning data.
-
-ClearLocationClick cancels a pending location request, clears the location context and data, removes the upper selection and repopulates Activity. WindowClosing cancels location retrieval as well as the main refresh. A normal successful refresh reloads the selected location if it is still present, and checks the main cancellation token again before reporting full completion.
-
-!table State~Visible behavior~Exit or transition
-No selected location~Activity shows the broad application scope~Click an upper row to start a location request.
-Location loading~Location label and loading message are visible~Success shows rows; a newer selection or clear cancels this request.
-Location results~First visible sorted row is selected and scrolled into view~Click the selected upper row again or choose All locations.
-No matching results~The empty-state message distinguishes missing results from current filters~Change filters, choose another location or clear the scope.
-Location request failed~The location label remains and an error message explains the failure~Choose a location again or return to All locations.
-!endtable
-
-# HTML dialogs and local presentation security
-## WebView2 host
-HtmlDialog is a WPF Window hosting WebView2. It awaits BundledBrowser.GetFolderAsync, then creates a shared CoreWebView2Environment using the included fixed runtime and the settings root's databases\WebView2 directory, with an InPrivate controller. The dialog builds its document from encoded data, embedded dialog.css and dialog.js resources, and a per-document script nonce. It does not write the report HTML to a file. Developer builds without the embedded CAB can still use an installed WebView2 runtime.
-
-BundledBrowser serializes first-use preparation with a named mutex, extracts the embedded Microsoft CAB with the Windows expand utility and marks the versioned cache ready only after the browser executable exists. On Windows 10 it grants the documented read/execute permissions to the two application-package SIDs on the runtime directory. The first HTML window displays a preparation label rather than requiring a runtime installer. Future fixed-runtime updates require a new application build; they are not downloaded during ordinary application use.
-
-The document's content security policy disallows default external resources, limits scripts to the nonce, allows the necessary inline styles and data images, and disables base and form navigation. Host objects, default script dialogs, developer tools, password autosave and general autofill are disabled. Frame navigation, extra navigation and new windows are blocked, and permission requests are denied by the host.
-
-WebMessageReceived accepts actions from about:blank and dispatches them to the dialog-specific handler. The shared close action closes the WPF window, and resize messages adjust a fit-content dialog within the work area. Settings and Properties validate incoming form data in C# instead of treating the JavaScript form as the final authority.
-
-## Details, expansion and failure fallback
-ReportWindow renders text details as an encoded definition list and expanded reports as HTML tables. Numeric cells carry an invariant data-value attribute so that the client-side sort compares numbers rather than localized display strings. The default details window is compact; expanded reports are maximized and offer their own table search.
-
-!figure activity-details.png|The local HTML details dialog is a separate WPF window and uses encoded report values with a visible close action.
-
-If WebView2 initialization fails, HtmlDialog replaces its content with a readable WPF TextBlock rather than recursively opening another browser dialog. That fallback is intentionally simple and programmatic. The main dashboard layout remains in XAML, while the user has approved programmatic and HTML dialog construction for this version.
-
-# Appearance, chart rendering and help
-## Palette application
-Appearance declares fourteen palettes: Orange & Blue plus Porcelain Blue, Warm Parchment, Cobalt Harbor, Royal Current, Emerald Glass, Copper Dawn, Indigo Velvet, Cranberry Silk, Atlantic Teal, Midnight Copper, Pine Gold, Graphite Ice and Verdant Slate. A palette includes accent, canvas, text, surface and card-surface colors. Unknown names resolve to the first palette, preserving a practical fallback for legacy theme values.
-
-Apply computes WPF brushes from the selected palette. The Selection brush mixes the surface with 12 percent of the accent, which produces the lighter grid highlight requested for the current version. ContrastInk calculates the foreground for accent buttons from relative luminance. HTML dialogs receive the same palette values through CSS variables, and Settings can preview a choice before the ordinary save action applies it globally.
-
-!figure settings-appearance.png|Settings previews a named palette and shows the saved interval and startup/comparison options without exposing the connection fields in this guide.
-
-## Users chart
-TrendChart is a custom FrameworkElement drawn with DrawingContext. It orders points by date, calculates a whole-number tick step using ceiling(maximum / 4) with a minimum of one, and draws four intervals above zero. Series longer than 60 points use connected lines; shorter series use rounded bars for positive counts. Mouse movement maps the horizontal position to a date and supplies the tooltip.
-
-The chart is recalculated when its size changes and invalidated when new points arrive. It uses dynamic application resources for the palette colors and culture-aware formatting for displayed labels. The data preparation fills absent dates, so a blank day is represented consistently rather than compressing the horizontal sequence.
-
-## Help assets
-HelpClick uses an available output or settings-root help file. If no file exists, it writes the embedded help resources to the settings root before opening the page. The page includes the GTranslate floating widget, product-name translation protection and the local translation-selector.js helper. That helper provides bilingual labels and alphabetical ordering of the language list. Translation requires network access even though the English help file is included in the executable.
-
-# Building and distributing the application
-## Development build
-Use a Windows environment with the .NET 9 SDK and the normal project dependencies. The reviewed command is dotnet build WebsiteAnalytics.sln -c Release --disable-build-servers -p:MSBuildEnableWorkloadResolver=false. tools\build.ps1 issues the equivalent project build. The additional workload-resolver switch is part of this project's reviewed build command; it does not turn the executable into a self-contained deployment.
-
-The current build succeeded with no compiler errors. NuGet reported NU1900 because its online vulnerability-data service was unavailable during validation. That warning concerns package vulnerability information, not a compilation failure. Do not claim that the online vulnerability audit passed when that service could not be reached.
-
-If the project's own executable locks a rebuilt file, close that application instance and retry. Do not close an IDE, browser or unrelated editor as a build shortcut. Before replacing a running copy, check that no settings or property edits are waiting to be saved. The existing project instructions require approval for actions outside the authorized scope and a pre-change ZIP before implementation.
-
-## Output and deployment boundaries
-tools\publish-standalone.ps1 accepts -Architecture x86 or x64, obtains the matching pinned Microsoft fixed runtime and publishes using Standalone.pubxml. The EXE under bin\Standalone\win-x86 or win-x64 requires no separate .NET or WebView2 installation. The browser is prepared automatically in its version/architecture cache, while bundled native components are extracted by the application host. The ordinary Release output remains a developer build.
-
-tools\build-package.ps1 takes the same architecture argument, stages the executable, all three guides and license material, then invokes WIPBuild.exe. Matching authoring projects are under source distributions; embedded-payload setups are under export\PackageStudioPro-2.0-win-x86 and win-x64. Editions have separate installation folders and shortcuts while reusing the account's existing settings. Packages include no live database or credentials and require no separate runtime installation. DPAPI authorization remains specific to its Windows user.
-
-# Validation evidence and review limits
-## Tests already exercised for the current feature set
-The prior report refinement was validated with 37 isolated checks covering independent sorts for Traffic sources, Devices, Languages and Realtime, restoration after updates and a new window/settings connection, numeric and text ordering, the lighter palette tint, location filter construction, event-filter preservation, missing geographic values, pagination, row mapping, cancellation and restoration of all-location activity.
-
-The location feature was also exercised against the live property: selecting Flint Hill returned six grouped Activity rows with the corresponding location label and first-row selection. For this documentation revision, the rebuilt executable was exercised by selecting that location and clicking the same highlighted row again. The second click cleared the context and restored the broader Activity list without another full report retrieval.
-
-The existing Services/Validation.cs separately covers date boundaries, previous-period lengths, request shape, DPAPI round trips, complete v1 settings/property preservation, stable application identity, empty-list preservation and simulated authorization/quota retries. Its historical test counts in docs\guides\Validation.md describe earlier milestones, not a single newly combined test run. Preserve that distinction when reporting validation evidence.
-
-## Recommended regression procedure
-Begin with an isolated settings database or a protected copy of the user's configuration. Confirm default sorting before any preference has been saved, then change each report independently and reopen the window. Replace the data source and apply search/category filters to verify that the arrow and actual order remain synchronized. Test an invalid saved property path to confirm fallback behavior.
-
-For location behavior, select a row, select another row before completion, clear while loading and repeat the selected-row click after results arrive. Verify that no late response revives a cleared location. Confirm that the lower search and Activity category filters remain effective and that All locations restores the broad report. Include an unknown geographic value, an empty result and a request failure.
-
-For configuration changes, verify that Cancel leaves ordinary unsaved edits untouched, while documenting that Connect and Disconnect have immediate effects. Compare v1 database hashes before and after any migration test. When a clean build is required, inspect for a stale zero-byte Git index lock with no Git process running and remove only that stale lock according to the project directive.
-
-## Limits of the review
-New browser-consent sign-in was not repeated for these guide screenshots because saved authorization already worked. The current review does not establish behavior across every monitor scale, Windows profile, WebView2 version or prolonged runtime. Google reporting limits, website event collection and credential portability remain external dependencies. Treat these as explicit review boundaries rather than guarantees supplied by the local tests.
-
-# Maintenance, backups and change control
-## Safe change sequence
-Start an approved change by checking local status and fetching both configured remotes. Preserve unrelated work and compare the branch before pushing. Create the required pre-change ZIP on the current designated backup drive, allowing H: time to wake, then make only the authorized edits. Validate the changed behavior and review the final diff before staging the intended files.
-
-After validation, create a clear commit and push to both origin and public without rewriting history. Git is authoritative for committed source, while the local ZIP can include excluded configuration and other project files. Do not create a post-change ZIP unless requested, and do not describe Git as a backup of the live database that its ignore rules deliberately exclude.
-
-## Keeping these guides current
-tools\build_guides.py contains the source-based narrative and the document builder. It uses native Word heading styles, a table-of-contents field, caption paragraphs and page-number fields. Screenshots under docs\guides\screenshots are embedded in the DOCX files, so a reader does not need the PNG folder to view a completed guide. Capture new screenshots when the UI changes enough that the existing figures become misleading.
-
-Regenerate the Word documents, update their tables of contents in LibreOffice, and export companion PDFs after reviewing the changed source. Inspect every rendered page for clipped text, unreadable figures, stranded headings and table wrapping. Confirm that the contents entries and page numbers still match the latest document. Keep editable Word documents and final PDFs, and remove disposable rendering and validation files after completing the work.
-
-## Future changes that need deliberate design
-Adding a report dimension requires checking GA4 metric compatibility, preserving pagination, mapping returned values and deciding whether the field belongs in a total or a detail view. Adding user-level journeys would be a different data design because the existing grouped report API responses contain no visitor identity to join. Expanding sorting to several primary keys would likewise require a richer preference format and a clear user interaction.
-
-An MSI-specific deployment, automated long-duration monitoring, structured diagnostic logs and a dedicated test project are possible future improvements. The current installer is built with Package Studio Pro and embeds the standalone payload. Any further change should be evaluated against the owner's preference for simple code, preserved settings and explicit authorization before modifying the application.
-
-# Source reference index
-The source references below identify the implementation locations used to prepare this guide. They refer to the current project files and function names, rather than a hosted API description that might differ from the checked-out code. Use them as the starting point for a focused review when a user-visible behavior changes.
-
-!table Subject~Source locations
-Startup and global services~App.xaml.cs: OnStartup; App.xaml: merged resources.
-Root discovery and migration~Services/SettingsStore.cs: constructor, FindRoot and FindLegacyDatabase.
-Schema and persistence~Services/SettingsStore.cs: Read, ReadInt, ReadBool, Write, LoadProperties and SaveProperties.
-Authorization~Services/GoogleAuthentication.cs: GetAccessTokenAsync, ConnectAsync, ExchangeAsync, Protect and Unprotect.
-Requests and report mapping~Services/GA4Client.cs: BuildRequest, QueryAsync, PostAsync, FetchAsync, FetchLocationActivityAsync and RefreshRealtimeAsync.
-Date and record definitions~Models/AnalyticsModels.cs: DateRange, WebsiteProperty, GeographyRow, ActivityRow and PropertyReport.
-Refresh state~MainWindow.xaml.cs: SelectorChanged, RefreshAsync, TimerTick and PresentReports.
-Sorting~MainWindow.xaml.cs: GridSorting and RestoreGridSort; Views/Theme.xaml: DataGridColumnHeader style.
-Location interaction~MainWindow.xaml.cs: PopulateLocations, GeographySelected, LocationRowClick, LoadLocationActivityAsync and ClearLocationClick.
-HTML presentation~Views/HtmlDialog.cs; Views/Html/dialog.css and dialog.js; Views/ReportWindow.cs.
-Settings and property forms~Views/SettingsWindow.cs and Views/PropertiesWindow.cs.
-Palette and chart~Services/Appearance.cs; Views/Theme.xaml; Views/TrendChart.cs.
-Build and launch~WebsiteAnalytics.csproj; WebsiteAnalytics.sln; tools/build.ps1; Launch Website Analytics.cmd.
-Standalone deployment~Services/BundledBrowser.cs; Properties/PublishProfiles/Standalone.pubxml; tools/publish-standalone.ps1; tools/build-package.ps1.
-Validation and help~Services/Validation.cs; docs/guides/Validation.md; help/index.html; help/assets/translation-selector.js.
-!endtable
-'''
-
-def field(paragraph,instruction,result=''):
-    for kind,text in [('begin',None),(None,instruction),('separate',None),(None,result),('end',None)]:
-        r=OxmlElement('w:r')
-        if kind:
-            e=OxmlElement('w:fldChar');e.set(qn('w:fldCharType'),kind)
-        else:
-            e=OxmlElement('w:instrText' if text==instruction else 'w:t');e.text=text;e.set(qn('xml:space'),'preserve')
-        r.append(e);paragraph._p.append(r)
-
-def setup(kind,headings):
-    doc=Document();sec=doc.sections[0]
-    sec.page_width=Inches(8.5);sec.page_height=Inches(11)
-    sec.top_margin=sec.bottom_margin=sec.left_margin=sec.right_margin=Inches(1)
-    sec.header_distance=sec.footer_distance=Inches(.45)
-    sec.different_first_page_header_footer=True
-    for name in ['Normal','Title','Subtitle','Heading 1','Heading 2','Heading 3','Caption','Header','Footer','TOC Heading','TOC 1','TOC 2']:
-        if name not in doc.styles: continue
-        st=doc.styles[name];st.font.name='Times New Roman';st.font.color.rgb=RGBColor.from_string('000000')
-        fonts=st.element.get_or_add_rPr().get_or_add_rFonts()
-        for k in ['asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme']:
-            fonts.attrib.pop(qn('w:'+k),None)
-    normal=doc.styles['Normal'];normal.font.size=Pt(12)
-    normal.paragraph_format.line_spacing=1.1;normal.paragraph_format.space_after=Pt(6)
-    for name,size in [('Title',19),('Heading 1',15),('Heading 2',13)]:
-        st=doc.styles[name];st.font.size=Pt(size);st.font.bold=True
-        st.paragraph_format.space_before=Pt(12);st.paragraph_format.space_after=Pt(6);st.paragraph_format.keep_with_next=True
-    doc.styles['Heading 1'].paragraph_format.page_break_before=False
-    for border in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr/w:bottom'):border.set(qn('w:val'),'nil')
-    doc.styles['Caption'].font.size=Pt(10.5);doc.styles['Caption'].font.italic=True
-    doc.styles['Caption'].paragraph_format.space_after=Pt(9)
-    for name in ['TOC 1','TOC 2']:
-        if name not in doc.styles:doc.styles.add_style(name,WD_STYLE_TYPE.PARAGRAPH)
-        st=doc.styles[name];st.font.name='Times New Roman';st.font.size=Pt(11)
-        st.paragraph_format.space_after=Pt(3);st.paragraph_format.line_spacing=1.0
-        st.paragraph_format.tab_stops.add_tab_stop(Inches(6.5),WD_TAB_ALIGNMENT.RIGHT,WD_TAB_LEADER.DOTS)
-    doc.styles['TOC 2'].paragraph_format.left_indent=Inches(.2)
-    header=sec.header.paragraphs[0];header.text='Website Analytics 2.0';header.style='Header';header.runs[0].font.size=Pt(10)
-    footer=sec.footer.paragraphs[0];footer.alignment=WD_ALIGN_PARAGRAPH.CENTER
-    footer.add_run(kind+', page ');field(footer,'PAGE','1')
-    for r in footer.runs:r.font.size=Pt(10)
-    doc.core_properties.title='Website Analytics 2.0 '+kind
-    technical=kind=='Engineering Guide'
-    doc.core_properties.subject='C# and WPF application documentation' if technical else 'Using Website Analytics to understand your audience'
-    doc.core_properties.author='Website Analytics project'
-    doc.core_properties.keywords='Website Analytics, reports, '+kind
-    p=doc.add_paragraph();p.paragraph_format.space_before=Pt(96)
-    r=p.add_run('WEBSITE ANALYTICS 2.0');r.bold=True;r.font.size=Pt(13);r.font.color.rgb=RGBColor.from_string('123353')
-    doc.add_paragraph(kind,'Title')
-    doc.add_paragraph('C# and Windows Presentation Foundation' if technical else ('A complete tutorial from download through Google setup' if kind=='Quick Start Guide' else 'Understand your audience and explore your reports'),'Subtitle')
-    doc.add_paragraph('Last changed: '+DATE)
-    doc.add_paragraph('Version 2.0, Build 2')
-    if technical:
-        doc.add_paragraph('Architecture, implementation, persistence and maintenance')
-        doc.add_paragraph('Includes remembered sorting for all report tabs, location-specific activity, lighter selection colors and the second-click location toggle.')
-        doc.add_paragraph('Prepared from the current project source and the running application. Screenshots are illustrative reporting snapshots, rather than fixed expected totals.')
-    elif kind=='User Guide':
-        doc.add_paragraph('A practical guide to choosing reports, exploring visitor activity and making the dashboard work for you.')
-        doc.add_paragraph('Begin with Your first session, or use the contents page to find the task you need. For step-by-step installation and Google setup, see the separate Quick Start Guide.')
-    else:
-        doc.add_paragraph('Follow every stage from choosing the installer to creating Google Analytics, connecting the website, preparing the client ID and secret, and adding the property to Website Analytics.')
-        doc.add_paragraph('Keep the full User Guide nearby for detailed explanations of reports, controls and common problems.')
-    doc.add_page_break()
-    p=doc.add_paragraph('Contents','Title')
-    cachePath=OUT/'guide-pagination.json'
-    cache=json.loads(cachePath.read_text(encoding='utf-8')) if cachePath.exists() else {}
-    pages={title:page for level,title,page in cache.get('Website_Analytics_2_0_'+kind.replace(' ','_'),[])}
-    p=doc.add_paragraph();p.paragraph_format.space_after=Pt(0)
-    for typ,text in [('begin',None),(None,'TOC \\o "1-2" \\h \\z \\u'),('separate',None)]:
-        r=OxmlElement('w:r')
-        if typ:e=OxmlElement('w:fldChar');e.set(qn('w:fldCharType'),typ)
-        else:e=OxmlElement('w:instrText');e.text=text;e.set(qn('xml:space'),'preserve')
-        r.append(e);p._p.append(r)
-    for index,(level,title) in enumerate(headings,1):
-        p=doc.add_paragraph(style='TOC '+str(level))
-        link=OxmlElement('w:hyperlink');link.set(qn('w:anchor'),'guide_heading_'+str(index))
-        r=OxmlElement('w:r');t=OxmlElement('w:t');t.text=title;r.append(t);link.append(r);p._p.append(link)
-        p.add_run('\t');field(p,'PAGEREF guide_heading_'+str(index)+' \\h',str(pages.get(title,1)))
-    p=doc.add_paragraph();p.paragraph_format.space_after=Pt(0)
-    r=OxmlElement('w:r');e=OxmlElement('w:fldChar');e.set(qn('w:fldCharType'),'end');r.append(e);p._p.append(r)
-    doc.add_page_break()
-    return doc
-
-def table(doc,lines):
-    rows=[line.split('~') for line in lines if line.strip() and not line.startswith('!')]
-    t=doc.add_table(rows=1,cols=len(rows[0]));t.autofit=False
-    widths=[1.65,4.85] if len(rows[0])==2 else [1.35,2.60,2.55]
-    for cell,w in zip(t.rows[0].cells,widths):cell.width=Inches(w)
-    for i,values in enumerate(rows):
-        cells=t.rows[0].cells if i==0 else t.add_row().cells
-        for cell,value,w in zip(cells,values,widths):
-            cell.width=Inches(w);cell.text=value
-            for p in cell.paragraphs:
-                p.paragraph_format.space_after=Pt(4);p.paragraph_format.line_spacing=1.05
-                if (len(rows)<=8 and i<len(rows)-1) or i<min(3,len(rows)-1):p.paragraph_format.keep_with_next=True
-                for r in p.runs:r.font.size=Pt(10.5);r.bold=i==0
-            tcPr=cell._tc.get_or_add_tcPr()
-            borders=OxmlElement('w:tcBorders')
-            for edge in ['top','left','bottom','right']:
-                b=OxmlElement('w:'+edge);b.set(qn('w:val'),'single');b.set(qn('w:sz'),'4');b.set(qn('w:color'),'D9D9D9');borders.append(b)
-            tcPr.append(borders)
-            if i==0 or i%2==0:
-                sh=OxmlElement('w:shd');sh.set(qn('w:fill'),'E8EDF2' if i==0 else 'F7F7F7');tcPr.append(sh)
-        if i==0:
-            repeat=OxmlElement('w:tblHeader');t.rows[0]._tr.get_or_add_trPr().append(repeat)
-        cant=OxmlElement('w:cantSplit');t.rows[i]._tr.get_or_add_trPr().append(cant)
-    doc.add_paragraph().paragraph_format.space_after=Pt(0)
-
-def figure(doc,spec,index):
-    name,caption=spec.split('|',1);path=SHOTS/name
-    if not path.exists():raise FileNotFoundError(path)
-    with Image.open(path) as im:w,h=im.size
-    width=min(6.5,6.8*w/h)
-    p=doc.add_paragraph();p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.keep_with_next=True
-    p.add_run().add_picture(str(path),width=Inches(width))
-    p=doc.add_paragraph(f'Figure {index}. {caption}','Caption');p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-
-def build(kind,text):
-    headings=[(len(m.group(1)),m.group(2)) for m in re.finditer(r'(?m)^(#{1,2}) (.+)$',text)]
-    doc=setup(kind,headings);text=re.sub(r'(?m)^(#{1,2} .+)$',r'\n\n\1\n\n',text);blocks=text.strip().split('\n\n');figures=0;headingIndex=0;step_numbering=None
-    for block in blocks:
-        block=block.strip()
-        if not block:continue
-        if block.startswith('# '):p=doc.add_paragraph(block[2:],'Heading 1');step_numbering=None
-        elif block.startswith('## '):p=doc.add_paragraph(block[3:],'Heading 2')
-        elif block.startswith('!figure '):figures+=1;figure(doc,block[8:],figures)
-        elif block.startswith('!table '):table(doc,block[7:].splitlines())
-        elif block.startswith('!step '):
-            if step_numbering is None:
-                numbering=doc.part.numbering_part.element
-                abstract_id=max(int(n.get(qn('w:abstractNumId'))) for n in numbering.findall(qn('w:abstractNum')))+1
-                abstract=OxmlElement('w:abstractNum');abstract.set(qn('w:abstractNumId'),str(abstract_id))
-                level=OxmlElement('w:lvl');level.set(qn('w:ilvl'),'0')
-                for name,value in [('start','1'),('numFmt','decimal'),('lvlText','%1.'),('lvlJc','left')]:
-                    node=OxmlElement('w:'+name);node.set(qn('w:val'),value);level.append(node)
-                abstract.append(level);numbering.append(abstract)
-                step_numbering=numbering.add_num(abstract_id).numId
-            p=doc.add_paragraph(block[6:]);props=p._p.get_or_add_pPr().get_or_add_numPr()
-            props.get_or_add_ilvl().val=0;props.get_or_add_numId().val=step_numbering
-            p.paragraph_format.left_indent=Inches(.25);p.paragraph_format.first_line_indent=Inches(-.25)
-        elif block.startswith('!link '):
-            label,url=block[6:].split('|',1);p=doc.add_paragraph()
-            link=OxmlElement('w:hyperlink');link.set(qn('r:id'),doc.part.relate_to(url,RT.HYPERLINK,is_external=True))
-            run=OxmlElement('w:r');props=OxmlElement('w:rPr');color=OxmlElement('w:color');color.set(qn('w:val'),'123353');props.append(color)
-            underline=OxmlElement('w:u');underline.set(qn('w:val'),'single');props.append(underline);run.append(props)
-            value=OxmlElement('w:t');value.text=label;run.append(value);link.append(run);p._p.append(link)
-        else:doc.add_paragraph(' '.join(block.splitlines()))
-        if block.startswith('#'):
-            headingIndex+=1
-            start=OxmlElement('w:bookmarkStart');start.set(qn('w:id'),str(headingIndex));start.set(qn('w:name'),'guide_heading_'+str(headingIndex))
-            end=OxmlElement('w:bookmarkEnd');end.set(qn('w:id'),str(headingIndex));p._p.insert(0,start);p._p.append(end)
-    path=OUT/('Website_Analytics_2_0_'+kind.replace(' ','_')+'.docx');doc.save(path)
-    print(json.dumps({'file':str(path),'words':len(text.split()),'figures':figures}))
-
-def crops():
-    specs={
-        'summary-cards.png':('dashboard.png',(1073,152,1585,502)),
-        'location-detail.png':('location-activity.png',(15,508,1587,804)),
-        'sources-detail.png':('traffic-sources.png',(15,508,1587,804)),
-        'devices-detail.png':('devices.png',(15,508,1587,804)),
-        'languages-detail.png':('languages.png',(15,508,1587,804)),
-        'realtime-detail.png':('realtime.png',(15,508,1587,804)),
-    }
-    for name,(source,box) in specs.items():Image.open(SHOTS/source).crop(box).save(SHOTS/name)
+DATE='December 3, 2026'
+KINDS=['User Guide','Engineering Guide','Quick Start Guide']
+
+def field(paragraph,kind,value=None):
+ run=paragraph.add_run()
+ node=OxmlElement('w:instrText' if kind=='instruction' else 'w:fldChar')
+ if kind=='instruction':node.text=value;node.set(qn('xml:space'),'preserve')
+ else:node.set(qn('w:fldCharType'),kind)
+ run._r.append(node)
+
+def setup(kind,headings,pages):
+ doc=Document();s=doc.sections[0];s.page_width=Inches(8.5);s.page_height=Inches(11)
+ s.top_margin=s.bottom_margin=s.left_margin=s.right_margin=Inches(1)
+ for name in ['TOC 1','TOC 2']:
+  if name not in doc.styles:doc.styles.add_style(name,WD_STYLE_TYPE.PARAGRAPH)
+ for style in doc.styles:
+  if style.type!=WD_STYLE_TYPE.PARAGRAPH:continue
+  style.font.name='Times New Roman';style.font.color.rgb=RGBColor(0,0,0)
+  fonts=style.element.get_or_add_rPr().get_or_add_rFonts()
+  for attribute in list(fonts.attrib):
+   if attribute.endswith('Theme'):del fonts.attrib[attribute]
+  for script in ['ascii','hAnsi','eastAsia','cs']:fonts.set(qn('w:'+script),'Times New Roman')
+ normal=doc.styles['Normal'];normal.font.size=Pt(12);normal.paragraph_format.line_spacing=1.1;normal.paragraph_format.space_after=Pt(6)
+ for name,size in [('Title',19),('Heading 1',15),('Heading 2',13),('TOC Heading',15)]:
+  st=doc.styles[name];st.font.size=Pt(size);st.font.bold=True;st.paragraph_format.keep_with_next=True;st.paragraph_format.space_before=Pt(12);st.paragraph_format.space_after=Pt(6)
+ for node in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr/w:bottom'):node.set(qn('w:val'),'nil')
+ for name in ['TOC 1','TOC 2']:
+  st=doc.styles[name];st.font.size=Pt(11);st.paragraph_format.space_before=Pt(0);st.paragraph_format.space_after=Pt(3);st.paragraph_format.keep_with_next=False
+  st.paragraph_format.tab_stops.add_tab_stop(Inches(6.5),WD_TAB_ALIGNMENT.RIGHT,WD_TAB_LEADER.DOTS)
+ doc.styles['TOC 2'].paragraph_format.left_indent=Inches(.2)
+ header=s.header.paragraphs[0];header.text='Website Analytics 2.1';header.style='Header';header.runs[0].font.size=Pt(10)
+ footer=s.footer.paragraphs[0];footer.alignment=WD_ALIGN_PARAGRAPH.CENTER;footer.add_run('Page ').font.size=Pt(10)
+ field(footer,'begin');field(footer,'instruction',' PAGE ');field(footer,'end')
+ s.different_first_page_header_footer=True
+ p=doc.add_paragraph('Website Analytics','Title');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_before=Pt(115);p.paragraph_format.space_after=Pt(8)
+ for run in p.runs:run.font.size=Pt(32);run.font.color.rgb=RGBColor.from_string('123353')
+ p=doc.add_paragraph('2.1');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_after=Pt(34)
+ p.runs[0].font.size=Pt(18);p.runs[0].font.color.rgb=RGBColor.from_string('63768D')
+ p=doc.add_paragraph(kind,'Subtitle');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_after=Pt(18)
+ p.runs[0].font.size=Pt(24);p.runs[0].italic=False;p.runs[0].font.color.rgb=RGBColor(0,0,0)
+ purposes={'User Guide':'Set up your websites, explore reports and customize your workspace.','Engineering Guide':'Architecture, source structure and application maintenance.','Quick Start Guide':'Connect Google, add a website and open your first report.'}
+ p=doc.add_paragraph(purposes[kind]);p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.left_indent=Inches(.55);p.paragraph_format.right_indent=Inches(.55)
+ p=doc.add_paragraph('Last updated '+DATE);p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_before=Pt(100)
+ p.runs[0].font.size=Pt(11);p.runs[0].font.color.rgb=RGBColor.from_string('63768D')
+ doc.add_page_break();doc.add_paragraph('Contents','TOC Heading')
+ field(doc.add_paragraph(),'begin');p=doc.paragraphs[-1];field(p,'instruction',' TOC \\o "1-2" \\h \\z \\u ');field(p,'separate')
+ for index,(level,title) in enumerate(headings,1):
+  p=doc.add_paragraph(style='TOC '+str(level));link=OxmlElement('w:hyperlink');link.set(qn('w:anchor'),'guide_heading_'+str(index))
+  r=OxmlElement('w:r');t=OxmlElement('w:t');t.text=title;r.append(t);link.append(r);p._p.append(link)
+  p.add_run('\t'+str(pages.get(title,1)))
+ field(doc.add_paragraph(),'end');doc.add_page_break()
+ doc.core_properties.title='Website Analytics 2.1 '+kind;doc.core_properties.author='';doc.core_properties.last_modified_by='';doc.core_properties.comments='';doc.core_properties.subject=kind+' for Website Analytics 2.1';doc.core_properties.keywords='Website Analytics 2.1; Build 6; MIT'
+ return doc
+
+def table(doc,block):
+ rows=[line.split('~') for line in block.splitlines() if line and not line.startswith('!')]
+ widths=[3.25,3.25] if rows[0][0]=='Supported languages' else [1.75,4.75]
+ t=doc.add_table(rows=0,cols=2);t.autofit=False
+ for column,width in zip(t.columns,widths):column.width=Inches(width)
+ for i,values in enumerate(rows):
+  cells=t.add_row().cells
+  for cell,value,width in zip(cells,values,widths):
+   cell.width=Inches(width);cell.text=value
+   for p in cell.paragraphs:
+    p.paragraph_format.space_after=Pt(4);p.paragraph_format.line_spacing=1.05;p.paragraph_format.keep_with_next=(i==0)
+    for r in p.runs:r.font.size=Pt(11);r.bold=(i==0)
+   props=cell._tc.get_or_add_tcPr();borders=OxmlElement('w:tcBorders')
+   for edge in ['top','bottom','left','right']:
+    node=OxmlElement('w:'+edge);node.set(qn('w:val'),'single');node.set(qn('w:sz'),'4');node.set(qn('w:color'),'D9D9D9');borders.append(node)
+   props.append(borders)
+   if i==0:
+    shade=OxmlElement('w:shd');shade.set(qn('w:fill'),'E8EDF2');props.append(shade)
+  if i==0:
+   node=OxmlElement('w:tblHeader');t.rows[-1]._tr.get_or_add_trPr().append(node)
+  node=OxmlElement('w:cantSplit');t.rows[-1]._tr.get_or_add_trPr().append(node)
+ doc.add_paragraph().paragraph_format.space_after=Pt(0)
+
+def build(kind,pages):
+ source=(ROOT/'tools/guide-content'/f'{kind.replace(" ","_")}.txt').read_text(encoding='utf-8-sig')
+ headings=[(len(m[1]),m[2]) for m in re.finditer(r'(?m)^(#{1,2}) (.+)$',source)]
+ doc=setup(kind,headings,pages);heading_index=0;step_numbering=None
+ source=re.sub(r'(?m)^(#{1,2} .+)$',r'\n\n\1\n\n',source)
+ for block in re.split(r'\n\s*\n',source.strip()):
+  if block.startswith('#'):
+   step_numbering=None;marks,title=block.split(' ',1);p=doc.add_paragraph(title,'Heading '+str(len(marks)));heading_index+=1
+   start=OxmlElement('w:bookmarkStart');start.set(qn('w:id'),str(heading_index));start.set(qn('w:name'),'guide_heading_'+str(heading_index))
+   end=OxmlElement('w:bookmarkEnd');end.set(qn('w:id'),str(heading_index));p._p.insert(0,start);p._p.append(end)
+  elif block.startswith('!table '):table(doc,block[7:])
+  elif block.startswith('!step '):
+   if step_numbering is None:
+    numbering=doc.part.numbering_part.element;abstract_id=max(int(n.get(qn('w:abstractNumId'))) for n in numbering.findall(qn('w:abstractNum')))+1
+    abstract=OxmlElement('w:abstractNum');abstract.set(qn('w:abstractNumId'),str(abstract_id));level=OxmlElement('w:lvl');level.set(qn('w:ilvl'),'0')
+    for name,value in [('start','1'),('numFmt','decimal'),('lvlText','%1.'),('lvlJc','left')]:
+     node=OxmlElement('w:'+name);node.set(qn('w:val'),value);level.append(node)
+    abstract.append(level);numbering.append(abstract);step_numbering=numbering.add_num(abstract_id).numId
+   p=doc.add_paragraph(block[6:],'List Number');num=p._p.get_or_add_pPr().get_or_add_numPr();num.get_or_add_ilvl().val=0;num.get_or_add_numId().val=step_numbering;p.paragraph_format.left_indent=Inches(.25);p.paragraph_format.first_line_indent=Inches(-.25);p.paragraph_format.tab_stops.add_tab_stop(Inches(.25))
+  else:doc.add_paragraph(' '.join(block.splitlines()))
+ name='Website_Analytics_2_1_'+kind.replace(' ','_')+'.docx';target=ROOT/'docs/guides'/name;doc.save(target)
+ print(json.dumps({'file':name,'words':len(source.split()),'headings':len(headings)}))
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--guide',choices=['all','user','engineering','quick'],default='all');args=parser.parse_args()
-    OUT.mkdir(parents=True,exist_ok=True)
-    if args.guide in ['all','user']:build('User Guide',USER)
-    if args.guide in ['all','engineering']:build('Engineering Guide',ENGINEERING)
-    if args.guide in ['all','quick']:build('Quick Start Guide',QUICK)
+ parser=argparse.ArgumentParser();parser.add_argument('--pages',type=Path);args=parser.parse_args()
+ pages=json.loads(args.pages.read_text(encoding='utf-8')) if args.pages else {}
+ for kind in KINDS:build(kind,pages.get(kind,{}))

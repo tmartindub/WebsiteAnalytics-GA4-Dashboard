@@ -13,5 +13,5 @@ if (-not (Test-Path -LiteralPath $cabinet)) {
 if ((Get-Item -LiteralPath $cabinet).Length -ne $expectedSize) { throw 'The included Microsoft WebView2 CAB is incomplete or differs from the pinned release.' }
 & dotnet publish (Join-Path $projectRoot 'WebsiteAnalytics.csproj') -r "win-$Architecture" "-p:PlatformTarget=$Architecture" -p:PublishProfile=Standalone --disable-build-servers -p:MSBuildEnableWorkloadResolver=false
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$publishDirectory=Join-Path $projectRoot "bin\Standalone\win-$Architecture"
+$publishDirectory=Join-Path $projectRoot "bin\Development\win-$Architecture"
 Get-ChildItem -LiteralPath $publishDirectory -Filter 'Microsoft.Web.WebView2.*.xml' -File | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
